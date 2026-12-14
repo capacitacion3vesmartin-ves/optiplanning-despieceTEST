@@ -1,0 +1,3147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Optiplanning - Planilla de Despiece</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // Los colores "emerald" (verde) y "orange" (naranja) leen variables CSS: así los temas festivos recolorean toda la página.
+    (function () {
+      if (!window.tailwind) return;
+      const niveles = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
+      const paleta = (p) => Object.fromEntries(niveles.map(n => [n, `rgb(var(--${p}-${n}) / <alpha-value>)`]));
+      tailwind.config = { theme: { extend: { colors: { emerald: paleta('v'), orange: paleta('n') } } } };
+    })();
+  </script>
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Three.js (visor 3D) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+    :root {
+      --escala-fuente: 1;
+      --v-50: 236 253 245;
+      --v-100: 209 250 229;
+      --v-200: 167 243 208;
+      --v-300: 110 231 183;
+      --v-400: 52 211 153;
+      --v-500: 16 185 129;
+      --v-600: 5 150 105;
+      --v-700: 4 120 87;
+      --v-800: 6 95 70;
+      --v-900: 6 78 59;
+      --v-950: 2 44 34;
+      --n-50: 255 247 237;
+      --n-100: 255 237 213;
+      --n-200: 254 215 170;
+      --n-300: 253 186 116;
+      --n-400: 251 146 60;
+      --n-500: 249 115 22;
+      --n-600: 234 88 12;
+      --n-700: 194 65 12;
+      --n-800: 154 52 18;
+      --n-900: 124 45 18;
+      --n-950: 67 20 7;
+      --glow-1: rgba(52, 211, 153, 0.85);
+      --glow-2: rgba(253, 186, 116, 0.85);
+      --glow-3: rgba(45, 212, 191, 0.80);
+      --glow-4: rgba(253, 224, 71, 0.60);
+      --base-1: #ecfdf5;
+      --base-2: #d1fae5;
+      --base-3: #ffedd5;
+      --f1: #10b981;
+      --f2: #f97316;
+      --sombra: 4 120 87;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      font-size: calc(16px * var(--escala-fuente));
+    }
+
+    .escala-tabla input,
+    .escala-tabla select,
+    .escala-tabla td,
+    .escala-tabla th {
+      font-size: calc(0.82rem * var(--escala-fuente));
+    }
+
+    /* Estilos de Impresión */
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: white !important;
+        color: black !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        font-size: 10pt !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .print-container {
+        box-shadow: none !important;
+        border: none !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        padding: 0 !important;
+      }
+      table {
+        border-collapse: collapse !important;
+        width: 100% !important;
+      }
+      th, td {
+        border: 1px solid #15803d !important;
+        padding: 3px 4px !important;
+        font-size: 7.5pt !important;
+      }
+      th {
+        background-color: #15803d !important;
+        color: white !important;
+      }
+      select, input[type="number"], input[type="text"] {
+        border: none !important;
+        background: transparent !important;
+        appearance: none !important;
+        -webkit-appearance: none !important;
+        font-weight: 600 !important;
+        padding: 0 !important;
+      }
+      .select-print {
+        text-align-last: center;
+      }
+    }
+
+    /* Estilos de Tabla interactiva en pantalla */
+    .grid-table {
+      border-collapse: collapse;
+    }
+    .grid-table th, .grid-table td {
+      border: 1px solid #e2e8f0;
+    }
+    .grid-table tbody tr:hover {
+      background-color: rgb(var(--v-50));
+    }
+
+    /* Ocultar flechas en inputs numéricos para mayor limpieza visual */
+    input[type=number]::-webkit-inner-spin-button, 
+    input[type=number]::-webkit-outer-spin-button { 
+      -webkit-appearance: none; 
+      margin: 0; 
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+
+    /* Alerta visual suave para fallas de digitación o reglas */
+    .alerta-medida {
+      background-color: #ffe4e6 !important;
+      color: #9f1239 !important;
+      box-shadow: inset 0 0 0 1px #fda4af;
+    }
+
+    /* Alerta azul solo para casilla de cantidad de perforaciones */
+    .alerta-perf-azul {
+      background-color: #dbeafe !important;
+      color: #1d4ed8 !important;
+      box-shadow: inset 0 0 0 1px #60a5fa;
+    }
+
+    /* Resaltado amarillo claro/transparente para toda la fila con canto grueso entre 70 y 139 mm */
+    .fila-amarilla-suave,
+    .fila-amarilla-suave td {
+      background-color: #FFF9C4 !important;
+    }
+
+    .alerta-bloque-obligatorio {
+      background-color: #fff1f2 !important;
+      border-color: #fb7185 !important;
+      box-shadow: 0 0 0 2px rgba(244, 63, 94, 0.2);
+    }
+
+    .medida-ranura-deshabilitada {
+      background-color: #f1f5f9 !important;
+      color: #94a3b8 !important;
+      cursor: not-allowed !important;
+      opacity: 0.72;
+    }
+
+    @keyframes popCute {
+      0% { opacity: 0; transform: translateY(14px) scale(0.92); }
+      70% { opacity: 1; transform: translateY(-2px) scale(1.02); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes salidaCute {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-8px) scale(0.96); }
+    }
+
+    .ventana-cute-anim { animation: popCute 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .ventana-cute-salida { animation: salidaCute 0.25s ease-in forwards; }
+    /* Fondo con destellos a los lados (solo en pantalla). La plantilla conserva su color blanco. */
+    body.fondo-destello {
+      background-color: var(--base-2);
+      background-image:
+        radial-gradient(38rem 32rem at 0% 20%, var(--glow-1), transparent 65%),
+        radial-gradient(34rem 28rem at 100% 12%, var(--glow-2), transparent 65%),
+        radial-gradient(36rem 30rem at 100% 90%, var(--glow-3), transparent 65%),
+        radial-gradient(32rem 28rem at 0% 96%, var(--glow-4), transparent 65%),
+        linear-gradient(135deg, var(--base-1) 0%, var(--base-2) 45%, var(--base-3) 100%);
+      background-attachment: fixed;
+    }
+    body.fondo-destello::before {
+      content: '';
+      position: fixed;
+      inset: 0 -12%;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        linear-gradient(115deg, transparent 0 15%, rgba(255, 255, 255, 0.55) 19%, transparent 24% 100%),
+        linear-gradient(115deg, transparent 0 76%, rgba(255, 255, 255, 0.45) 80%, transparent 85% 100%);
+      animation: destelloLento 16s ease-in-out infinite alternate;
+    }
+    @keyframes destelloLento {
+      from { transform: translateX(-5%); }
+      to { transform: translateX(5%); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      body.fondo-destello::before { animation: none; }
+    }
+    body.fondo-destello .print-container {
+      box-shadow: 0 18px 60px -18px rgb(var(--sombra) / 0.45), 0 0 0 1px rgb(var(--sombra) / 0.25);
+      position: relative;
+      z-index: 1;
+    }
+    @media print {
+      body.fondo-destello::before { display: none; }
+      body.fondo-destello .print-container { box-shadow: none !important; }
+    }
+    /* ---------- Formatos de plancha (tarjetas) ---------- */
+    .fmt-card {
+      position: relative; display: flex; align-items: center; gap: 10px; padding: 7px 34px 7px 10px;
+      border-radius: 12px; border: 1.5px solid rgb(var(--v-200)); background: #fff; cursor: pointer; text-align: left;
+      transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease, background .15s ease;
+    }
+    .fmt-card:hover { transform: translateY(-1px); border-color: rgb(var(--v-400)); box-shadow: 0 6px 16px -8px rgb(var(--sombra) / .45); }
+    .fmt-card.activo {
+      border-color: rgb(var(--n-500)); background: linear-gradient(135deg, rgb(var(--v-50)), #fff 70%);
+      box-shadow: 0 0 0 3px rgb(var(--n-500) / .22), 0 8px 18px -10px rgb(var(--sombra) / .5);
+    }
+    .fmt-vis { display: grid; grid-template-columns: auto 64px; grid-template-rows: auto auto; gap: 1px 4px; align-items: center; justify-items: center; }
+    .fmt-cota-top { grid-column: 2; grid-row: 1; font-size: 9px; font-weight: 700; color: rgb(var(--v-700)); line-height: 1; }
+    .fmt-cota-izq { grid-column: 1; grid-row: 2; font-size: 9px; font-weight: 700; color: rgb(var(--n-600)); writing-mode: vertical-rl; transform: rotate(180deg); line-height: 1; }
+    .fmt-plancha {
+      grid-column: 2; grid-row: 2; width: 64px; border-radius: 3px; position: relative;
+      border: 2px solid rgb(var(--v-700));
+      background:
+        repeating-linear-gradient(90deg, rgb(var(--v-100)) 0 6px, rgb(var(--v-50)) 6px 12px);
+      box-shadow: 2px 3px 0 rgb(var(--v-200));
+    }
+    .fmt-plancha::after { content: ''; position: absolute; inset: 3px; border: 1px dashed rgb(var(--n-500) / .8); border-radius: 1px; }
+    .fmt-card.activo .fmt-plancha { background: repeating-linear-gradient(90deg, rgb(var(--v-200)) 0 6px, rgb(var(--v-100)) 6px 12px); }
+    .fmt-texto { display: flex; flex-direction: column; line-height: 1.2; }
+    .fmt-texto b { font-size: 14px; font-weight: 800; color: rgb(var(--v-900)); }
+    .fmt-texto b small { font-size: 10px; font-weight: 700; color: rgb(var(--v-700)); }
+    .fmt-texto em { font-style: normal; font-size: 10.5px; font-weight: 600; color: #64748b; }
+    .fmt-check { position: absolute; top: 7px; right: 9px; font-size: 15px; color: rgb(var(--n-500)); opacity: 0; transform: scale(.6); transition: all .15s ease; }
+    .fmt-card.activo .fmt-check { opacity: 1; transform: scale(1); }
+    .fmt-custom { display: inline-flex; align-items: center; padding: 6px 10px; border-radius: 10px; font-size: 11px; font-weight: 700; color: rgb(var(--n-700)); background: rgb(var(--n-50)); border: 1.5px dashed rgb(var(--n-400)); }
+    .fmt-custom.hidden { display: none; }
+
+    /* ---------- Pestañas (libro de hojas) ---------- */
+    .barra-hojas { display: flex; align-items: flex-end; gap: 4px; overflow-x: auto; padding: 0 2px; border-bottom: 2px solid rgb(var(--v-600)); }
+    .hoja-tab {
+      display: flex; align-items: center; gap: 6px; padding: 6px 8px 6px 10px; white-space: nowrap; cursor: pointer; user-select: none;
+      font-size: 12px; font-weight: 700; color: rgb(var(--v-900)); background: rgb(var(--v-50));
+      border: 1px solid rgb(var(--v-200)); border-top: 3px solid var(--tab-color); border-bottom: none; border-radius: 8px 8px 0 0;
+      transition: background .12s ease;
+    }
+    .hoja-tab:hover { background: rgb(var(--v-100)); }
+    .hoja-tab.activa { background: #fff; margin-bottom: -2px; padding-bottom: 8px; box-shadow: 0 -4px 10px -6px rgb(var(--sombra) / .5); }
+    .hoja-punto { width: 8px; height: 8px; border-radius: 999px; background: var(--tab-color); }
+    .hoja-badge { min-width: 20px; padding: 1px 6px; border-radius: 999px; font-size: 10px; font-weight: 800; text-align: center; background: rgb(var(--v-600)); color: #fff; }
+    .hoja-badge.vacio { background: #e2e8f0; color: #64748b; }
+    .hoja-cerrar { width: 18px; height: 18px; border-radius: 999px; font-size: 10px; color: #94a3b8; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+    .hoja-cerrar:hover { background: #fee2e2; color: #b91c1c; }
+    .hoja-nombre-input { width: 110px; font-size: 12px; font-weight: 700; border: 1px solid rgb(var(--n-400)); border-radius: 4px; padding: 0 4px; outline: none; }
+    .hoja-mas { width: 28px; height: 28px; margin-bottom: 2px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; color: rgb(var(--v-700)); background: #fff; border: 1px solid rgb(var(--v-200)); cursor: pointer; }
+    .hoja-mas:hover { background: rgb(var(--n-50)); color: rgb(var(--n-600)); border-color: rgb(var(--n-300)); }
+    .hoja-resumen { margin-left: auto; padding: 0 6px 6px; font-size: 11px; font-weight: 700; color: rgb(var(--v-800)); white-space: nowrap; }
+
+    /* ---------- Temas festivos ---------- */
+    #capa-particulas { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+    #capa-particulas span { position: absolute; top: -8vh; opacity: .9; filter: drop-shadow(0 1px 2px rgba(0,0,0,.18)); animation: caerFiesta linear infinite; }
+    @keyframes caerFiesta {
+      0% { transform: translate3d(0, -12vh, 0) rotate(0deg); }
+      50% { transform: translate3d(var(--vx, 14px), 50vh, 0) rotate(180deg); }
+      100% { transform: translate3d(0, 112vh, 0) rotate(360deg); }
+    }
+    #cinta-festiva { position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; max-width: 1680px; margin: 0 auto 8px; padding: 4px 10px; border-radius: 999px;
+      background: rgba(255,255,255,.72); backdrop-filter: blur(4px); border: 1px solid rgb(var(--sombra) / .25); box-shadow: 0 6px 18px -10px rgb(var(--sombra) / .6); }
+    #cinta-festiva.hidden { display: none; }
+    .cinta-lado { display: flex; flex: 1; justify-content: space-around; align-items: center; overflow: hidden; min-height: 22px; }
+    .cinta-saludo { padding: 3px 14px; border-radius: 999px; font-size: 12px; font-weight: 800; white-space: nowrap; color: #fff; background: linear-gradient(90deg, var(--f1), rgb(var(--n-500))); box-shadow: 0 3px 10px -4px var(--f1); }
+    .deco-luz { width: 9px; height: 13px; border-radius: 50% 50% 55% 55%; background: var(--c); box-shadow: 0 0 9px 2px var(--c); animation: parpadeoLuz 1.8s ease-in-out infinite; }
+    @keyframes parpadeoLuz { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+    .deco-banderin { width: 0; height: 0; border-left: 8px solid transparent; border-right: 8px solid transparent; border-top: 16px solid var(--c); filter: drop-shadow(0 0 1px rgba(100,116,139,.8)); }
+    .deco-glifo { font-size: 15px; line-height: 1; animation: titilar 2.2s ease-in-out infinite; }
+    @keyframes titilar { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.35); opacity: .6; } }
+    @media (max-width: 640px) { .cinta-lado > :nth-child(n+8) { display: none; } .cinta-saludo { font-size: 11px; padding: 3px 10px; } }
+    @media (prefers-reduced-motion: reduce) {
+      #capa-particulas span, .deco-luz, .deco-glifo { animation: none; }
+    }
+
+    #pie-temas { position: relative; z-index: 1; }
+    .tema-chip { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 9px 10px 8px; border-radius: 12px; text-align: left; cursor: pointer;
+      background: #fff; border: 1.5px solid rgb(var(--v-200)); transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease; }
+    .tema-chip:hover { transform: translateY(-2px); border-color: rgb(var(--n-400)); box-shadow: 0 8px 18px -10px rgb(var(--sombra) / .55); }
+    .tema-chip.activo { border-color: rgb(var(--n-500)); background: linear-gradient(135deg, rgb(var(--n-50)), #fff 70%); box-shadow: 0 0 0 3px rgb(var(--n-500) / .25); }
+    .tema-emoji { font-size: 22px; line-height: 1; }
+    .tema-nombre { font-size: 12px; font-weight: 800; color: rgb(var(--v-900)); line-height: 1.15; }
+    .tema-fecha { font-size: 10px; font-weight: 600; color: #64748b; }
+    .tema-colores { display: flex; gap: 4px; margin-top: 3px; }
+    .tema-colores i { width: 12px; height: 12px; border-radius: 999px; border: 1px solid rgba(15,23,42,.15); display: inline-block; }
+    .tema-sugerido { position: absolute; top: -8px; right: 8px; padding: 1px 7px; border-radius: 999px; font-size: 9px; font-weight: 800; color: #fff; background: rgb(var(--n-500)); box-shadow: 0 2px 6px -2px rgb(var(--n-700)); }
+    @media print { #capa-particulas, #cinta-festiva, #pie-temas { display: none !important; } }
+    /* ---------- Cantos: celdas, panel de etiquetas ---------- */
+    .escala-tabla select.canto-sel { font-size: calc(0.72rem * var(--escala-fuente)); text-overflow: ellipsis; }
+    .canto-sel.canto-sin-reemplazo { outline: 1.5px dashed #f59e0b; outline-offset: -2px; }
+    #panel-cantos { border: 1px solid rgb(var(--v-200)); background: linear-gradient(90deg, rgb(var(--v-50) / .7), rgb(var(--n-50) / .55)); border-radius: 10px; padding: 8px 10px; }
+    .etq-card { background: #fff; border: 1px solid rgb(var(--v-200)); border-radius: 10px; padding: 6px 8px; display: flex; flex-direction: column; gap: 5px; }
+    .etq-fila { display: flex; align-items: center; gap: 6px; }
+    .etq-fila-2 { justify-content: space-between; flex-wrap: wrap; }
+    .etq-id { flex: none; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; color: #fff; background: rgb(var(--n-500)); white-space: nowrap; }
+    .etq-select { flex: 1; min-width: 0; font-size: 12px; font-weight: 700; padding: 3px 6px; border: 1px solid rgb(var(--v-300)); border-radius: 7px; background: #fff; color: rgb(var(--v-900)); outline: none; }
+    .etq-select:focus { box-shadow: 0 0 0 2px rgb(var(--n-400) / .5); }
+    .etq-btn { flex: none; width: 26px; height: 26px; border-radius: 7px; font-size: 11px; color: #64748b; background: #fff; border: 1px solid #e2e8f0; cursor: pointer; }
+    .etq-btn:hover { color: #b91c1c; background: #fef2f2; border-color: #fecaca; }
+    .etq-tipo-grupo { display: inline-flex; border-radius: 7px; overflow: hidden; border: 1px solid #e2e8f0; }
+    .etq-tipo-grupo button { padding: 2px 7px; font-size: 10px; font-weight: 800; color: #64748b; background: #fff; cursor: pointer; }
+    .etq-tipo-grupo button.on.D { color: #fff; background: #059669; }
+    .etq-tipo-grupo button.on.G { color: #fff; background: #ea580c; }
+    .etq-tipo-fijo { padding: 2px 8px; border-radius: 7px; font-size: 10px; font-weight: 800; color: #fff; }
+    .etq-tipo-fijo.DELGADO { background: #059669; }
+    .etq-tipo-fijo.GRUESO { background: #ea580c; }
+    .etq-uso { font-size: 10.5px; font-weight: 700; color: rgb(var(--v-800)); }
+    .etq-uso.etq-uso-cero { color: #94a3b8; font-weight: 600; }
+    .etq-acciones { display: inline-flex; gap: 4px; }
+    .etq-mini { padding: 2px 7px; font-size: 10px; font-weight: 800; border-radius: 6px; color: rgb(var(--v-800)); background: rgb(var(--v-50)); border: 1px solid rgb(var(--v-200)); cursor: pointer; }
+    .etq-mini:hover { background: rgb(var(--n-50)); border-color: rgb(var(--n-300)); color: rgb(var(--n-700)); }
+    .etq-mini-x:hover { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+    @media print { #panel-cantos { display: none !important; } }
+  </style>
+</head>
+<body class="fondo-destello min-h-screen text-slate-700 p-2 sm:p-5">
+
+  <!-- Ventanita Cute Auto-Desaparecible al Copiar -->
+  <div id="ventana-copiado" class="hidden no-print fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none">
+    <div id="caja-ventana-copiado" class="pointer-events-auto relative max-w-xs w-full bg-gradient-to-b from-emerald-50/95 via-white to-orange-50/70 border-2 border-emerald-300 rounded-[2rem] shadow-2xl p-6 text-center ventana-cute-anim">
+      <div class="mx-auto w-16 h-16 rounded-full bg-gradient-to-br from-emerald-400 via-teal-400 to-amber-300 text-white flex items-center justify-center text-3xl shadow-md mb-3">
+        <i class="fa-solid fa-heart"></i>
+      </div>
+      <span class="inline-flex items-center gap-1.5 text-xs font-bold text-orange-600 bg-orange-100/80 px-3 py-1 rounded-full mb-2">
+        <i class="fa-solid fa-sparkles"></i>
+        <span>¡Qué bonito quedó!</span>
+      </span>
+      <h3 id="titulo-ventana-copiado" class="text-lg font-extrabold text-emerald-900">¡Ya lo tienes copiadito!</h3>
+      <p id="texto-ventana-copiado" class="text-sm text-slate-600 mt-1.5 leading-relaxed"></p>
+      <p class="mt-3 text-xs font-semibold text-emerald-700">¡A pegar y disfrutar! ✨</p>
+    </div>
+  </div>
+
+  <!-- Modal Vista Previa 3D de Pieza -->
+  <div id="modal-3d" class="hidden no-print fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-5" onclick="if(event.target === this) cerrarModal3D()">
+    <div class="bg-white border border-emerald-200 rounded-2xl shadow-2xl w-full max-w-6xl overflow-hidden flex flex-col max-h-[93vh]">
+      <div class="bg-emerald-700 text-white px-4 py-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-cube text-amber-300"></i>
+          <h3 id="titulo-modal-3d" class="font-bold text-sm sm:text-base">Vista 3D de Pieza</h3>
+        </div>
+        <button type="button" onclick="cerrarModal3D()" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-4 overflow-y-auto grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2 flex flex-col gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-100 rounded-xl px-3 py-2 text-xs">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="setCamara3D('iso')" class="px-2.5 py-1 rounded bg-white border border-slate-300 font-semibold hover:bg-emerald-50 cursor-pointer">Iso 3D</button>
+              <button type="button" onclick="setCamara3D('top')" class="px-2.5 py-1 rounded bg-white border border-slate-300 font-semibold hover:bg-emerald-50 cursor-pointer">Superior</button>
+              <button type="button" onclick="setCamara3D('bottom')" class="px-2.5 py-1 rounded bg-white border border-slate-300 font-semibold hover:bg-emerald-50 cursor-pointer">Inferior</button>
+              <button type="button" onclick="setCamara3D('corte45')" class="px-2.5 py-1 rounded bg-rose-50 border border-rose-300 text-rose-700 font-semibold hover:bg-rose-100 cursor-pointer"><i class="fa-solid fa-scissors mr-1"></i>Ver corte 45°</button>
+              <button type="button" onclick="resetRotacion3D()" class="px-2.5 py-1 rounded bg-emerald-600 text-white font-semibold hover:bg-emerald-700 cursor-pointer">Reset</button>
+            </div>
+            <label class="inline-flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer">
+              <input type="checkbox" id="m3d-mostrar-cotas" checked onchange="dibujarPieza3D()" class="rounded accent-emerald-600">
+              <span>Cotas en lados</span>
+            </label>
+          </div>
+
+          <div class="relative rounded-xl overflow-hidden border border-slate-700" style="background: radial-gradient(ellipse at 50% 30%, #2a3b57 0%, #0f1b2e 60%, #020617 100%);">
+            <canvas id="canvas-3d-pieza" class="block w-full h-[340px] sm:h-[480px] cursor-grab active:cursor-grabbing" style="touch-action:none"></canvas>
+            <div id="m3d-etiquetas" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+            <div id="m3d-aviso" class="hidden absolute inset-0 flex items-center justify-center text-center p-6 text-sm text-slate-200">No se pudo iniciar el visor 3D. Revisa tu conexión a internet (se carga Three.js) y que tu navegador tenga WebGL activo.</div>
+            <div class="absolute bottom-2 left-3 text-[10px] text-slate-400 pointer-events-none">Arrastrar: girar · Rueda: zoom · Shift o clic derecho: mover · Doble clic: vista Iso</div>
+          </div>
+
+          <div class="flex flex-wrap gap-3 text-[11px] text-slate-600 bg-emerald-50/60 border border-emerald-200 rounded-lg px-3 py-2">
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-emerald-500 inline-block"></span> Canto Delgado</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-orange-500 inline-block"></span> Canto Grueso</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-sky-400 inline-block"></span> Perforación</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-amber-300 border border-amber-600 inline-block"></span> Ranura</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm inline-block border border-rose-500" style="background:linear-gradient(#e2be91 0 22%, #c9a778 22% 78%, #e2be91 78% 100%)"></span> Corte 45° (alma entre melamina)</span>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 flex flex-col justify-between gap-3 text-xs">
+          <div class="space-y-3">
+            <div class="font-bold text-emerald-900 uppercase tracking-wider border-b border-slate-200 pb-1.5">
+              Ranura y Corte 45° en Pieza
+            </div>
+            <div class="rounded-lg border border-rose-200 bg-rose-50/50 p-2.5 space-y-2">
+              <label class="flex items-center gap-2 font-bold text-rose-800 cursor-pointer">
+                <input type="checkbox" id="m3d-corte45" onchange="alCambiarCorte45Modal()" class="rounded accent-rose-600">
+                <span>Corte a 45° (inglete)</span>
+              </label>
+              <div id="m3d-c45-opciones" class="space-y-2 transition-opacity">
+                <div>
+                  <span class="block text-slate-600 font-semibold mb-1">Lados con corte</span>
+                  <div class="grid grid-cols-4 gap-1.5"><label class="flex items-center justify-center gap-1 bg-white border border-rose-200 rounded px-1 py-1 font-semibold cursor-pointer"><input type="checkbox" id="m3d-c45-L1" onchange="dibujarPieza3D()" class="accent-rose-600"><span>L1</span></label><label class="flex items-center justify-center gap-1 bg-white border border-rose-200 rounded px-1 py-1 font-semibold cursor-pointer"><input type="checkbox" id="m3d-c45-L2" onchange="dibujarPieza3D()" class="accent-rose-600"><span>L2</span></label><label class="flex items-center justify-center gap-1 bg-white border border-rose-200 rounded px-1 py-1 font-semibold cursor-pointer"><input type="checkbox" id="m3d-c45-A1" onchange="dibujarPieza3D()" class="accent-rose-600"><span>A1</span></label><label class="flex items-center justify-center gap-1 bg-white border border-rose-200 rounded px-1 py-1 font-semibold cursor-pointer"><input type="checkbox" id="m3d-c45-A2" onchange="dibujarPieza3D()" class="accent-rose-600"><span>A2</span></label></div>
+                </div>
+                <div>
+                  <label class="block text-slate-600 font-semibold mb-1">Dirección del bisel</label>
+                  <select id="m3d-c45-cara" onchange="dibujarPieza3D()" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold">
+                    <option value="arriba">Se ve desde arriba (vista Iso 3D)</option>
+                    <option value="abajo">Se ve desde abajo</option>
+                  </select>
+                </div>
+              </div>
+              <canvas id="m3d-detalle-corte" width="360" height="190" class="w-full rounded-md border border-slate-700 bg-slate-900"></canvas>
+            </div>
+            <div>
+              <label class="block text-slate-600 font-semibold mb-1">Tono de Madera (Vista)</label>
+              <select id="m3d-tono" onchange="regenerarTexturaMadera(); dibujarPieza3D()" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold">
+                <option value="roble">Roble Natural</option>
+                <option value="nogal">Nogal Oscuro</option>
+                <option value="haya">Haya Clara</option>
+                <option value="ceniza">Ceniza / Gris</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-slate-600 font-semibold mb-1">Lado de Ranura</label>
+              <select id="m3d-ran-lado" onkeydown="manejarTeclaLado(event, this)" onchange="dibujarPieza3D()" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold">
+                <option value="">Sin ranura</option>
+                <option value="L1">L1 (Largo 1)</option>
+                <option value="L2">L2 (Largo 2)</option>
+                <option value="A1">A1 (Ancho 1)</option>
+                <option value="A2">A2 (Ancho 2)</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="block text-slate-600 font-semibold mb-1">Dist. (mm)</label>
+                <input type="number" id="m3d-ran-dist" step="0.5" oninput="dibujarPieza3D()" class="w-full bg-white border border-slate-300 rounded-lg px-2 py-1 text-center font-semibold">
+              </div>
+              <div>
+                <label class="block text-slate-600 font-semibold mb-1">Prof. (mm)</label>
+                <input type="number" id="m3d-ran-prof" step="0.5" oninput="dibujarPieza3D()" class="w-full bg-white border border-slate-300 rounded-lg px-2 py-1 text-center font-semibold">
+              </div>
+              <div>
+                <label class="block text-slate-600 font-semibold mb-1">Esp. (mm)</label>
+                <input type="number" id="m3d-ran-es" step="0.5" oninput="dibujarPieza3D()" class="w-full bg-white border border-slate-300 rounded-lg px-2 py-1 text-center font-semibold">
+              </div>
+            </div>
+            <div id="m3d-resumen" class="bg-white border border-emerald-200 rounded-lg p-2.5 space-y-1 text-[11px] text-slate-700"></div>
+          </div>
+
+          <div class="flex gap-2 pt-2 border-t border-slate-200">
+            <button type="button" onclick="aplicarRanuraDesdeModal3D()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-3 rounded-lg cursor-pointer">
+              <i class="fa-solid fa-check mr-1"></i>Guardar en Fila
+            </button>
+            <button type="button" onclick="cerrarModal3D()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold py-2 px-3 rounded-lg cursor-pointer">
+              Cerrar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: lista de cantos de OptiPlanning -->
+  <div id="modal-cantos" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-5 py-3.5 bg-gradient-to-r from-emerald-700 to-emerald-600 text-white flex items-center justify-between">
+        <span class="font-bold text-sm"><i class="fa-solid fa-tape mr-2"></i>Lista de cantos de OptiPlanning</span>
+        <button type="button" onclick="cerrarModalCantos()" class="w-7 h-7 rounded-full hover:bg-white/20 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-4 overflow-y-auto">
+        <p class="text-[11px] text-slate-500 mb-3">Escribe el nombre exacto como aparece en OptiPlanning y marca si es <b>DELGADO</b> o <b>GRUESO</b>. Esa clasificación se usa en los metros lineales, el aviso de 70 a 139 mm y las validaciones.</p>
+        <div id="editor-cantos-filas" class="space-y-2 max-h-[46vh] overflow-y-auto pr-1"></div>
+        <div id="editor-cantos-error" class="hidden mt-2 text-xs font-bold text-red-600"></div>
+        <button type="button" onclick="agregarFilaEditorCantos()" class="mt-3 px-3 py-1.5 rounded-lg border border-emerald-300 text-emerald-800 text-xs font-bold hover:bg-emerald-50 cursor-pointer"><i class="fa-solid fa-plus mr-1"></i>Agregar canto</button>
+      </div>
+      <div class="px-4 py-3 bg-slate-50 border-t flex items-center justify-between gap-2">
+        <button type="button" onclick="restablecerListaCantos()" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-200 cursor-pointer">Restablecer mi lista original</button>
+        <div class="flex gap-2">
+          <button type="button" onclick="cerrarModalCantos()" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 bg-white border border-slate-300 hover:bg-slate-100 cursor-pointer">Cancelar</button>
+          <button type="button" onclick="guardarEditorCantos()" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 cursor-pointer">Guardar lista</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Configuración de Atajos -->
+  <div id="modal-atajos" class="hidden no-print fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-5" onclick="if(event.target === this) cerrarModalAtajos()">
+    <div class="bg-white border border-emerald-200 rounded-2xl shadow-2xl w-full max-w-xl overflow-hidden">
+      <div class="bg-slate-800 text-white px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-keyboard text-amber-400"></i>
+          <h3 class="font-bold text-sm sm:text-base">Personalizar Atajos de Teclado</h3>
+        </div>
+        <button type="button" onclick="cerrarModalAtajos()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="p-4 space-y-3 text-xs">
+        <p class="text-slate-600">Haz clic en la casilla de un atajo y presiona la tecla que prefieras.</p>
+        <div id="lista-atajos-config" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        <div class="flex flex-wrap justify-between gap-2 pt-3 border-t border-slate-200">
+          <button type="button" onclick="restablecerAtajosDefecto()" class="px-3 py-2 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100 font-semibold cursor-pointer">
+            <i class="fa-solid fa-rotate-left mr-1"></i>Restablecer
+          </button>
+          <div class="flex gap-2">
+            <button type="button" onclick="cerrarModalAtajos()" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold cursor-pointer">Cancelar</button>
+            <button type="button" onclick="guardarAtajosPersonalizados()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer">
+              <i class="fa-solid fa-floppy-disk mr-1"></i>Guardar Atajos
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Decoración de los temas festivos (solo pantalla) -->
+  <div id="capa-particulas" class="no-print" aria-hidden="true"></div>
+  <div id="cinta-festiva" class="hidden no-print" aria-hidden="true"></div>
+
+  <div id="contenedor-principal" class="max-w-[1680px] mx-auto print-container bg-white rounded-xl shadow-sm border border-emerald-200 p-4 sm:p-6">
+    <!-- Encabezado: Barra de Formatos + Ficha del Tablero -->
+    <div class="border-b-2 border-emerald-600 pb-4 mb-5">
+      <div class="no-print mb-3 bg-white border border-emerald-200 rounded-lg p-2.5 flex flex-wrap items-center justify-between gap-2 shadow-2xs">
+        <span class="text-xs font-bold uppercase tracking-wider text-emerald-800 flex items-center gap-1.5">
+          <i class="fa-solid fa-vector-square text-orange-500"></i>
+          Formatos de Plancha:
+        </span>
+        <div id="barra-formatos" class="flex flex-wrap gap-2.5 items-center"></div>
+      </div>
+
+      <div class="bg-emerald-50/30 p-3.5 rounded-lg border border-emerald-200 text-xs sm:text-sm">
+        <div class="font-bold text-emerald-800 border-b border-emerald-100 pb-1.5 mb-3 flex flex-wrap items-center justify-between gap-2">
+          <span class="uppercase tracking-wider text-xs flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-orange-500"></span>
+            Datos del Tablero
+          </span>
+          <span id="info-limites-tablero" class="text-[11px] text-orange-600 font-semibold no-print"></span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+          <div>
+            <label class="text-slate-600 font-medium block text-[11px] mb-1">FORMATO (Largo x Ancho mm):</label>
+            <div class="flex items-center gap-2">
+              <input type="number" id="tablero-largo" value="2440" min="1" oninput="actualizarEstadoBotonesFormato(); revalidarTodo()" class="w-full text-center bg-white border border-emerald-200 rounded px-2 py-1 font-bold text-emerald-900 focus:ring-1 focus:ring-emerald-500 outline-none">
+              <span class="text-slate-400 font-bold text-xs">×</span>
+              <input type="number" id="tablero-ancho" value="2140" min="1" oninput="actualizarEstadoBotonesFormato(); revalidarTodo()" class="w-full text-center bg-white border border-emerald-200 rounded px-2 py-1 font-bold text-emerald-900 focus:ring-1 focus:ring-emerald-500 outline-none">
+            </div>
+          </div>
+          <div>
+            <label class="text-slate-600 font-medium block text-[11px] mb-1">CONDICIÓN DE CORTE:</label>
+            <button type="button" id="btn-refilado" onclick="alternarRefilado()" class="w-full py-1 px-3 rounded border font-bold text-xs sm:text-sm transition-all flex items-center justify-between bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-700 shadow-2xs cursor-pointer">
+              <span id="texto-refilado"><i class="fa-solid fa-scissors mr-1.5"></i>Refilado</span>
+              <span id="badge-refilado" class="text-[10px] bg-white/20 px-1.5 py-0.5 rounded font-semibold">-15 mm</span>
+            </button>
+          </div>
+          <div>
+            <label class="text-slate-600 font-medium block text-[11px] mb-1">ESPESOR (mm):</label>
+            <div class="relative flex items-center">
+              <input type="number" id="tablero-espesor" value="18" step="0.5" min="1" oninput="revalidarTodo()" class="w-full bg-white border border-emerald-200 rounded px-2.5 py-1 font-bold text-orange-600 focus:ring-1 focus:ring-emerald-500 outline-none">
+              <span class="absolute right-2.5 text-xs text-slate-400 font-medium pointer-events-none">mm</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Banner de Alerta -->
+    <div id="alerta-exportacion" class="hidden no-print mb-4 bg-rose-50 border border-rose-300 text-rose-800 px-4 py-2.5 rounded-lg text-xs sm:text-sm flex items-center justify-between">
+      <div class="flex items-center gap-2 font-medium">
+        <i id="icono-alerta-exportacion" class="fa-solid fa-triangle-exclamation text-rose-600"></i>
+        <span id="mensaje-alerta-exportacion"></span>
+      </div>
+      <button onclick="document.getElementById('alerta-exportacion').classList.add('hidden')" class="text-rose-500 hover:text-rose-700">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <!-- Toolbar de Acciones -->
+    <div class="no-print bg-white p-2.5 rounded-lg border border-slate-200 mb-4 flex flex-wrap gap-3 items-center justify-between">
+      <div class="flex flex-wrap gap-2 items-center">
+        <button onclick="agregarFila(true)" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-1.5 px-3.5 rounded-md shadow-xs transition-colors flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer">
+          <i class="fa-solid fa-plus"></i> Agregar Fila
+        </button>
+        <button onclick="eliminarUltimaFila()" class="bg-white hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-slate-200 hover:border-rose-300 font-semibold py-1.5 px-3 rounded-md transition-colors flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer">
+          <i class="fa-solid fa-minus"></i> Quitar Fila
+        </button>
+        <button onclick="limpiarTabla()" class="bg-white hover:bg-orange-50 text-slate-600 hover:text-orange-600 border border-slate-200 hover:border-orange-200 font-medium py-1.5 px-3 rounded-md transition-colors flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer">
+          <i class="fa-solid fa-eraser"></i> Limpiar Hoja
+        </button>
+
+        <div class="inline-flex items-center bg-slate-100 border border-slate-300 rounded-md overflow-hidden text-xs font-bold">
+          <button type="button" onclick="ajustarEscalaFuente(-0.1)" title="Reducir tamaño" class="px-2.5 py-1.5 hover:bg-slate-200 text-slate-700 cursor-pointer">A-</button>
+          <button type="button" id="badge-escala-fuente" onclick="ajustarEscalaFuente(0, true)" title="Restablecer 100%" class="px-2.5 py-1.5 bg-white text-emerald-800 border-x border-slate-300 cursor-pointer">100%</button>
+          <button type="button" onclick="ajustarEscalaFuente(0.1)" title="Agrandar tamaño" class="px-2.5 py-1.5 hover:bg-slate-200 text-slate-700 cursor-pointer">A+</button>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div id="leyenda-atajos" class="text-xs bg-emerald-50/60 border border-emerald-200 px-3 py-1.5 rounded-md flex flex-wrap items-center gap-2.5 text-slate-700"></div>
+        <button type="button" onclick="abrirModalAtajos()" class="bg-slate-800 hover:bg-slate-900 text-white font-semibold py-1.5 px-3 rounded-md shadow-xs transition-colors flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer">
+          <i class="fa-solid fa-sliders"></i> Atajos
+        </button>
+        <button type="button" onclick="copiarPortapapelesOptiplanning()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-1.5 px-3.5 rounded-md shadow-xs transition-colors flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer">
+          <i class="fa-solid fa-copy"></i> Copiar Optiplanning
+        </button>
+        <button type="button" onclick="window.print()" class="bg-orange-500 hover:bg-orange-600 text-white font-semibold py-1.5 px-3.5 rounded-md shadow-xs transition-colors flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer">
+          <i class="fa-solid fa-print"></i> Imprimir / PDF
+        </button>
+      </div>
+    </div>
+
+    <!-- Panel de cantos: etiquetas (CANTO 1, CANTO 2…) → nombre real de OptiPlanning -->
+    <div id="panel-cantos" class="no-print mb-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <span class="text-xs font-bold uppercase tracking-wider text-emerald-800 flex items-center gap-1.5">
+          <i class="fa-solid fa-tape text-orange-500"></i> Cantos: etiquetas → nombre OptiPlanning
+        </span>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-[10.5px] text-slate-500 hidden lg:inline mr-1">En una celda de canto: <b>D</b> delgado · <b>G</b> grueso · <b>1–8</b> etiqueta · <b>Supr</b> vaciar</span>
+          <button id="btn-mas-etiqueta" type="button" onclick="agregarEtiquetaCanto()" class="px-2.5 py-1 rounded-lg bg-white border border-emerald-300 text-emerald-800 text-[11px] font-bold hover:bg-emerald-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"><i class="fa-solid fa-plus mr-1"></i>Etiqueta</button>
+          <button type="button" onclick="abrirModalCantos()" class="px-2.5 py-1 rounded-lg bg-white border border-orange-300 text-orange-700 text-[11px] font-bold hover:bg-orange-50 cursor-pointer"><i class="fa-solid fa-list-check mr-1"></i>Editar lista OptiPlanning</button>
+        </div>
+      </div>
+      <div id="lista-etiquetas-canto" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2"></div>
+    </div>
+
+    <!-- Pestañas: libro de hojas -->
+    <div class="hidden print:block text-[11px] font-bold text-emerald-800 mb-1">Hoja: <span id="nombre-hoja-print"></span></div>
+    <div id="barra-hojas" role="tablist" class="barra-hojas no-print" title="Alt + RePág / AvPág: cambiar de hoja"></div>
+
+    <!-- Tabla Principal de Despiece -->
+    <div class="overflow-x-auto rounded-lg border border-emerald-200 escala-tabla">
+      <table id="tabla-despiece" class="w-full grid-table text-center text-xs sm:text-sm">
+        <thead>
+          <tr class="bg-emerald-700 text-white font-bold text-[11px] tracking-wider uppercase">
+            <th class="py-2 px-1 w-8 border-r border-emerald-600">Nº</th>
+            <th colspan="3" class="py-2 px-2 border-r border-emerald-600">PIEZAS A CORTAR (mm)</th>
+            <th class="py-2 px-1 w-11 border-r border-emerald-600 bg-emerald-800">VETA</th>
+            <th colspan="4" class="py-2 px-2 border-r border-emerald-600">CANTOS</th>
+            <th colspan="2" class="py-2 px-2 border-r border-emerald-600 bg-emerald-800">PERFORACIÓN</th>
+            <th colspan="4" class="py-2 px-2 border-r border-emerald-600">
+              <div class="flex items-center justify-center gap-2">
+                <span>RANURAS</span>
+                <button type="button" id="btn-toggle-medidas-ranura" onclick="alternarMedidasRanuraGlobal()" class="no-print bg-white/15 hover:bg-white/25 text-amber-200 border border-white/30 rounded px-1.5 py-0.5 text-[10px] font-bold cursor-pointer" title="Habilitar o inhabilitar DIST, PROF y ES en todas las filas">
+                  <i class="fa-solid fa-lock-open mr-0.5"></i>Medidas: ON
+                </button>
+              </div>
+            </th>
+            <th colspan="2" class="py-2 px-2 border-r border-emerald-600 bg-emerald-800">DESCRIPCIÓN</th>
+            <th colspan="2" class="py-2 px-2 border-r border-emerald-600 bg-orange-600">CORTES EXTRA</th>
+            <th class="py-2 px-1 w-12 bg-slate-800 no-print">3D</th>
+          </tr>
+          <tr class="bg-emerald-600 text-white text-[10px] sm:text-xs font-semibold">
+            <th class="py-1.5 px-1 bg-emerald-700">#</th>
+            <th class="py-1.5 px-1 w-14">CANT.</th>
+            <th class="py-1.5 px-1 w-20">LARGO</th>
+            <th class="py-1.5 px-1 w-20">ANCHO</th>
+            <th class="py-1.5 px-1 w-11 bg-emerald-700" title="1 = Veta en LARGO | 0 = Veta en ANCHO">1 / 0</th>
+            <th class="py-1.5 px-1 w-28">L1</th>
+            <th class="py-1.5 px-1 w-28">L2</th>
+            <th class="py-1.5 px-1 w-28">A1</th>
+            <th class="py-1.5 px-1 w-28">A2</th>
+            <th class="py-1.5 px-1 w-14 bg-emerald-700">CANT.</th>
+            <th class="py-1.5 px-1 w-20 bg-emerald-700">LADO</th>
+            <th class="py-1.5 px-1 w-20">LADO</th>
+            <th class="py-1.5 px-1 w-14">DIST.</th>
+            <th class="py-1.5 px-1 w-14">PROF.</th>
+            <th class="py-1.5 px-1 w-14">ES.</th>
+            <th class="py-1.5 px-2 w-40 bg-emerald-700">DESCRIPCION I</th>
+            <th class="py-1.5 px-2 w-36 bg-emerald-700">DESCRIPCIÓN II</th>
+            <th class="py-1.5 px-1 w-16 bg-orange-500">CORTE 45</th>
+            <th class="py-1.5 px-1 w-16 bg-orange-500">ESPECIAL</th>
+            <th class="py-1.5 px-1 w-12 bg-slate-900 no-print">3D</th>
+          </tr>
+        </thead>
+        <tbody id="tabla-body" class="divide-y divide-slate-200 bg-white"></tbody>
+      </table>
+    </div>
+
+    <!-- Casillero Global de Prioridad de Ranura -->
+    <div id="bloque-prioridad-ranura" class="mt-4 p-3.5 rounded-xl border-2 border-dashed border-emerald-200 bg-emerald-50/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-orange-100 text-orange-600 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-layer-group text-sm"></i>
+        </div>
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-900 block">
+            Orden de Proceso para Ranuras (Todo el Despiece)
+          </span>
+          <span id="estado-prioridad-ranura" class="text-[11px] text-slate-500">
+            Se activa automáticamente cuando ingresas datos en las casillas de ranura.
+          </span>
+        </div>
+      </div>
+      <div class="w-full sm:w-64">
+        <select id="prioridad-ranura-global" onchange="validarPrioridadRanuraGlobal()" class="select-print w-full bg-white border border-emerald-300 rounded-lg px-3 py-2 text-xs sm:text-sm font-bold text-emerald-900 focus:ring-2 focus:ring-emerald-500 outline-none cursor-pointer">
+          <option value="" selected>-- Seleccionar orden --</option>
+          <option value="Primero Ranura">Primero Ranura</option>
+          <option value="Primero Canto">Primero Canto</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Panel Inferior -->
+    <div class="mt-5 pt-4 border-t border-slate-200">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+        <div class="relative bg-gradient-to-br from-emerald-50 to-white border border-emerald-300 rounded-xl p-4 shadow-xs flex items-center justify-between">
+          <span class="absolute top-2.5 right-2.5 text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full border border-emerald-200">Filas: <span id="filas-activas">0</span>/<span id="total-filas">0</span></span>
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 block mb-1"><i class="fa-solid fa-cubes mr-1"></i>Total Piezas</span>
+            <div class="text-2xl xl:text-3xl font-extrabold text-emerald-900" id="total-piezas">0</div>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-emerald-600/10 text-emerald-700 flex items-center justify-center text-lg self-end"><i class="fa-solid fa-border-all"></i></div>
+        </div>
+        <div class="relative bg-gradient-to-br from-emerald-50/70 to-white border border-emerald-300 rounded-xl p-4 shadow-xs flex items-center justify-between">
+          <span class="absolute top-2.5 right-2.5 text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full border border-emerald-200">Neto: <span id="canto-delgado-neto">0.00</span> m</span>
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800 block mb-1"><i class="fa-solid fa-tape mr-1 text-emerald-600"></i>Canto Delgado</span>
+            <div class="flex items-baseline gap-1"><span class="text-2xl xl:text-3xl font-extrabold text-emerald-700" id="total-canto-delgado">0.00</span><span class="text-xs font-bold text-emerald-800">m</span></div>
+            <span class="text-[10px] text-slate-500">Incluye +20.5% adicional</span>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg self-end"><i class="fa-solid fa-ruler"></i></div>
+        </div>
+        <div class="relative bg-gradient-to-br from-orange-50/70 to-white border border-orange-300 rounded-xl p-4 shadow-xs flex items-center justify-between">
+          <span class="absolute top-2.5 right-2.5 text-[10px] font-bold bg-orange-100 text-orange-800 px-2 py-0.5 rounded-full border border-orange-200">Neto: <span id="canto-grueso-neto">0.00</span> m</span>
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-orange-700 block mb-1"><i class="fa-solid fa-tape mr-1 text-orange-500"></i>Canto Grueso</span>
+            <div class="flex items-baseline gap-1"><span class="text-2xl xl:text-3xl font-extrabold text-orange-600" id="total-canto-grueso">0.00</span><span class="text-xs font-bold text-orange-700">m</span></div>
+            <span class="text-[10px] text-slate-500">Incluye +20.5% adicional</span>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center text-lg self-end"><i class="fa-solid fa-ruler-combined"></i></div>
+        </div>
+        <div class="relative bg-gradient-to-br from-white to-emerald-50/40 border border-emerald-300 rounded-xl p-4 shadow-xs flex items-center justify-between">
+          <span class="absolute top-2.5 right-2.5 text-[10px] font-bold bg-emerald-700 text-white px-2 py-0.5 rounded-full shadow-2xs">Piezas perf.: <span id="piezas-con-perforacion">0</span></span>
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800 block mb-1"><i class="fa-solid fa-circle-dot mr-1 text-emerald-600"></i>Perforaciones</span>
+            <div class="text-2xl xl:text-3xl font-extrabold text-emerald-700" id="total-perforaciones">0</div>
+            <span class="text-[10px] text-slate-500">Cant. piezas × Perf. fila</span>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg self-end"><i class="fa-solid fa-bullseye"></i></div>
+        </div>
+        <div class="relative bg-gradient-to-br from-orange-50/70 to-white border border-orange-300 rounded-xl p-4 shadow-xs flex items-center justify-between">
+          <span class="absolute top-2.5 right-2.5 text-[10px] font-bold bg-orange-500 text-white px-2 py-0.5 rounded-full shadow-2xs">Piezas ran.: <span id="piezas-con-ranura">0</span></span>
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-orange-700 block mb-1"><i class="fa-solid fa-ruler-horizontal mr-1 text-orange-500"></i>Ranuras</span>
+            <div class="flex items-baseline gap-1"><span class="text-2xl xl:text-3xl font-extrabold text-orange-600" id="total-metros-ranura">0.00</span><span class="text-xs font-bold text-orange-700">m</span></div>
+            <span class="text-[10px] text-slate-500">Piezas × Medida lado ranura</span>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center text-lg self-end"><i class="fa-solid fa-grip-lines"></i></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer id="pie-temas" class="no-print max-w-[1680px] mx-auto mt-5 mb-3 rounded-xl bg-white/85 backdrop-blur border border-emerald-200 p-4 shadow-lg">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+      <span class="text-xs font-bold uppercase tracking-wider text-emerald-800 flex items-center gap-1.5">
+        <i class="fa-solid fa-wand-magic-sparkles text-orange-500"></i>
+        Temas festivos del Perú
+      </span>
+      <span id="tema-estado" class="text-[11px] font-semibold text-slate-500"></span>
+    </div>
+    <div id="lista-temas" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-8 gap-3"></div>
+  </footer>
+
+  <script>
+    const DESCUENTO_REFILADO = 15;
+    const FACTOR_MERMA_CANTO = 1.205;
+    const STORAGE_ATAJOS_KEY = 'optiplanning_atajos_v1';
+    const STORAGE_ESCALA_KEY = 'optiplanning_escala_v1';
+
+    const ATAJOS_DEFECTO = {
+      siguienteFila: 'NumpadAdd',
+      eliminarFila: 'NumpadSubtract',
+      borrarCelda: 'Delete',
+      vetaUno: 'Digit1',
+      vetaCero: 'Digit0',
+      cantoDelgado: 'KeyD',
+      cantoGrueso: 'KeyG'
+    };
+
+    const ETIQUETAS_ATAJOS = {
+      siguienteFila: 'Siguiente / Agregar fila',
+      eliminarFila: 'Eliminar fila (-)',
+      borrarCelda: 'Borrar celda',
+      vetaUno: 'Veta = 1 (Largo)',
+      vetaCero: 'Veta = 0 (Ancho)',
+      cantoDelgado: 'Canto DELGADO',
+      cantoGrueso: 'Canto GRUESO'
+    };
+
+    const PALETAS_MADERA = {
+      roble: { base: '#caa06e', claro: '#e2be91', oscuro: '#8e6234', poro: '#6f4820' },
+      nogal: { base: '#6a4730', claro: '#8b6145', oscuro: '#3e2516', poro: '#2b180e' },
+      haya:  { base: '#dfb98e', claro: '#f0d4b2', oscuro: '#b08355', poro: '#8f653c' },
+      ceniza:{ base: '#9ca3af', claro: '#cbd5e1', oscuro: '#52525b', poro: '#334155' }
+    };
+
+    let atajos = cargarAtajos();
+    let escalaFuente = cargarEscalaFuente();
+    let estadoRefilado = true;
+    let medidasRanuraHabilitadas = true;
+    let temporizadorVentanaCopiado = null;
+    let temporizadorOcultarVentana = null;
+    let texturaMaderaCanvas = null;
+
+    // Estado del visor 3D
+    let filaActiva3D = null;
+    let rotX3D = 0.96;
+    let rotZ3D = -0.62;
+    let zoom3D = 1.0;
+    let arrastrando3D = false;
+    let ultimoMouse3D = { x: 0, y: 0 };
+
+    function cargarAtajos() {
+      try { return { ...ATAJOS_DEFECTO, ...JSON.parse(localStorage.getItem(STORAGE_ATAJOS_KEY) || '{}') }; }
+      catch (e) { return { ...ATAJOS_DEFECTO }; }
+    }
+
+    function cargarEscalaFuente() {
+      const val = parseFloat(localStorage.getItem(STORAGE_ESCALA_KEY) || '1');
+      return isNaN(val) ? 1 : Math.max(0.85, Math.min(1.6, val));
+    }
+
+    function aplicarEscalaFuente() {
+      document.documentElement.style.setProperty('--escala-fuente', escalaFuente.toFixed(2));
+      const badge = document.getElementById('badge-escala-fuente');
+      if (badge) badge.textContent = `${Math.round(escalaFuente * 100)}%`;
+    }
+
+    function ajustarEscalaFuente(delta, reset = false) {
+      escalaFuente = reset ? 1 : Math.max(0.85, Math.min(1.6, +(escalaFuente + delta).toFixed(2)));
+      localStorage.setItem(STORAGE_ESCALA_KEY, String(escalaFuente));
+      aplicarEscalaFuente();
+    }
+
+    function formatearCodeTecla(code) {
+      const mapa = { NumpadAdd: 'Num +', NumpadSubtract: 'Num -', Minus: '-', Equal: '+', Delete: 'Supr', Backspace: 'Retroceso' };
+      if (mapa[code]) return mapa[code];
+      if (code.startsWith('Key')) return code.slice(3);
+      if (code.startsWith('Digit')) return code.slice(5);
+      if (code.startsWith('Numpad')) return 'Num ' + code.slice(6);
+      return code;
+    }
+
+    function renderizarLeyendaAtajos() {
+      const el = document.getElementById('leyenda-atajos');
+      if (!el) return;
+      el.innerHTML = `
+        <span><kbd class="bg-white border border-slate-300 font-bold px-1.5 py-0.5 rounded">←/→</kbd> Mover</span>
+        <span class="text-slate-300">|</span>
+        <span><kbd class="bg-white border border-slate-300 font-bold px-1.5 py-0.5 rounded">Enter</kbd> Celda</span>
+        <span class="text-slate-300">|</span>
+        <span><kbd class="bg-white border border-slate-300 font-bold px-1.5 py-0.5 rounded">${formatearCodeTecla(atajos.siguienteFila)}</kbd> +Fila</span>
+        <span class="text-slate-300">|</span>
+        <span><kbd class="bg-white border border-emerald-300 text-emerald-700 font-bold px-1.5 py-0.5 rounded">${formatearCodeTecla(atajos.cantoDelgado)}</kbd> / <kbd class="bg-white border border-orange-300 text-orange-600 font-bold px-1.5 py-0.5 rounded">${formatearCodeTecla(atajos.cantoGrueso)}</kbd> Cantos</span>
+      `;
+    }
+
+    function abrirModalAtajos() {
+      const cont = document.getElementById('lista-atajos-config');
+      cont.innerHTML = '';
+      Object.keys(ATAJOS_DEFECTO).forEach(clave => {
+        const div = document.createElement('div');
+        div.className = 'bg-slate-50 border border-slate-200 rounded-lg p-2.5 flex items-center justify-between gap-2';
+        div.innerHTML = `
+          <span class="font-semibold text-slate-700">${ETIQUETAS_ATAJOS[clave]}</span>
+          <input type="text" readonly data-atajo-key="${clave}" value="${formatearCodeTecla(atajos[clave])}" data-code="${atajos[clave]}" class="w-24 text-center bg-white border border-emerald-300 rounded px-2 py-1 font-bold text-emerald-900 cursor-pointer outline-none">
+        `;
+        const input = div.querySelector('input');
+        input.addEventListener('keydown', function(ev) {
+          ev.preventDefault(); ev.stopPropagation();
+          if (ev.code === 'Escape') return;
+          this.dataset.code = ev.code;
+          this.value = formatearCodeTecla(ev.code);
+        });
+        cont.appendChild(div);
+      });
+      document.getElementById('modal-atajos').classList.remove('hidden');
+    }
+
+    function cerrarModalAtajos() { document.getElementById('modal-atajos').classList.add('hidden'); }
+    function restablecerAtajosDefecto() {
+      document.querySelectorAll('#lista-atajos-config input[data-atajo-key]').forEach(inp => {
+        const k = inp.dataset.atajoKey;
+        inp.dataset.code = ATAJOS_DEFECTO[k];
+        inp.value = formatearCodeTecla(ATAJOS_DEFECTO[k]);
+      });
+    }
+    function guardarAtajosPersonalizados() {
+      const nuevos = { ...ATAJOS_DEFECTO };
+      document.querySelectorAll('#lista-atajos-config input[data-atajo-key]').forEach(inp => {
+        nuevos[inp.dataset.atajoKey] = inp.dataset.code || ATAJOS_DEFECTO[inp.dataset.atajoKey];
+      });
+      atajos = nuevos;
+      localStorage.setItem(STORAGE_ATAJOS_KEY, JSON.stringify(atajos));
+      renderizarLeyendaAtajos();
+      cerrarModalAtajos();
+    }
+
+    function coincideAtajo(event, clave) {
+      const esperado = atajos[clave];
+      if (!esperado) return false;
+      if (event.code === esperado) return true;
+      if (clave === 'borrarCelda' && event.key === 'Delete') return true;
+      if (clave === 'eliminarFila' && esperado === 'NumpadSubtract' && event.key === '-') return true;
+      if (clave === 'siguienteFila' && esperado === 'NumpadAdd' && event.key === '+') return true;
+      return false;
+    }
+
+    window.onload = function() {
+      for (let i = 0; i < 8; i++) agregarFila(false);
+      aplicarEscalaFuente();
+      renderizarLeyendaAtajos();
+      renderizarFormatos();
+      actualizarEstadoBotonesFormato();
+      actualizarEstiloBotonRefilado();
+      actualizarIndicadorLimites();
+      actualizarEstadoMedidasRanura();
+      validarPrioridadRanuraGlobal();
+      regenerarTexturaMadera();
+      initInteraccion3D();
+      renderizarPanelCantos();
+      iniciarLibro();
+      iniciarTemas();
+      const primerInput = document.querySelector('#tabla-body .nav-cell');
+      if (primerInput) primerInput.focus();
+    };
+
+    function alternarMedidasRanuraGlobal() {
+      medidasRanuraHabilitadas = !medidasRanuraHabilitadas;
+      actualizarEstadoMedidasRanura();
+      revalidarTodo();
+    }
+
+    function actualizarEstadoMedidasRanura() {
+      const btn = document.getElementById('btn-toggle-medidas-ranura');
+      if (btn) {
+        if (medidasRanuraHabilitadas) {
+          btn.innerHTML = '<i class="fa-solid fa-lock-open mr-0.5"></i>Medidas: ON';
+          btn.className = 'no-print bg-white/15 hover:bg-white/25 text-amber-200 border border-white/30 rounded px-1.5 py-0.5 text-[10px] font-bold cursor-pointer';
+        } else {
+          btn.innerHTML = '<i class="fa-solid fa-lock mr-0.5"></i>Medidas: OFF';
+          btn.className = 'no-print bg-slate-900/60 hover:bg-slate-900/80 text-slate-200 border border-slate-400/50 rounded px-1.5 py-0.5 text-[10px] font-bold cursor-pointer';
+        }
+      }
+
+      document.querySelectorAll('#tabla-body tr').forEach(fila => {
+        const inputsMed = [
+          fila.querySelector('td:nth-child(13) input'),
+          fila.querySelector('td:nth-child(14) input'),
+          fila.querySelector('td:nth-child(15) input')
+        ];
+        inputsMed.forEach(inp => {
+          if (!inp) return;
+          inp.disabled = !medidasRanuraHabilitadas;
+          inp.classList.toggle('medida-ranura-deshabilitada', !medidasRanuraHabilitadas);
+        });
+      });
+    }
+
+    function renumerarFilas() {
+      document.querySelectorAll('#tabla-body tr').forEach((fila, idx) => {
+        const celdaNum = fila.querySelector('td:first-child');
+        if (celdaNum) celdaNum.textContent = idx + 1;
+      });
+    }
+
+    function eliminarFilaEspecifica(fila) {
+      const tbody = document.getElementById('tabla-body');
+      const filas = tbody.querySelectorAll('tr');
+      if (!fila || filas.length <= 1) return;
+      const anterior = fila.previousElementSibling || fila.nextElementSibling;
+      fila.remove();
+      renumerarFilas();
+      revalidarTodo();
+      if (anterior) {
+        const foco = anterior.querySelector('.nav-cell:not(:disabled)');
+        if (foco) foco.focus();
+      }
+    }
+
+    function eliminarUltimaFila() {
+      const tbody = document.getElementById('tabla-body');
+      const ultima = tbody.lastElementChild;
+      if (ultima && tbody.querySelectorAll('tr').length > 1) eliminarFilaEspecifica(ultima);
+    }
+
+    function alternarRefilado() {
+      estadoRefilado = !estadoRefilado;
+      actualizarEstiloBotonRefilado();
+      revalidarTodo();
+    }
+
+    function actualizarEstiloBotonRefilado() {
+      const btn = document.getElementById('btn-refilado');
+      const texto = document.getElementById('texto-refilado');
+      const badge = document.getElementById('badge-refilado');
+      if (estadoRefilado) {
+        btn.className = 'w-full py-1 px-3 rounded border font-bold text-xs sm:text-sm transition-all flex items-center justify-between bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-700 shadow-2xs cursor-pointer';
+        texto.innerHTML = '<i class="fa-solid fa-scissors mr-1.5"></i>Refilado';
+        badge.textContent = '-15 mm';
+      } else {
+        btn.className = 'w-full py-1 px-3 rounded border font-bold text-xs sm:text-sm transition-all flex items-center justify-between bg-white hover:bg-orange-50 text-orange-700 border-orange-300 shadow-2xs cursor-pointer';
+        texto.innerHTML = '<i class="fa-solid fa-ban mr-1.5"></i>Sin Refilar';
+        badge.textContent = '0 mm';
+      }
+    }
+
+    function obtenerCantidadFila(fila) {
+      if (!fila) return 0;
+      const inputCant = fila.querySelector('td:nth-child(2) input');
+      if (!inputCant || inputCant.value.trim() === '') return 0;
+      const num = parseInt(inputCant.value, 10);
+      return !isNaN(num) && num > 0 ? num : 0;
+    }
+
+    function autocompletarVetaDesdeArriba(filaDestino) {
+      if (!filaDestino) return;
+      const selectDestino = filaDestino.querySelector('td:nth-child(5) select');
+      if (!selectDestino) return;
+      if (obtenerCantidadFila(filaDestino) <= 0) { selectDestino.value = ''; return; }
+      const selectArriba = filaDestino.previousElementSibling?.querySelector('td:nth-child(5) select');
+      if (selectArriba && selectDestino.value === '' && selectArriba.value !== '') selectDestino.value = selectArriba.value;
+    }
+
+    function alCambiarCantidadFila(inputCant) {
+      const fila = inputCant.closest('tr');
+      if (!fila) return;
+      const selectVeta = fila.querySelector('td:nth-child(5) select');
+      if (obtenerCantidadFila(fila) > 0) autocompletarVetaDesdeArriba(fila);
+      else if (selectVeta) selectVeta.value = '';
+      actualizarTotales();
+      validarFila(fila);
+    }
+
+    function vaciarCasillero(elemento) {
+      if (!elemento) return;
+      const fila = elemento.closest('tr');
+      if (elemento.tagName === 'SELECT') {
+        elemento.value = '';
+        if (elemento.dataset.tipo === 'canto') aplicarEstiloCanto(elemento);
+      } else if (elemento.tagName === 'INPUT' && elemento.type !== 'checkbox') {
+        elemento.value = '';
+        if (elemento.dataset.autoDesc1 !== undefined) elemento.dataset.autoDesc1 = 'false';
+        if (fila && elemento.closest('td')?.cellIndex === 1) {
+          const selectVeta = fila.querySelector('td:nth-child(5) select');
+          if (selectVeta) selectVeta.value = '';
+        }
+      }
+      if (fila) validarFila(fila);
+      validarPrioridadRanuraGlobal();
+      actualizarTotales();
+    }
+
+    // Bloquear F5 dentro de la página para evitar recargas accidentales
+    window.addEventListener('keydown', function(e) {
+      if (e.key === 'F5' || e.code === 'F5') {
+        e.preventDefault();
+        e.stopPropagation();
+        mostrarBannerEstado('error', 'F5 bloqueado para evitar borrar el despiece. Usa el botón de Limpiar Hoja si deseas vaciar la tabla.');
+      }
+    }, true);
+
+    // Aviso de respaldo si recargan o cierran desde la barra del navegador con datos
+    window.addEventListener('beforeunload', function(e) {
+      if (typeof guardarLibro === 'function') guardarLibro();
+      const hayDatosTabla = Array.from(document.querySelectorAll('#tabla-body tr')).some(fila =>
+        Array.from(fila.querySelectorAll('input:not([type="checkbox"]), select')).some(el => el.value.trim() !== '')
+      );
+      const hayDatos = hayDatosTabla || (libro && libro.hojas.some(h => hojaTieneDatos(h.estado)));
+      if (hayDatos) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+
+    // Listener global en captura para Supr en selects
+    document.addEventListener('keydown', function(e) {
+      if (!document.getElementById('modal-3d').classList.contains('hidden') || !document.getElementById('modal-atajos').classList.contains('hidden')) return;
+      const activo = document.activeElement;
+      if (!activo || !activo.closest('#tabla-body')) return;
+      if (coincideAtajo(e, 'borrarCelda') && activo.tagName === 'SELECT') {
+        e.preventDefault(); e.stopPropagation();
+        vaciarCasillero(activo);
+      }
+    }, true);
+
+    function moverFocoCelda(origen, direccion) {
+      const celdas = Array.from(document.querySelectorAll('#tabla-body .nav-cell:not(:disabled)'));
+      const idx = celdas.indexOf(origen);
+      if (idx === -1) return;
+      const destino = celdas[idx + direccion];
+      if (!destino) return;
+      const filaDestino = destino.closest('tr');
+      if (filaDestino) autocompletarVetaDesdeArriba(filaDestino);
+      destino.focus();
+      if (destino.tagName === 'INPUT' && destino.type !== 'checkbox') destino.select();
+    }
+
+    document.getElementById('tabla-body').addEventListener('keydown', function(e) {
+      const target = e.target;
+      const filaActual = target.closest('tr');
+
+      if (coincideAtajo(e, 'eliminarFila')) {
+        e.preventDefault();
+        if (filaActual) eliminarFilaEspecifica(filaActual);
+        return;
+      }
+
+      if (coincideAtajo(e, 'borrarCelda') || e.key === 'Backspace') {
+        if (target.tagName === 'SELECT') { e.preventDefault(); vaciarCasillero(target); return; }
+        if (target.tagName === 'INPUT' && target.type !== 'checkbox' && coincideAtajo(e, 'borrarCelda') && target.value === '') {
+          e.preventDefault(); vaciarCasillero(target); return;
+        }
+      }
+
+      // Flechas izquierda / derecha para retroceder o avanzar
+      if (e.key === 'ArrowRight') {
+        if (target.tagName === 'SELECT' || target.type === 'checkbox') {
+          e.preventDefault(); moverFocoCelda(target, 1); return;
+        }
+        const alFinal = target.selectionEnd === null || target.selectionEnd === target.value.length;
+        if (alFinal || target.value === '') { e.preventDefault(); moverFocoCelda(target, 1); return; }
+      }
+
+      if (e.key === 'ArrowLeft') {
+        if (target.tagName === 'SELECT' || target.type === 'checkbox') {
+          e.preventDefault(); moverFocoCelda(target, -1); return;
+        }
+        const alInicio = target.selectionStart === 0 || target.value === '';
+        if (alInicio) { e.preventDefault(); moverFocoCelda(target, -1); return; }
+      }
+
+      if (coincideAtajo(e, 'siguienteFila')) {
+        e.preventDefault();
+        const filaSiguiente = filaActual ? filaActual.nextElementSibling : null;
+        if (filaSiguiente) {
+          autocompletarVetaDesdeArriba(filaSiguiente);
+          const primer = filaSiguiente.querySelector('.nav-cell:not(:disabled)');
+          if (primer) { primer.focus(); if (primer.tagName === 'INPUT' && primer.type !== 'checkbox') primer.select(); }
+        } else {
+          agregarFila(true);
+        }
+        return;
+      }
+
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const celdas = Array.from(document.querySelectorAll('#tabla-body .nav-cell:not(:disabled)'));
+        const idx = celdas.indexOf(target);
+        if (idx > -1 && idx < celdas.length - 1) {
+          const siguiente = celdas[idx + 1];
+          const filaSiguiente = siguiente.closest('tr');
+          if (filaActual && filaSiguiente && filaSiguiente !== filaActual) autocompletarVetaDesdeArriba(filaSiguiente);
+          siguiente.focus();
+          if (siguiente.tagName === 'INPUT' && siguiente.type !== 'checkbox') siguiente.select();
+        } else {
+          agregarFila(true);
+        }
+      }
+    });
+
+    function obtenerLimitesTablero() {
+      const tableroLargo = parseFloat(document.getElementById('tablero-largo').value);
+      const tableroAncho = parseFloat(document.getElementById('tablero-ancho').value);
+      const tableroEspesor = parseFloat(document.getElementById('tablero-espesor').value);
+      const descuento = estadoRefilado ? DESCUENTO_REFILADO : 0;
+      return {
+        maxLargo: !isNaN(tableroLargo) && tableroLargo > 0 ? tableroLargo - descuento : null,
+        maxAncho: !isNaN(tableroAncho) && tableroAncho > 0 ? tableroAncho - descuento : null,
+        espesor: !isNaN(tableroEspesor) ? tableroEspesor : null,
+        refilado: estadoRefilado
+      };
+    }
+
+    function actualizarIndicadorLimites() {
+      const { maxLargo, maxAncho, refilado } = obtenerLimitesTablero();
+      const etiquetaRefilado = refilado ? 'Refilado (-15 mm)' : 'Sin refilar';
+      document.getElementById('info-limites-tablero').textContent = (maxLargo !== null && maxAncho !== null)
+        ? `${etiquetaRefilado} · Máx: ${maxLargo} × ${maxAncho} mm · Mín: 250 × 50 mm · Canto grueso ≥ 70 mm`
+        : `Mín: 250 × 50 mm · Canto grueso ≥ 70 mm`;
+    }
+
+    function hayRanurasEnDespiece() {
+      for (const fila of document.querySelectorAll('#tabla-body tr')) {
+        const lado = fila.querySelector('td:nth-child(12) select')?.value || '';
+        const dist = fila.querySelector('td:nth-child(13) input')?.value.trim() || '';
+        const prof = fila.querySelector('td:nth-child(14) input')?.value.trim() || '';
+        const es = fila.querySelector('td:nth-child(15) input')?.value.trim() || '';
+        if (lado !== '' || dist !== '' || prof !== '' || es !== '') return true;
+      }
+      return false;
+    }
+
+    function validarPrioridadRanuraGlobal() {
+      const bloque = document.getElementById('bloque-prioridad-ranura');
+      const selectGlobal = document.getElementById('prioridad-ranura-global');
+      const textoEstado = document.getElementById('estado-prioridad-ranura');
+      const tieneRanuras = hayRanurasEnDespiece();
+      bloque.classList.remove('alerta-bloque-obligatorio');
+      selectGlobal.classList.remove('alerta-medida');
+
+      if (tieneRanuras) {
+        if (selectGlobal.value === '') {
+          bloque.classList.add('alerta-bloque-obligatorio');
+          selectGlobal.classList.add('alerta-medida');
+          textoEstado.innerHTML = '<strong class="text-rose-700">Obligatorio:</strong> Se detectaron ranuras. Elige "Primero Ranura" o "Primero Canto" antes de copiar.';
+        } else {
+          textoEstado.innerHTML = `<span class="text-emerald-700 font-semibold">Configurado para todo el despiece:</span> ${selectGlobal.value}.`;
+        }
+      } else {
+        textoEstado.textContent = 'Se activa automáticamente cuando ingresas datos en las casillas de ranura.';
+      }
+      return !(tieneRanuras && selectGlobal.value === '');
+    }
+
+    function revalidarTodo() {
+      actualizarIndicadorLimites();
+      actualizarEstadoMedidasRanura();
+      document.querySelectorAll('#tabla-body tr').forEach(fila => validarFila(fila));
+      validarPrioridadRanuraGlobal();
+      actualizarTotales();
+    }
+
+    function cumpleMinimo250x50(largo, ancho) {
+      if (largo === null || ancho === null || isNaN(largo) || isNaN(ancho)) return true;
+      return (largo >= 250 && ancho >= 50) || (ancho >= 250 && largo >= 50);
+    }
+
+    function esMedida70a139(valor) { return valor !== null && !isNaN(valor) && valor >= 70 && valor <= 139; }
+
+    function obtenerMedidaGrueso70a139(largo, ancho, cL1, cL2, cA1, cA2) {
+      const candidatos = [];
+      if (((cL1 && tipoCanto(cL1.value) === 'GRUESO') || (cL2 && tipoCanto(cL2.value) === 'GRUESO')) && esMedida70a139(largo)) candidatos.push(largo);
+      if (((cA1 && tipoCanto(cA1.value) === 'GRUESO') || (cA2 && tipoCanto(cA2.value) === 'GRUESO')) && esMedida70a139(ancho)) candidatos.push(ancho);
+      return candidatos.length ? Math.min(...candidatos) : null;
+    }
+
+    function obtenerPerforacionesEsperadasPorLongitud(longitudMm) {
+      if (longitudMm === null || isNaN(longitudMm) || longitudMm <= 0) return null;
+      if (longitudMm < 1000) return 2;
+      if (longitudMm <= 1500) return 3;
+      if (longitudMm <= 2000) return 4;
+      return null;
+    }
+
+    function sincronizarDescripcion1(fila, aplicaPartirOCortar, medida70a139) {
+      const cantPiezas = obtenerCantidadFila(fila);
+      const perfCant = fila.querySelector('td:nth-child(10) input')?.value.trim() || '';
+      const perfLado = fila.querySelector('td:nth-child(11) select')?.value || '';
+      const ranLado = fila.querySelector('td:nth-child(12) select')?.value || '';
+      const ranDist = fila.querySelector('td:nth-child(13) input')?.value.trim() || '';
+      const ranProf = fila.querySelector('td:nth-child(14) input')?.value.trim() || '';
+      const ranEs = fila.querySelector('td:nth-child(15) input')?.value.trim() || '';
+      const chkCorte45 = fila.querySelector('td:nth-child(18) input[type="checkbox"]')?.checked || false;
+      const chkEspecial = fila.querySelector('td:nth-child(19) input[type="checkbox"]')?.checked || false;
+      const inputDesc1 = fila.querySelector('td:nth-child(16) input');
+      if (!inputDesc1) return;
+
+      const tienePerf = perfCant !== '' || perfLado !== '';
+      const tieneRan = ranLado !== '' || ranDist !== '' || ranProf !== '' || ranEs !== '';
+
+      const partes = [];
+      if (aplicaPartirOCortar && cantPiezas > 0 && medida70a139 !== null) partes.push(`${cantPiezas >= 2 ? 'PARTIR' : 'CORTAR'} A ${medida70a139}`);
+      if (tieneRan) partes.push('RANURA');
+      if (tienePerf) partes.push('PERFORACIÓN');
+      if (chkCorte45) partes.push('CORTE 45');
+      if (chkEspecial) partes.push('ESPECIAL');
+
+      const textoAuto = partes.join(' + ');
+      if (textoAuto !== '') {
+        if (inputDesc1.value.trim() === '' || inputDesc1.dataset.autoDesc1 === 'true') {
+          inputDesc1.value = textoAuto;
+          inputDesc1.dataset.autoDesc1 = 'true';
+        }
+      } else if (inputDesc1.dataset.autoDesc1 === 'true') {
+        inputDesc1.value = '';
+        inputDesc1.dataset.autoDesc1 = 'false';
+      }
+    }
+
+    function validarFila(fila) {
+      const { maxLargo, maxAncho, espesor } = obtenerLimitesTablero();
+      const inputLargo = fila.querySelector('td:nth-child(3) input');
+      const inputAncho = fila.querySelector('td:nth-child(4) input');
+      const cL1 = fila.querySelector('td:nth-child(6) select');
+      const cL2 = fila.querySelector('td:nth-child(7) select');
+      const cA1 = fila.querySelector('td:nth-child(8) select');
+      const cA2 = fila.querySelector('td:nth-child(9) select');
+      const inputPerfCant = fila.querySelector('td:nth-child(10) input');
+      const selectPerfLado = fila.querySelector('td:nth-child(11) select');
+      const selectRanLado = fila.querySelector('td:nth-child(12) select');
+      const inputRanDist = fila.querySelector('td:nth-child(13) input');
+      const inputRanProf = fila.querySelector('td:nth-child(14) input');
+      const inputRanEs = fila.querySelector('td:nth-child(15) input');
+
+      const selectsCantoLargo = [cL1, cL2];
+      const selectsCantoAncho = [cA1, cA2];
+      const todosSelectsCanto = [cL1, cL2, cA1, cA2];
+
+      fila.classList.remove('fila-amarilla-suave');
+      [inputLargo, inputAncho].forEach(el => { if (el) el.removeAttribute('title'); });
+      todosSelectsCanto.forEach(s => { if (s) s.title = describirCanto(s.value); });
+      [inputLargo, inputAncho, ...todosSelectsCanto, selectPerfLado, selectRanLado, inputRanDist, inputRanProf, inputRanEs].forEach(el => {
+        if (el) el.classList.remove('alerta-medida');
+      });
+      if (inputPerfCant) inputPerfCant.classList.remove('alerta-medida', 'alerta-perf-azul');
+
+      const tieneLargo = inputLargo && inputLargo.value.trim() !== '';
+      const tieneAncho = inputAncho && inputAncho.value.trim() !== '';
+      const largo = tieneLargo ? parseFloat(inputLargo.value) : null;
+      const ancho = tieneAncho ? parseFloat(inputAncho.value) : null;
+
+      let pintarLargoEnRojo = false, pintarAnchoEnRojo = false, aplicaPartirOCortar = false, medida70a139 = null;
+
+      if (tieneLargo && tieneAncho && largo > 0 && ancho > 0 && !cumpleMinimo250x50(largo, ancho)) { pintarLargoEnRojo = true; pintarAnchoEnRojo = true; }
+      if (largo !== null && maxLargo !== null && largo > maxLargo) pintarLargoEnRojo = true;
+      if (ancho !== null && maxAncho !== null && ancho > maxAncho) pintarAnchoEnRojo = true;
+
+      if (largo !== null && largo >= 5 && largo <= 57 && selectsCantoLargo.some(s => s && tipoCanto(s.value) === 'DELGADO')) {
+        selectsCantoLargo.forEach(s => { if (s && tipoCanto(s.value) === 'DELGADO') s.classList.add('alerta-medida'); });
+        pintarLargoEnRojo = true;
+      }
+      if (ancho !== null && ancho >= 5 && ancho <= 57 && selectsCantoAncho.some(s => s && tipoCanto(s.value) === 'DELGADO')) {
+        selectsCantoAncho.forEach(s => { if (s && tipoCanto(s.value) === 'DELGADO') s.classList.add('alerta-medida'); });
+        pintarAnchoEnRojo = true;
+      }
+
+      // Canto grueso: la medida del lado no puede ser menor a 70 mm (de 70 a 139 sigue el aviso amarillo de partir/cortar)
+      const TEXTO_GRUESO_MIN = 'Canto grueso: la medida mínima es 70 mm';
+      const gruesosLargo = selectsCantoLargo.filter(s => s && tipoCanto(s.value) === 'GRUESO');
+      const gruesosAncho = selectsCantoAncho.filter(s => s && tipoCanto(s.value) === 'GRUESO');
+      if (largo !== null && largo > 0 && largo < 70 && gruesosLargo.length) {
+        gruesosLargo.forEach(s => { s.classList.add('alerta-medida'); s.title = TEXTO_GRUESO_MIN; });
+        if (inputLargo) inputLargo.title = TEXTO_GRUESO_MIN;
+        pintarLargoEnRojo = true;
+      }
+      if (ancho !== null && ancho > 0 && ancho < 70 && gruesosAncho.length) {
+        gruesosAncho.forEach(s => { s.classList.add('alerta-medida'); s.title = TEXTO_GRUESO_MIN; });
+        if (inputAncho) inputAncho.title = TEXTO_GRUESO_MIN;
+        pintarAnchoEnRojo = true;
+      }
+
+      const medidaGruesoDetectada = obtenerMedidaGrueso70a139(largo, ancho, cL1, cL2, cA1, cA2);
+      if (medidaGruesoDetectada !== null) { fila.classList.add('fila-amarilla-suave'); aplicaPartirOCortar = true; medida70a139 = medidaGruesoDetectada; }
+      if (pintarLargoEnRojo && inputLargo) inputLargo.classList.add('alerta-medida');
+      if (pintarAnchoEnRojo && inputAncho) inputAncho.classList.add('alerta-medida');
+
+      if (inputPerfCant && inputPerfCant.value.trim() !== '') {
+        const cantPerfActual = parseFloat(inputPerfCant.value);
+        const ladoPerf = selectPerfLado ? selectPerfLado.value : '';
+        const longitudPieza = (ladoPerf === 'A1' || ladoPerf === 'A2') ? (ancho || largo) : (largo || ancho);
+        const perfEsperadas = obtenerPerforacionesEsperadasPorLongitud(longitudPieza);
+        if ((perfEsperadas !== null && (isNaN(cantPerfActual) || cantPerfActual !== perfEsperadas)) || (!isNaN(cantPerfActual) && cantPerfActual < 2)) {
+          inputPerfCant.classList.add('alerta-perf-azul');
+        }
+      }
+
+      if (selectPerfLado && selectPerfLado.value !== '' && largo > 0 && ancho > 0) {
+        if (['L1', 'L2'].includes(selectPerfLado.value) && ancho > largo) { selectPerfLado.classList.add('alerta-medida'); inputLargo.classList.add('alerta-medida'); }
+        else if (['A1', 'A2'].includes(selectPerfLado.value) && largo > ancho) { selectPerfLado.classList.add('alerta-medida'); inputAncho.classList.add('alerta-medida'); }
+      }
+
+      if (selectRanLado && selectRanLado.value !== '' && largo > 0 && ancho > 0) {
+        if (['L1', 'L2'].includes(selectRanLado.value) && ancho > largo) { selectRanLado.classList.add('alerta-medida'); inputLargo.classList.add('alerta-medida'); }
+        else if (['A1', 'A2'].includes(selectRanLado.value) && largo > ancho) { selectRanLado.classList.add('alerta-medida'); inputAncho.classList.add('alerta-medida'); }
+        const cantoMismo = { L1: cL1, L2: cL2, A1: cA1, A2: cA2 }[selectRanLado.value];
+        if (cantoMismo && tipoCanto(cantoMismo.value) === 'GRUESO') { cantoMismo.classList.add('alerta-medida'); selectRanLado.classList.add('alerta-medida'); }
+      }
+
+      if (medidasRanuraHabilitadas) {
+        if (inputRanDist && inputRanDist.value.trim() !== '' && parseFloat(inputRanDist.value) < 6) inputRanDist.classList.add('alerta-medida');
+        if (inputRanProf && inputRanProf.value.trim() !== '') {
+          const p = parseFloat(inputRanProf.value);
+          if (!isNaN(p) && (p < 5 || (espesor === 18 && p > 10))) inputRanProf.classList.add('alerta-medida');
+        }
+        if (inputRanEs && inputRanEs.value.trim() !== '') {
+          const esR = parseFloat(inputRanEs.value);
+          if (!isNaN(esR) && esR >= 0 && esR <= 3) inputRanEs.classList.add('alerta-medida');
+        }
+      }
+
+      sincronizarDescripcion1(fila, aplicaPartirOCortar, medida70a139);
+    }
+
+    function crearFilaHTML(numItem) {
+      const disAttr = medidasRanuraHabilitadas ? '' : 'disabled';
+      const disClass = medidasRanuraHabilitadas ? '' : 'medida-ranura-deshabilitada';
+      return `
+        <tr class="transition-colors">
+          <td class="py-1 px-1 font-semibold text-slate-400 bg-slate-50/60 text-center select-none">${numItem}</td>
+          <td class="p-0.5"><input type="number" min="1" onchange="alCambiarCantidadFila(this)" oninput="alCambiarCantidadFila(this)" class="nav-cell w-full text-center bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 font-bold text-emerald-900 outline-none"></td>
+          <td class="p-0.5"><input type="number" step="1" min="1" oninput="validarFila(this.closest('tr')); actualizarTotales()" class="nav-cell w-full text-center bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 font-semibold text-slate-800 outline-none"></td>
+          <td class="p-0.5"><input type="number" step="1" min="1" oninput="validarFila(this.closest('tr')); actualizarTotales()" class="nav-cell w-full text-center bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 font-semibold text-slate-800 outline-none"></td>
+          <td class="p-0.5">
+            <select onkeydown="manejarTeclaVeta(event, this)" class="nav-cell select-print w-full bg-transparent border-0 focus:bg-emerald-50/70 focus:ring-1 focus:ring-emerald-500 text-center py-1 rounded cursor-pointer font-bold text-slate-800 outline-none appearance-none">
+              <option value="" selected></option><option value="1">1</option><option value="0">0</option>
+            </select>
+          </td>
+          <td class="p-0.5">${crearSelectCanto()}</td>
+          <td class="p-0.5">${crearSelectCanto()}</td>
+          <td class="p-0.5">${crearSelectCanto()}</td>
+          <td class="p-0.5">${crearSelectCanto()}</td>
+          <td class="p-0.5"><input type="number" min="0" onchange="actualizarTotales(); validarFila(this.closest('tr'))" oninput="actualizarTotales(); validarFila(this.closest('tr'))" class="nav-cell w-full text-center bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 text-slate-800 font-semibold outline-none"></td>
+          <td class="p-0.5">${crearSelectLado('perf')}</td>
+          <td class="p-0.5">${crearSelectLado('ran')}</td>
+          <td class="p-0.5"><input type="number" step="0.5" ${disAttr} oninput="validarFila(this.closest('tr')); validarPrioridadRanuraGlobal(); actualizarTotales()" class="nav-cell ${disClass} w-full text-center bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 text-slate-700 outline-none"></td>
+          <td class="p-0.5"><input type="number" step="0.5" ${disAttr} oninput="validarFila(this.closest('tr')); validarPrioridadRanuraGlobal(); actualizarTotales()" class="nav-cell ${disClass} w-full text-center bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 text-slate-700 outline-none"></td>
+          <td class="p-0.5"><input type="number" step="0.5" ${disAttr} oninput="validarFila(this.closest('tr')); validarPrioridadRanuraGlobal(); actualizarTotales()" class="nav-cell ${disClass} w-full text-center bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 text-slate-700 outline-none"></td>
+          <td class="p-0.5"><input type="text" data-auto-desc1="false" oninput="this.dataset.autoDesc1 = 'false'" class="nav-cell w-full text-left px-2 bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 text-slate-800 font-medium outline-none"></td>
+          <td class="p-0.5"><input type="text" class="nav-cell w-full text-left px-2 bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 text-slate-800 font-medium outline-none"></td>
+          <td class="p-0.5 text-center bg-orange-50/40"><input type="checkbox" onchange="validarFila(this.closest('tr'))" class="nav-cell w-4 h-4 accent-orange-600 cursor-pointer"></td>
+          <td class="p-0.5 text-center bg-orange-50/40"><input type="checkbox" onchange="validarFila(this.closest('tr'))" class="nav-cell w-4 h-4 accent-orange-600 cursor-pointer"></td>
+          <td class="p-0.5 text-center no-print">
+            <button type="button" onclick="abrirModal3D(this.closest('tr'))" title="Ver pieza en 3D" class="px-2 py-1 rounded bg-slate-800 hover:bg-emerald-700 text-white text-[11px] font-bold cursor-pointer transition-colors">
+              <i class="fa-solid fa-cube"></i>
+            </button>
+          </td>
+        </tr>
+      `;
+    }
+
+    function manejarTeclaVeta(event, selectEl) {
+      if (coincideAtajo(event, 'vetaUno')) { event.preventDefault(); selectEl.value = '1'; }
+      else if (coincideAtajo(event, 'vetaCero')) { event.preventDefault(); selectEl.value = '0'; }
+      else if (coincideAtajo(event, 'borrarCelda') || event.key === 'Backspace' || event.key === ' ') { event.preventDefault(); selectEl.value = ''; }
+    }
+
+    function crearSelectLado(tipo) {
+      const extra = tipo === 'ran' ? 'validarPrioridadRanuraGlobal();' : '';
+      return `
+        <select onkeydown="manejarTeclaLado(event, this)" onchange="validarFila(this.closest('tr')); ${extra} actualizarTotales()" class="nav-cell select-print w-full bg-transparent border-0 focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 text-center py-1 rounded font-semibold text-slate-800 outline-none appearance-none cursor-pointer transition-colors">
+          <option value="" selected></option><option value="L1">L1</option><option value="L2">L2</option><option value="A1">A1</option><option value="A2">A2</option>
+        </select>
+      `;
+    }
+
+    function agregarFila(enfocar = false) {
+      const tbody = document.getElementById('tabla-body');
+      tbody.insertAdjacentHTML('beforeend', crearFilaHTML(tbody.querySelectorAll('tr').length + 1));
+      const ultima = tbody.lastElementChild;
+      autocompletarVetaDesdeArriba(ultima);
+      actualizarTotales();
+      if (enfocar) { const c = ultima.querySelector('.nav-cell:not(:disabled)'); if (c) c.focus(); }
+    }
+
+    function limpiarTabla() {
+      const tbody = document.getElementById('tabla-body');
+      tbody.innerHTML = '';
+      document.getElementById('prioridad-ranura-global').value = '';
+      document.getElementById('alerta-exportacion').classList.add('hidden');
+      for (let i = 0; i < 8; i++) agregarFila(false);
+      validarPrioridadRanuraGlobal();
+      actualizarTotales();
+      const primer = tbody.querySelector('.nav-cell:not(:disabled)');
+      if (primer) primer.focus();
+    }
+
+    function actualizarTotales() {
+      const filas = document.querySelectorAll('#tabla-body tr');
+      let totalPiezas = 0, filasActivas = 0, mmDelgado = 0, mmGrueso = 0, totalPerf = 0, piezasPerf = 0, mmRanura = 0, piezasRan = 0;
+      filas.forEach(fila => {
+        const cant = parseInt(fila.querySelector('td:nth-child(2) input')?.value) || 0;
+        const largo = parseFloat(fila.querySelector('td:nth-child(3) input')?.value) || 0;
+        const ancho = parseFloat(fila.querySelector('td:nth-child(4) input')?.value) || 0;
+        const cL1 = tipoCanto(fila.querySelector('td:nth-child(6) select')?.value || '');
+        const cL2 = tipoCanto(fila.querySelector('td:nth-child(7) select')?.value || '');
+        const cA1 = tipoCanto(fila.querySelector('td:nth-child(8) select')?.value || '');
+        const cA2 = tipoCanto(fila.querySelector('td:nth-child(9) select')?.value || '');
+        const cantPerf = parseInt(fila.querySelector('td:nth-child(10) input')?.value) || 0;
+        const ladoPerf = fila.querySelector('td:nth-child(11) select')?.value || '';
+        const ladoRan = fila.querySelector('td:nth-child(12) select')?.value || '';
+        if (cant > 0) {
+          totalPiezas += cant; filasActivas++;
+          [{ tipo: cL1, m: largo }, { tipo: cL2, m: largo }, { tipo: cA1, m: ancho }, { tipo: cA2, m: ancho }].forEach(it => {
+            if (it.tipo === 'DELGADO') mmDelgado += cant * it.m;
+            if (it.tipo === 'GRUESO') mmGrueso += cant * it.m;
+          });
+          if (cantPerf > 0 || ladoPerf) piezasPerf += cant;
+          if (cantPerf > 0) totalPerf += cant * cantPerf;
+          if (ladoRan) { piezasRan += cant; mmRanura += cant * ((ladoRan === 'L1' || ladoRan === 'L2') ? largo : ancho); }
+        }
+      });
+      document.getElementById('total-filas').textContent = filas.length;
+      document.getElementById('filas-activas').textContent = filasActivas;
+      document.getElementById('total-piezas').textContent = totalPiezas;
+      document.getElementById('canto-delgado-neto').textContent = (mmDelgado / 1000).toFixed(2);
+      document.getElementById('total-canto-delgado').textContent = ((mmDelgado / 1000) * FACTOR_MERMA_CANTO).toFixed(2);
+      document.getElementById('canto-grueso-neto').textContent = (mmGrueso / 1000).toFixed(2);
+      document.getElementById('total-canto-grueso').textContent = ((mmGrueso / 1000) * FACTOR_MERMA_CANTO).toFixed(2);
+      document.getElementById('total-perforaciones').textContent = totalPerf;
+      document.getElementById('piezas-con-perforacion').textContent = piezasPerf;
+      document.getElementById('total-metros-ranura').textContent = (mmRanura / 1000).toFixed(2);
+      document.getElementById('piezas-con-ranura').textContent = piezasRan;
+      validarPrioridadRanuraGlobal();
+      if (typeof refrescarBadgesHojas === 'function') refrescarBadgesHojas();
+      if (typeof actualizarUsosEtiquetas === 'function') actualizarUsosEtiquetas();
+    }
+
+    /* ================= VISTA 3D (Three.js) ================= */
+    const LADOS_3D = ['L1', 'L2', 'A1', 'A2'];
+    const ROTACION_ISO_X = 0.96, ROTACION_ISO_Z = -0.62;
+    const ZOOM_MIN_3D = 0.35, ZOOM_MAX_3D = 14;
+
+    let three3D = null;
+    let texMadera3D = null;
+    let texNucleo3D = null;
+    let materiales3D = null;
+    let etiquetas3D = [];
+    let objetivo3D = null;
+    let objetivoCentrado3D = true;
+    let centroPieza3D = null;
+    let radioBase3D = 1000;
+    let tamanoPieza3D = 600;
+    let animCamara3D = null;
+    let frameSolicitado3D = false;
+
+    function hexA(hex, a) {
+      const n = parseInt(hex.slice(1), 16);
+      return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+    }
+
+    function regenerarTexturaMadera() {
+      const tono = document.getElementById('m3d-tono')?.value || 'roble';
+      const pal = PALETAS_MADERA[tono] || PALETAS_MADERA.roble;
+      const S = 512;
+      const off = document.createElement('canvas');
+      off.width = S; off.height = S;
+      const c = off.getContext('2d');
+      if (!c) return;
+      let semilla = 1337;
+      const rnd = () => {
+        semilla |= 0; semilla = (semilla + 0x6D2B79F5) | 0;
+        let t = Math.imul(semilla ^ (semilla >>> 15), 1 | semilla);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+      c.fillStyle = pal.base; c.fillRect(0, 0, S, S);
+      // Bandas anchas de tono (como el dibujo de la melamina impresa)
+      for (let y = 0; y < S; y++) {
+        const n = Math.sin(y * 0.031) * 0.5 + Math.sin(y * 0.093 + 1.7) * 0.3 + Math.sin(y * 0.011 + 0.4) * 0.4;
+        c.fillStyle = n > 0 ? hexA(pal.claro, Math.min(0.3, n * 0.24)) : hexA(pal.oscuro, Math.min(0.32, -n * 0.28));
+        c.fillRect(0, y, S, 1);
+      }
+      // Vetas finas onduladas (repetibles en horizontal)
+      for (let i = 0; i < 170; i++) {
+        const y0 = rnd() * S, amp = 1 + rnd() * 5, f = Math.floor(1 + rnd() * 3), ph = rnd() * Math.PI * 2;
+        const oscura = rnd() > 0.45;
+        c.strokeStyle = oscura ? hexA(pal.oscuro, 0.12 + rnd() * 0.22) : hexA(pal.claro, 0.1 + rnd() * 0.2);
+        c.lineWidth = 0.6 + rnd() * 1.4;
+        c.beginPath();
+        for (let x = 0; x <= S; x += 8) {
+          const y = y0 + Math.sin((x / S) * Math.PI * 2 * f + ph) * amp;
+          if (x === 0) c.moveTo(x, y); else c.lineTo(x, y);
+        }
+        c.stroke();
+      }
+      // Poros
+      for (let i = 0; i < 900; i++) {
+        c.fillStyle = hexA(pal.poro, 0.1 + rnd() * 0.22);
+        c.fillRect(rnd() * S, rnd() * S, 4 + rnd() * 22, 0.8 + rnd() * 0.8);
+      }
+      texturaMaderaCanvas = off;
+      if (texMadera3D) { texMadera3D.dispose(); texMadera3D = null; }
+    }
+
+    function obtenerTexturaMadera3D() {
+      if (!texMadera3D) {
+        if (!texturaMaderaCanvas) regenerarTexturaMadera();
+        texMadera3D = new THREE.CanvasTexture(texturaMaderaCanvas);
+        texMadera3D.wrapS = texMadera3D.wrapT = THREE.RepeatWrapping;
+        texMadera3D.anisotropy = three3D ? three3D.renderer.capabilities.getMaxAnisotropy() : 1;
+      }
+      return texMadera3D;
+    }
+
+    function obtenerTexturaNucleo3D() {
+      if (!texNucleo3D) {
+        const S = 128;
+        const cv = document.createElement('canvas');
+        cv.width = S; cv.height = S;
+        const c = cv.getContext('2d');
+        if (c) {
+          c.fillStyle = '#c9a778'; c.fillRect(0, 0, S, S);
+          let s = 77;
+          const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+          for (let i = 0; i < 1100; i++) {
+            const claro = rnd() > 0.5;
+            c.fillStyle = claro ? 'rgba(236,214,176,0.55)' : 'rgba(120,86,48,0.40)';
+            c.fillRect(rnd() * S, rnd() * S, 1 + rnd() * 2.2, 1 + rnd() * 1.6);
+          }
+        }
+        texNucleo3D = new THREE.CanvasTexture(cv);
+        texNucleo3D.wrapS = texNucleo3D.wrapT = THREE.RepeatWrapping;
+      }
+      return texNucleo3D;
+    }
+
+    function iniciarThree3D() {
+      if (three3D) return three3D;
+      if (typeof THREE === 'undefined') return null;
+      const canvas = document.getElementById('canvas-3d-pieza');
+      let renderer;
+      try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); }
+      catch (e) { return null; }
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setClearColor(0x000000, 0);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(32, 1, 1, 50000);
+      const hemi = new THREE.HemisphereLight(0xffffff, 0x475569, 0.55);
+      const sol = new THREE.DirectionalLight(0xfff4e0, 0.75);
+      sol.castShadow = true;
+      sol.shadow.mapSize.set(2048, 2048);
+      sol.shadow.bias = -0.0004;
+      const relleno = new THREE.DirectionalLight(0xfff1dc, 0.45);
+      scene.add(hemi, sol, sol.target, relleno);
+
+      const suelo = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShadowMaterial({ opacity: 0.42 }));
+      suelo.rotation.x = -Math.PI / 2;
+      suelo.position.y = -0.05;
+      suelo.receiveShadow = true;
+      scene.add(suelo);
+
+      const grupo = new THREE.Group();
+      scene.add(grupo);
+      objetivo3D = new THREE.Vector3();
+      centroPieza3D = new THREE.Vector3();
+      three3D = { renderer, scene, camera, hemi, sol, relleno, suelo, grupo, grilla: null };
+      return three3D;
+    }
+
+    function ajustarTamano3D() {
+      if (!three3D) return;
+      const c = three3D.renderer.domElement;
+      const w = c.clientWidth, h = c.clientHeight;
+      if (!w || !h) return;
+      three3D.renderer.setSize(w, h, false);
+      three3D.camera.aspect = w / h;
+      three3D.camera.updateProjectionMatrix();
+    }
+
+    /* ---------- Geometría ---------- */
+    function crearQuad3D(a, b, c, d, material, centro, uvFn) {
+      const n = new THREE.Vector3().subVectors(b, a).cross(new THREE.Vector3().subVectors(c, a));
+      const mid = new THREE.Vector3().add(a).add(b).add(c).add(d).multiplyScalar(0.25);
+      let pts = [a, b, c, d];
+      if (n.dot(mid.sub(centro)) < 0) pts = [a, d, c, b]; // siempre con la cara hacia afuera
+      const pos = [], uv = [];
+      [0, 1, 2, 0, 2, 3].forEach(i => {
+        const p = pts[i];
+        pos.push(p.x, p.y, p.z);
+        const t = uvFn(p);
+        uv.push(t[0], t[1]);
+      });
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+      g.computeVertexNormals();
+      const m = new THREE.Mesh(g, material);
+      m.castShadow = true; m.receiveShadow = true;
+      return m;
+    }
+
+    function crearTubo3D(a, b, radio, material) {
+      const dir = new THREE.Vector3().subVectors(b, a);
+      const largo = dir.length();
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(radio, radio, largo, 10), material);
+      m.position.copy(a).add(b).multiplyScalar(0.5);
+      m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+      return m;
+    }
+
+    function crearMateriales3D() {
+      const decal = (color, factor) => new THREE.MeshStandardMaterial({ color, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: factor, polygonOffsetUnits: factor });
+      return {
+        madera: new THREE.MeshStandardMaterial({ map: obtenerTexturaMadera3D(), roughness: 0.5, metalness: 0 }),
+        nucleo: new THREE.MeshStandardMaterial({ map: obtenerTexturaNucleo3D(), roughness: 0.92, metalness: 0 }),
+        cantoDelgado: new THREE.MeshStandardMaterial({ color: 0x10b981, roughness: 0.42 }),
+        cantoGrueso: new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.42 }),
+        ranura: decal(0xfacc15, -2),
+        ranuraBorde: decal(0x78350f, -4),
+        perfFondo: new THREE.MeshBasicMaterial({ color: 0x0f172a, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }),
+        perfAro: new THREE.MeshBasicMaterial({ color: 0x38bdf8, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
+        linea: new THREE.LineBasicMaterial({ color: 0x0f172a, transparent: true, opacity: 0.55 }),
+        arista45: new THREE.MeshBasicMaterial({ color: 0xfb7185 })
+      };
+    }
+
+    // Construye la pieza (sin tocar el DOM). Ejes: X = largo, Y = espesor (arriba), Z = ancho. L1 al frente (+Z), L2 atrás.
+    function construirPieza3D(cfg, mats) {
+      const { largo, ancho, T, veta, cantos, lados45, cara } = cfg;
+      const L = largo / 2, A = ancho / 2;
+      const V = (x, y, z) => new THREE.Vector3(x, y, z);
+      const grupo = new THREE.Group();
+      const centro = V(0, T / 2, 0);
+      const escTex = 500;
+
+      const insetDe = (id) => !lados45.includes(id) ? 0 : Math.min(T, ((id === 'L1' || id === 'L2') ? ancho : largo) / 2 - 1);
+      const iL1 = insetDe('L1'), iL2 = insetDe('L2'), iA1 = insetDe('A1'), iA2 = insetDe('A2');
+      const arriba = cara === 'arriba';
+      const anillo = (y, f) => ({
+        FL: V(-L + f * iA1, y, A - f * iL1), FR: V(L - f * iA2, y, A - f * iL1),
+        BR: V(L - f * iA2, y, -A + f * iL2), BL: V(-L + f * iA1, y, -A + f * iL2)
+      });
+      const top = anillo(T, arriba ? 1 : 0);
+      const bot = anillo(0, arriba ? 0 : 1);
+
+      const uvH = (p) => veta === '0' ? [p.z / escTex, p.x / escTex] : [p.x / escTex, p.z / escTex];
+      grupo.add(crearQuad3D(top.FL, top.FR, top.BR, top.BL, mats.madera, centro, uvH));
+      grupo.add(crearQuad3D(bot.FL, bot.FR, bot.BR, bot.BL, mats.madera, centro, uvH));
+
+      const lados = {
+        L1: { t0: top.FL, t1: top.FR, b0: bot.FL, b1: bot.FR, eje: 'x' },
+        L2: { t0: top.BL, t1: top.BR, b0: bot.BL, b1: bot.BR, eje: 'x' },
+        A1: { t0: top.FL, t1: top.BL, b0: bot.FL, b1: bot.BL, eje: 'z' },
+        A2: { t0: top.FR, t1: top.BR, b0: bot.FR, b1: bot.BR, eje: 'z' }
+      };
+      const delta = Math.min(0.1, Math.max(0.04, 1.5 / T)); // espesor visual de la capa de melamina
+      LADOS_3D.forEach(id => {
+        const s = lados[id];
+        const uvLado = (p) => [(s.eje === 'x' ? p.x : p.z) / 80, p.y / 80];
+        const franja = (s0, s1, mat) => crearQuad3D(
+          s.t0.clone().lerp(s.b0, s0), s.t1.clone().lerp(s.b1, s0),
+          s.t1.clone().lerp(s.b1, s1), s.t0.clone().lerp(s.b0, s1), mat, centro, uvLado);
+        const canto = cantos[id];
+        if (!lados45.includes(id) && canto) {
+          grupo.add(franja(0, 1, canto === 'GRUESO' ? mats.cantoGrueso : mats.cantoDelgado));
+        } else {
+          grupo.add(franja(0, delta, mats.madera));
+          grupo.add(franja(delta, 1 - delta, mats.nucleo));
+          grupo.add(franja(1 - delta, 1, mats.madera));
+        }
+      });
+
+      // Aristas
+      const pts = [];
+      const seg = (a, b) => pts.push(a.x, a.y, a.z, b.x, b.y, b.z);
+      [['FL', 'FR'], ['FR', 'BR'], ['BR', 'BL'], ['BL', 'FL']].forEach(([p, q]) => { seg(top[p], top[q]); seg(bot[p], bot[q]); seg(top[p], bot[p]); });
+      const lg = new THREE.BufferGeometry();
+      lg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+      grupo.add(new THREE.LineSegments(lg, mats.linea));
+
+      // Arista marcada del corte a 45° (donde la cara con melamina se encuentra con el bisel)
+      const rTubo = Math.max(0.9, T * 0.07);
+      const aristaTop = { L1: ['FL', 'FR'], L2: ['BL', 'BR'], A1: ['FL', 'BL'], A2: ['FR', 'BR'] };
+      lados45.forEach(id => {
+        const [p, q] = aristaTop[id];
+        const refCara = arriba ? top : bot;
+        grupo.add(crearTubo3D(refCara[p], refCara[q], rTubo, mats.arista45));
+      });
+
+      // Ranura
+      const yTop = T + 0.4;
+      const plano = (x0, x1, z0, z1, mat, dy = 0) => {
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(Math.max(0.01, Math.abs(x1 - x0)), Math.max(0.01, Math.abs(z1 - z0))), mat);
+        m.rotation.x = -Math.PI / 2;
+        m.position.set((x0 + x1) / 2, yTop + dy, (z0 + z1) / 2);
+        m.receiveShadow = true;
+        return m;
+      };
+      if (cfg.ranura && cfg.ranura.lado) {
+        const r = cfg.ranura;
+        const horiz = r.lado === 'L1' || r.lado === 'L2';
+        const maxOff = (horiz ? ancho : largo) - 6;
+        const off = Math.max(4, Math.min(r.dist || 10, Math.max(4, maxOff)));
+        const g = Math.max(3, Math.min(r.es || 4, 14));
+        let x0, x1, z0, z1;
+        if (r.lado === 'L1') { x0 = -L; x1 = L; z1 = A - off; z0 = z1 - g; }
+        else if (r.lado === 'L2') { x0 = -L; x1 = L; z0 = -A + off; z1 = z0 + g; }
+        else if (r.lado === 'A1') { z0 = -A; z1 = A; x0 = -L + off; x1 = x0 + g; }
+        else { z0 = -A; z1 = A; x1 = L - off; x0 = x1 - g; }
+        grupo.add(plano(x0, x1, z0, z1, mats.ranura));
+        const e = Math.min(1.6, g * 0.25);
+        if (horiz) { grupo.add(plano(x0, x1, z0, z0 + e, mats.ranuraBorde, 0.05)); grupo.add(plano(x0, x1, z1 - e, z1, mats.ranuraBorde, 0.05)); }
+        else { grupo.add(plano(x0, x0 + e, z0, z1, mats.ranuraBorde, 0.05)); grupo.add(plano(x1 - e, x1, z0, z1, mats.ranuraBorde, 0.05)); }
+      }
+
+      // Perforaciones
+      if (cfg.perf && cfg.perf.cant > 0 && cfg.perf.lado) {
+        const radio = Math.max(3, Math.min(9, Math.min(largo, ancho) * 0.022));
+        const margen = Math.min(18, Math.min(largo, ancho) * 0.22);
+        for (let i = 1; i <= cfg.perf.cant; i++) {
+          const frac = i / (cfg.perf.cant + 1);
+          let px = 0, pz = 0;
+          if (cfg.perf.lado === 'L1') { px = -L + frac * largo; pz = A - margen; }
+          else if (cfg.perf.lado === 'L2') { px = -L + frac * largo; pz = -A + margen; }
+          else if (cfg.perf.lado === 'A1') { px = -L + margen; pz = A - frac * ancho; }
+          else { px = L - margen; pz = A - frac * ancho; }
+          const aro = new THREE.Mesh(new THREE.RingGeometry(radio * 0.98, radio * 1.4, 28), mats.perfAro);
+          const fondo = new THREE.Mesh(new THREE.CircleGeometry(radio, 28), mats.perfFondo);
+          [aro, fondo].forEach((m, k) => { m.rotation.x = -Math.PI / 2; m.position.set(px, yTop + 0.1 + k * 0.05, pz); grupo.add(m); });
+        }
+      }
+
+      const off = Math.max(35, Math.max(largo, ancho) * 0.05);
+      const posEtiquetas = {
+        L1: V(0, T / 2, A + off), L2: V(0, T / 2, -A - off),
+        A1: V(-L - off, T / 2, 0), A2: V(L + off, T / 2, 0)
+      };
+      return { grupo, posEtiquetas, centro };
+    }
+
+    /* ---------- Lectura de parámetros ---------- */
+    function leerParametros3D() {
+      const f = filaActiva3D;
+      const val = (sel) => parseFloat(f.querySelector(sel)?.value);
+      const vL = val('td:nth-child(3) input'), vA = val('td:nth-child(4) input');
+      const largo = (!isNaN(vL) && vL > 0) ? vL : 600;
+      const ancho = (!isNaN(vA) && vA > 0) ? vA : 350;
+      const espesorReal = Math.max(3, parseFloat(document.getElementById('tablero-espesor')?.value) || 18);
+      const T = Math.max(espesorReal, Math.max(largo, ancho) * 0.025);
+      const activo = !!document.getElementById('m3d-corte45')?.checked;
+      const ladosSel = LADOS_3D.filter(l => document.getElementById('m3d-c45-' + l)?.checked);
+      return {
+        largo, ancho, espesorReal, T,
+        veta: f.querySelector('td:nth-child(5) select')?.value || '',
+        cantos: {
+          L1: tipoCanto(f.querySelector('td:nth-child(6) select')?.value || ''),
+          L2: tipoCanto(f.querySelector('td:nth-child(7) select')?.value || ''),
+          A1: tipoCanto(f.querySelector('td:nth-child(8) select')?.value || ''),
+          A2: tipoCanto(f.querySelector('td:nth-child(9) select')?.value || '')
+        },
+        cantoNombres: {
+          L1: exportarCanto(f.querySelector('td:nth-child(6) select')?.value || ''),
+          L2: exportarCanto(f.querySelector('td:nth-child(7) select')?.value || ''),
+          A1: exportarCanto(f.querySelector('td:nth-child(8) select')?.value || ''),
+          A2: exportarCanto(f.querySelector('td:nth-child(9) select')?.value || '')
+        },
+        perf: {
+          cant: Math.max(0, parseInt(f.querySelector('td:nth-child(10) input')?.value) || 0),
+          lado: f.querySelector('td:nth-child(11) select')?.value || ''
+        },
+        ranura: {
+          lado: document.getElementById('m3d-ran-lado').value,
+          dist: parseFloat(document.getElementById('m3d-ran-dist').value) || 0,
+          prof: parseFloat(document.getElementById('m3d-ran-prof').value) || 0,
+          es: parseFloat(document.getElementById('m3d-ran-es').value) || 0
+        },
+        corte45: { activo, lados: activo ? ladosSel : [], cara: document.getElementById('m3d-c45-cara')?.value || 'arriba' },
+        mostrarCotas: document.getElementById('m3d-mostrar-cotas')?.checked ?? true
+      };
+    }
+
+    /* ---------- Controles del corte a 45° ---------- */
+    function actualizarEstadoOpcionesCorte45() {
+      const activo = !!document.getElementById('m3d-corte45')?.checked;
+      const caja = document.getElementById('m3d-c45-opciones');
+      if (caja) caja.classList.toggle('opacity-50', !activo);
+      LADOS_3D.forEach(l => { const el = document.getElementById('m3d-c45-' + l); if (el) el.disabled = !activo; });
+      const cara = document.getElementById('m3d-c45-cara');
+      if (cara) cara.disabled = !activo;
+    }
+
+    function alCambiarCorte45Modal() {
+      const activo = document.getElementById('m3d-corte45').checked;
+      if (activo && !LADOS_3D.some(l => document.getElementById('m3d-c45-' + l).checked)) {
+        LADOS_3D.forEach(l => { document.getElementById('m3d-c45-' + l).checked = true; });
+      }
+      actualizarEstadoOpcionesCorte45();
+      dibujarPieza3D();
+    }
+
+    /* ---------- Cámara ---------- */
+    function actualizarCamara3D() {
+      if (!three3D) return;
+      const cam = three3D.camera;
+      const radio = radioBase3D / zoom3D;
+      const sp = Math.sin(rotX3D), cp = Math.cos(rotX3D);
+      cam.position.set(
+        objetivo3D.x + radio * sp * Math.sin(rotZ3D),
+        objetivo3D.y + radio * cp,
+        objetivo3D.z + radio * sp * Math.cos(rotZ3D)
+      );
+      cam.near = Math.max(0.5, radio * 0.02);
+      cam.far = radio * 60 + tamanoPieza3D * 10;
+      cam.updateProjectionMatrix();
+      cam.lookAt(objetivo3D);
+    }
+
+    function actualizarEtiquetas3D() {
+      if (!three3D) return;
+      const canvas = three3D.renderer.domElement;
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      etiquetas3D.forEach(e => {
+        const v = e.pos.clone().project(three3D.camera);
+        const hw = (e.el.offsetWidth || 90) / 2, hh = (e.el.offsetHeight || 22) / 2;
+        const x = Math.min(w - hw - 4, Math.max(hw + 4, (v.x * 0.5 + 0.5) * w));
+        const y = Math.min(h - hh - 4, Math.max(hh + 4, (-v.y * 0.5 + 0.5) * h));
+        e.el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
+        e.el.style.opacity = v.z < 1 ? '1' : '0';
+      });
+    }
+
+    function renderizar3D() {
+      if (!three3D || !filaActiva3D) return;
+      actualizarCamara3D();
+      if (three3D.grilla) three3D.grilla.visible = three3D.camera.position.y > 0;
+      three3D.renderer.render(three3D.scene, three3D.camera);
+      actualizarEtiquetas3D();
+    }
+
+    function solicitarRender3D() {
+      if (frameSolicitado3D) return;
+      frameSolicitado3D = true;
+      requestAnimationFrame(() => { frameSolicitado3D = false; renderizar3D(); });
+    }
+
+    function cancelarAnimacionCamara3D() {
+      if (animCamara3D) { cancelAnimationFrame(animCamara3D.id); animCamara3D = null; }
+    }
+
+    function animarCamara3D(meta, ms = 480) {
+      cancelarAnimacionCamara3D();
+      if (!three3D) return;
+      const ini = { rotX: rotX3D, rotZ: rotZ3D, zoom: zoom3D, t: objetivo3D.clone() };
+      let dz = meta.rotZ - ini.rotZ;
+      dz = Math.atan2(Math.sin(dz), Math.cos(dz));
+      const t0 = performance.now();
+      const paso = (ahora) => {
+        const k = Math.min(1, (ahora - t0) / ms);
+        const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+        rotX3D = ini.rotX + (meta.rotX - ini.rotX) * e;
+        rotZ3D = ini.rotZ + dz * e;
+        zoom3D = Math.exp(Math.log(ini.zoom) + (Math.log(meta.zoom) - Math.log(ini.zoom)) * e);
+        objetivo3D.lerpVectors(ini.t, meta.t, e);
+        renderizar3D();
+        animCamara3D = k < 1 ? { id: requestAnimationFrame(paso) } : null;
+      };
+      animCamara3D = { id: requestAnimationFrame(paso) };
+    }
+
+    function cerrarModal3D() {
+      cancelarAnimacionCamara3D();
+      document.getElementById('modal-3d').classList.add('hidden');
+      filaActiva3D = null;
+    }
+
+    function setCamara3D(modo) {
+      if (!three3D || !filaActiva3D) return;
+      const centro = centroPieza3D.clone();
+      if (modo === 'iso') { objetivoCentrado3D = true; animarCamara3D({ rotX: ROTACION_ISO_X, rotZ: ROTACION_ISO_Z, zoom: 1, t: centro }); }
+      else if (modo === 'top') { objetivoCentrado3D = true; animarCamara3D({ rotX: 0.04, rotZ: 0, zoom: 1, t: centro }); }
+      else if (modo === 'bottom') { objetivoCentrado3D = true; animarCamara3D({ rotX: Math.PI - 0.04, rotZ: 0, zoom: 1, t: centro }); }
+      else if (modo === 'corte45') {
+        let p = leerParametros3D();
+        if (!p.corte45.activo || p.corte45.lados.length === 0) {
+          document.getElementById('m3d-corte45').checked = true;
+          LADOS_3D.forEach(l => { document.getElementById('m3d-c45-' + l).checked = true; });
+          actualizarEstadoOpcionesCorte45();
+          dibujarPieza3D();
+          p = leerParametros3D();
+        }
+        const lado = p.corte45.lados[0];
+        const T = p.T, L = p.largo / 2, A = p.ancho / 2;
+        const cfgLado = {
+          L1: { az: 0, t: new THREE.Vector3(0, T / 2, A - T / 2) },
+          L2: { az: Math.PI, t: new THREE.Vector3(0, T / 2, -A + T / 2) },
+          A1: { az: -Math.PI / 2, t: new THREE.Vector3(-L + T / 2, T / 2, 0) },
+          A2: { az: Math.PI / 2, t: new THREE.Vector3(L - T / 2, T / 2, 0) }
+        }[lado];
+        const radioDeseado = Math.max(T * 8, 120);
+        objetivoCentrado3D = false;
+        animarCamara3D({
+          rotX: p.corte45.cara === 'arriba' ? Math.PI / 4 : (3 * Math.PI) / 4,
+          rotZ: cfgLado.az,
+          zoom: Math.min(ZOOM_MAX_3D, radioBase3D / radioDeseado),
+          t: cfgLado.t
+        });
+      }
+    }
+
+    function resetRotacion3D() {
+      cancelarAnimacionCamara3D();
+      rotX3D = ROTACION_ISO_X; rotZ3D = ROTACION_ISO_Z; zoom3D = 1.0;
+      objetivoCentrado3D = true;
+      dibujarPieza3D();
+    }
+
+    function aplicarRanuraDesdeModal3D() {
+      if (!filaActiva3D) return;
+      filaActiva3D.querySelector('td:nth-child(12) select').value = document.getElementById('m3d-ran-lado').value;
+      if (medidasRanuraHabilitadas) {
+        filaActiva3D.querySelector('td:nth-child(13) input').value = document.getElementById('m3d-ran-dist').value;
+        filaActiva3D.querySelector('td:nth-child(14) input').value = document.getElementById('m3d-ran-prof').value;
+        filaActiva3D.querySelector('td:nth-child(15) input').value = document.getElementById('m3d-ran-es').value;
+      }
+      // Corte a 45°: se guarda en la casilla de la fila y se recuerdan los lados
+      const p = leerParametros3D();
+      const chk45 = filaActiva3D.querySelector('td:nth-child(18) input[type="checkbox"]');
+      if (chk45) chk45.checked = p.corte45.activo;
+      filaActiva3D.dataset.corte45Lados = LADOS_3D.filter(l => document.getElementById('m3d-c45-' + l)?.checked).join(',');
+      filaActiva3D.dataset.corte45Cara = p.corte45.cara;
+      validarFila(filaActiva3D); validarPrioridadRanuraGlobal(); actualizarTotales(); cerrarModal3D();
+    }
+
+    function abrirModal3D(fila) {
+      if (!fila) return;
+      filaActiva3D = fila;
+      const num = fila.querySelector('td:first-child')?.textContent || '';
+      const desc1 = fila.querySelector('td:nth-child(16) input')?.value.trim() || 'Sin descripción';
+      document.getElementById('titulo-modal-3d').textContent = `Vista 3D · Fila #${num} — ${desc1}`;
+      document.getElementById('m3d-ran-lado').value = fila.querySelector('td:nth-child(12) select')?.value || '';
+      document.getElementById('m3d-ran-dist').value = fila.querySelector('td:nth-child(13) input')?.value || '';
+      document.getElementById('m3d-ran-prof').value = fila.querySelector('td:nth-child(14) input')?.value || '';
+      document.getElementById('m3d-ran-es').value = fila.querySelector('td:nth-child(15) input')?.value || '';
+
+      const chk45 = fila.querySelector('td:nth-child(18) input[type="checkbox"]')?.checked || false;
+      const guardados = (fila.dataset.corte45Lados ? fila.dataset.corte45Lados.split(',') : LADOS_3D).filter(l => LADOS_3D.includes(l));
+      document.getElementById('m3d-corte45').checked = chk45;
+      LADOS_3D.forEach(l => { document.getElementById('m3d-c45-' + l).checked = guardados.includes(l); });
+      document.getElementById('m3d-c45-cara').value = fila.dataset.corte45Cara || 'arriba';
+      actualizarEstadoOpcionesCorte45();
+
+      document.getElementById('modal-3d').classList.remove('hidden');
+      iniciarThree3D();
+      ajustarTamano3D();
+      resetRotacion3D();
+    }
+
+    function panear3D(dx, dy) {
+      const cam = three3D.camera;
+      const radio = radioBase3D / zoom3D;
+      const k = (2 * radio * Math.tan((cam.fov * Math.PI) / 360)) / Math.max(1, three3D.renderer.domElement.clientHeight);
+      const dir = new THREE.Vector3(); cam.getWorldDirection(dir);
+      const der = new THREE.Vector3().crossVectors(dir, cam.up).normalize();
+      const arr = new THREE.Vector3().crossVectors(der, dir).normalize();
+      objetivo3D.addScaledVector(der, -dx * k).addScaledVector(arr, dy * k);
+      objetivoCentrado3D = false;
+    }
+
+    function initInteraccion3D() {
+      const canvas = document.getElementById('canvas-3d-pieza');
+      if (!canvas) return;
+      let modoPan = false;
+      canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+      canvas.addEventListener('pointerdown', (e) => {
+        arrastrando3D = true;
+        modoPan = e.button === 2 || e.shiftKey;
+        ultimoMouse3D = { x: e.clientX, y: e.clientY };
+        cancelarAnimacionCamara3D();
+        canvas.setPointerCapture(e.pointerId);
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!arrastrando3D || !three3D) return;
+        const dx = e.clientX - ultimoMouse3D.x, dy = e.clientY - ultimoMouse3D.y;
+        ultimoMouse3D = { x: e.clientX, y: e.clientY };
+        if (modoPan) panear3D(dx, dy);
+        else {
+          rotZ3D -= dx * 0.008;
+          rotX3D = Math.max(0.04, Math.min(Math.PI - 0.04, rotX3D - dy * 0.008));
+        }
+        solicitarRender3D();
+      });
+      ['pointerup', 'pointercancel'].forEach(ev => canvas.addEventListener(ev, () => { arrastrando3D = false; }));
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        zoom3D = Math.max(ZOOM_MIN_3D, Math.min(ZOOM_MAX_3D, zoom3D * Math.exp(-e.deltaY * 0.0015)));
+        solicitarRender3D();
+      }, { passive: false });
+      canvas.addEventListener('dblclick', () => setCamara3D('iso'));
+      window.addEventListener('resize', () => {
+        if (!filaActiva3D) return;
+        ajustarTamano3D(); renderizar3D();
+      });
+    }
+
+    /* ---------- Dibujo principal ---------- */
+    function vaciarGrupo3D() {
+      const g = three3D.grupo;
+      while (g.children.length) {
+        const c = g.children[g.children.length - 1];
+        g.remove(c);
+        c.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+      }
+      if (materiales3D) { Object.values(materiales3D).forEach(m => m.dispose()); materiales3D = null; }
+      if (three3D.grilla) {
+        three3D.scene.remove(three3D.grilla);
+        three3D.grilla.geometry.dispose(); three3D.grilla.material.dispose();
+        three3D.grilla = null;
+      }
+    }
+
+    function reconstruirEtiquetas3D(p, posEtiquetas) {
+      const cont = document.getElementById('m3d-etiquetas');
+      if (!cont) return;
+      cont.innerHTML = '';
+      etiquetas3D = [];
+      cont.style.display = p.mostrarCotas ? '' : 'none';
+      const medidas = { L1: p.largo, L2: p.largo, A1: p.ancho, A2: p.ancho };
+      LADOS_3D.forEach(id => {
+        const es45 = p.corte45.lados.includes(id);
+        const el = document.createElement('div');
+        el.className = 'absolute left-0 top-0 whitespace-nowrap rounded px-2 py-1 text-[11px] font-bold text-slate-50 border ' + (es45 ? 'border-rose-400 bg-rose-950/90' : 'border-emerald-400/70 bg-slate-900/90');
+        const canto = p.cantos[id] && !es45 ? ' · ' + p.cantoNombres[id] : '';
+        el.textContent = `${id}: ${medidas[id]} mm${canto}${es45 ? ' · corte 45°' : ''}`;
+        cont.appendChild(el);
+        etiquetas3D.push({ el, pos: posEtiquetas[id] });
+      });
+    }
+
+    function dibujarPieza3D() {
+      if (!filaActiva3D) return;
+      const p = leerParametros3D();
+      actualizarResumen3D(p);
+      dibujarDetalleCorte45(p);
+
+      const aviso = document.getElementById('m3d-aviso');
+      const motor = iniciarThree3D();
+      if (!motor) { if (aviso) aviso.classList.remove('hidden'); return; }
+      if (aviso) aviso.classList.add('hidden');
+      ajustarTamano3D();
+
+      vaciarGrupo3D();
+      materiales3D = crearMateriales3D();
+      const res = construirPieza3D({
+        largo: p.largo, ancho: p.ancho, T: p.T, veta: p.veta, cantos: p.cantos,
+        lados45: p.corte45.lados, cara: p.corte45.cara, ranura: p.ranura, perf: p.perf
+      }, materiales3D);
+      motor.grupo.add(res.grupo);
+      centroPieza3D.copy(res.centro);
+      if (objetivoCentrado3D) objetivo3D.copy(centroPieza3D);
+
+      const tam = Math.max(p.largo, p.ancho);
+      tamanoPieza3D = tam;
+      radioBase3D = 0.5 * Math.hypot(p.largo, p.ancho) * 3.0;
+
+      motor.sol.position.set(-0.7 * tam, 1.4 * tam, 0.9 * tam);
+      motor.sol.target.position.copy(centroPieza3D);
+      const sc = motor.sol.shadow.camera;
+      sc.left = -tam; sc.right = tam; sc.top = tam; sc.bottom = -tam; sc.near = 1; sc.far = tam * 6;
+      sc.updateProjectionMatrix();
+      motor.relleno.position.set(0.5 * tam, -0.8 * tam, -0.6 * tam);
+      motor.relleno.target.position.copy(centroPieza3D);
+      motor.suelo.scale.set(tam * 4, tam * 4, 1);
+      motor.grilla = new THREE.GridHelper(tam * 3, 30, 0x334155, 0x1e293b);
+      motor.grilla.position.y = -0.1;
+      motor.grilla.material.transparent = true; motor.grilla.material.opacity = 0.55;
+      motor.scene.add(motor.grilla);
+
+      reconstruirEtiquetas3D(p, res.posEtiquetas);
+      renderizar3D();
+    }
+
+    /* ---------- Resumen y detalle del corte ---------- */
+    function actualizarResumen3D(p) {
+      const textoVeta = p.veta === '1' ? `Sí (1 - Paralela al LARGO: ${p.largo} mm)` : p.veta === '0' ? `No (0 - Paralela al ANCHO: ${p.ancho} mm)` : 'Sin definir';
+      const c45 = p.corte45;
+      const conflicto = c45.lados.filter(l => p.cantos[l]);
+      const textoCorte = c45.lados.length
+        ? `Sí · ${c45.lados.join(', ')} · bisel visible ${c45.cara === 'arriba' ? 'desde arriba' : 'desde abajo'}`
+        : 'No';
+      document.getElementById('m3d-resumen').innerHTML = `
+        <div><strong>Largo (L1/L2):</strong> ${p.largo} mm</div>
+        <div><strong>Ancho (A1/A2):</strong> ${p.ancho} mm · <strong>Espesor:</strong> ${p.espesorReal} mm${p.T > p.espesorReal + 0.01 ? ' <span class="text-slate-400">(ampliado en pantalla)</span>' : ''}</div>
+        <div><strong>Veta:</strong> ${textoVeta}</div>
+        <div><strong>Perforación:</strong> ${p.perf.cant > 0 ? `${p.perf.cant} en ${p.perf.lado || 'sin lado'}` : 'No'}</div>
+        <div><strong>Ranura:</strong> ${p.ranura.lado ? `${p.ranura.lado}${medidasRanuraHabilitadas ? ` · Dist ${p.ranura.dist || '-'} · Prof ${p.ranura.prof || '-'} · Esp ${p.ranura.es || '-'}` : ' · Medidas OFF'}` : 'No'}</div>
+        <div><strong>Corte 45°:</strong> ${textoCorte}</div>
+        ${conflicto.length ? `<div class="text-rose-700 font-semibold">Aviso: ${conflicto.join(', ')} tiene canto y corte 45°. Se muestra el corte.</div>` : ''}
+      `;
+    }
+
+    function dibujarDetalleCorte45(p) {
+      const cv = document.getElementById('m3d-detalle-corte');
+      if (!cv) return;
+      const ctx = cv.getContext('2d');
+      if (!ctx) return;
+      const W = cv.width, H = cv.height;
+      const pal = PALETAS_MADERA[document.getElementById('m3d-tono')?.value || 'roble'] || PALETAS_MADERA.roble;
+      const fondo = ctx.createLinearGradient(0, 0, 0, H);
+      fondo.addColorStop(0, '#1e293b'); fondo.addColorStop(1, '#0f172a');
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = fondo; ctx.fillRect(0, 0, W, H);
+
+      const activo = p.corte45.activo && p.corte45.lados.length > 0;
+      const arriba = p.corte45.cara === 'arriba';
+      const t = 76, x0 = 96, y0 = 44, xr = 292, m = 7;
+      const yT = y0, yB = y0 + t;
+      const xt = activo && arriba ? x0 + t : x0;
+      const xb = activo && !arriba ? x0 + t : x0;
+      const xAt = (y) => xt + (xb - xt) * ((y - yT) / t);
+
+      ctx.save();
+      ctx.globalAlpha = activo ? 1 : 0.45;
+      ctx.beginPath(); ctx.moveTo(xt, yT); ctx.lineTo(xr, yT); ctx.lineTo(xr, yB); ctx.lineTo(xb, yB); ctx.closePath();
+      ctx.fillStyle = '#c9a778'; ctx.fill();
+      ctx.fillStyle = pal.claro;
+      ctx.beginPath(); ctx.moveTo(xt, yT); ctx.lineTo(xr, yT); ctx.lineTo(xr, yT + m); ctx.lineTo(xAt(yT + m), yT + m); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(xAt(yB - m), yB - m); ctx.lineTo(xr, yB - m); ctx.lineTo(xr, yB); ctx.lineTo(xb, yB); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(15,23,42,0.7)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(xt, yT); ctx.lineTo(xr, yT); ctx.lineTo(xr, yB); ctx.lineTo(xb, yB); ctx.closePath(); ctx.stroke();
+      ctx.restore();
+
+      ctx.font = '600 11px Inter, sans-serif'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillText('Melamina', xr + 6, yT + m / 2);
+      ctx.fillText('Alma', xr + 6, y0 + t / 2);
+      ctx.fillText('Melamina', xr + 6, yB - m / 2);
+
+      // Cota del espesor
+      ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(34, yT); ctx.lineTo(34, yB); ctx.moveTo(29, yT); ctx.lineTo(39, yT); ctx.moveTo(29, yB); ctx.lineTo(39, yB); ctx.stroke();
+      ctx.textAlign = 'center'; ctx.fillStyle = '#e2e8f0';
+      ctx.fillText(`${p.espesorReal} mm`, 34, yB + 14);
+
+      if (activo) {
+        ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(xt, yT); ctx.lineTo(xb, yB); ctx.stroke();
+
+        const cx = arriba ? xb : xt, cy = arriba ? yB : yT;
+        const dirV = arriba ? -1 : 1;
+        ctx.setLineDash([4, 3]); ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, cy + dirV * 52); ctx.stroke();
+        ctx.setLineDash([]);
+        const a0 = arriba ? -Math.PI / 2 : Math.PI / 4;
+        const a1 = arriba ? -Math.PI / 4 : Math.PI / 2;
+        ctx.strokeStyle = '#fda4af'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(cx, cy, 36, a0, a1, false); ctx.stroke();
+        const am = (a0 + a1) / 2;
+        ctx.font = '700 13px Inter, sans-serif'; ctx.fillStyle = '#fecdd3'; ctx.textAlign = 'center';
+        ctx.fillText('45°', cx + Math.cos(am) * 54, cy + Math.sin(am) * 54);
+        ctx.font = '600 11px Inter, sans-serif'; ctx.fillStyle = '#fda4af';
+        ctx.fillText('Corte a 45°: se ve el alma entre dos capas de melamina', W / 2, H - 14);
+      } else {
+        ctx.font = '600 11px Inter, sans-serif'; ctx.fillStyle = '#94a3b8'; ctx.textAlign = 'center';
+        ctx.fillText('Activa el corte a 45° para ver el detalle del borde', W / 2, H - 14);
+      }
+    }
+
+    /* ================= FORMATOS DE PLANCHA (tarjetas visuales) ================= */
+    // Se muestra "Ancho × Largo" en metros. Para cambiar un formato basta editar esta lista.
+    const FORMATOS_PLANCHA = [
+      { largo: 2440, ancho: 2140 },
+      { largo: 2500, ancho: 2140 },
+      { largo: 2500, ancho: 1830 },
+      { largo: 2440, ancho: 1830 }
+    ];
+
+    function renderizarFormatos() {
+      const cont = document.getElementById('barra-formatos');
+      if (!cont) return;
+      cont.innerHTML = FORMATOS_PLANCHA.map(f => {
+        const a = (f.ancho / 1000).toFixed(2), l = (f.largo / 1000).toFixed(2);
+        const m2 = ((f.largo * f.ancho) / 1e6).toFixed(2);
+        return `
+          <button type="button" class="fmt-card" data-largo="${f.largo}" data-ancho="${f.ancho}" aria-pressed="false"
+                  onclick="seleccionarFormatoPlancha(${f.largo}, ${f.ancho})" title="Largo ${f.largo} mm × Ancho ${f.ancho} mm">
+            <span class="fmt-vis">
+              <span class="fmt-cota-top">${l}</span>
+              <span class="fmt-cota-izq">${a}</span>
+              <span class="fmt-plancha" style="aspect-ratio:${f.largo} / ${f.ancho}"></span>
+            </span>
+            <span class="fmt-texto">
+              <b>${a} × ${l} <small>m</small></b>
+              <em>${f.ancho} × ${f.largo} mm · ${m2} m²</em>
+            </span>
+            <i class="fa-solid fa-circle-check fmt-check"></i>
+          </button>`;
+      }).join('') + `<span id="fmt-personalizado" class="fmt-custom hidden"><i class="fa-solid fa-pen-ruler mr-1"></i>Medida personalizada</span>`;
+    }
+
+    function seleccionarFormatoPlancha(largoMm, anchoMm) {
+      document.getElementById('tablero-largo').value = largoMm;
+      document.getElementById('tablero-ancho').value = anchoMm;
+      actualizarEstadoBotonesFormato();
+      revalidarTodo();
+    }
+
+    function actualizarEstadoBotonesFormato() {
+      const largoActual = parseInt(document.getElementById('tablero-largo').value);
+      const anchoActual = parseInt(document.getElementById('tablero-ancho').value);
+      let alguno = false;
+      document.querySelectorAll('#barra-formatos .fmt-card').forEach(btn => {
+        const bLargo = parseInt(btn.dataset.largo), bAncho = parseInt(btn.dataset.ancho);
+        const coincide = (largoActual === bLargo && anchoActual === bAncho) || (largoActual === bAncho && anchoActual === bLargo);
+        btn.classList.toggle('activo', coincide);
+        btn.setAttribute('aria-pressed', coincide ? 'true' : 'false');
+        if (coincide) alguno = true;
+      });
+      const chip = document.getElementById('fmt-personalizado');
+      if (chip) chip.classList.toggle('hidden', alguno || isNaN(largoActual) || isNaN(anchoActual));
+    }
+
+    /* ================= TECLAS L / A EN LAS CASILLAS DE LADO ================= */
+    // Evita depender de la búsqueda por letras nativa del <select> (que se "traba" al combinar L y A rápido).
+    function manejarTeclaLado(event, selectEl) {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      const k = (event.key || '').toLowerCase();
+      const actual = selectEl.value;
+      let nuevo = null;
+      if (k === 'l' || k === 'a') {
+        const L = k.toUpperCase();
+        nuevo = actual === L + '1' ? L + '2' : L + '1';
+      } else if ((k === '1' || k === '2') && /^[LA][12]$/.test(actual)) {
+        nuevo = actual[0] + k;
+      } else if (k.length === 1 && /[a-z0-9]/.test(k)) {
+        event.preventDefault();   // cualquier otra letra o número no debe activar la búsqueda nativa
+        return;
+      } else {
+        return;
+      }
+      event.preventDefault();
+      if (nuevo !== actual) {
+        selectEl.value = nuevo;
+        selectEl.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    }
+
+    /* ================= LIBRO DE HOJAS (PESTAÑAS) ================= */
+    const STORAGE_LIBRO_KEY = 'optiplanning_libro_v1';
+    const COLORES_HOJA = ['#10b981', '#f97316', '#0ea5e9', '#a855f7', '#eab308', '#ef4444', '#14b8a6', '#ec4899'];
+    let libro = null;
+    let temporizadorGuardadoLibro = null;
+    let hojaArrastrada = null;
+
+    function capturarEstadoHoja() {
+      const filas = Array.from(document.querySelectorAll('#tabla-body tr')).map(tr => ({
+        c: Array.from(tr.querySelectorAll('input, select')).map(el => el.type === 'checkbox' ? el.checked : el.value),
+        auto: tr.querySelector('td:nth-child(16) input')?.dataset.autoDesc1 === 'true',
+        l45: tr.dataset.corte45Lados || '',
+        c45: tr.dataset.corte45Cara || ''
+      }));
+      return {
+        largo: document.getElementById('tablero-largo').value,
+        ancho: document.getElementById('tablero-ancho').value,
+        espesor: document.getElementById('tablero-espesor').value,
+        refilado: estadoRefilado,
+        medidas: medidasRanuraHabilitadas,
+        prioridad: document.getElementById('prioridad-ranura-global').value,
+        filas
+      };
+    }
+
+    function aplicarEstadoHoja(est) {
+      document.getElementById('tablero-largo').value = est.largo;
+      document.getElementById('tablero-ancho').value = est.ancho;
+      document.getElementById('tablero-espesor').value = est.espesor;
+      estadoRefilado = !!est.refilado;
+      medidasRanuraHabilitadas = est.medidas !== false;
+      actualizarEstiloBotonRefilado();
+
+      const tbody = document.getElementById('tabla-body');
+      tbody.innerHTML = '';
+      est.filas.forEach((f, i) => {
+        tbody.insertAdjacentHTML('beforeend', crearFilaHTML(i + 1));
+        const tr = tbody.lastElementChild;
+        tr.querySelectorAll('input, select').forEach((el, idx) => {
+          const v = f.c[idx];
+          if (v === undefined) return;
+          if (el.type === 'checkbox') { el.checked = !!v; return; }
+          if (el.tagName === 'SELECT' && v !== '' && !Array.from(el.options).some(o => o.value === v)) el.add(new Option(v, v));
+          el.value = v;
+        });
+        tr.querySelectorAll('select[data-tipo="canto"]').forEach(aplicarEstiloCanto);
+        const d1 = tr.querySelector('td:nth-child(16) input');
+        if (d1) d1.dataset.autoDesc1 = f.auto ? 'true' : 'false';
+        if (f.l45) tr.dataset.corte45Lados = f.l45;
+        if (f.c45) tr.dataset.corte45Cara = f.c45;
+      });
+      if (est.filas.length === 0) for (let i = 0; i < 8; i++) agregarFila(false);
+      document.getElementById('prioridad-ranura-global').value = est.prioridad || '';
+      document.getElementById('alerta-exportacion').classList.add('hidden');
+      actualizarEstadoBotonesFormato();
+      revalidarTodo();
+    }
+
+    function estadoHojaNueva(base) {
+      return { largo: base.largo, ancho: base.ancho, espesor: base.espesor, refilado: base.refilado, medidas: base.medidas, prioridad: '', filas: [] };
+    }
+    function contarPiezasEstado(est) {
+      return (est?.filas || []).reduce((s, f) => s + (parseInt(f.c[0], 10) > 0 ? parseInt(f.c[0], 10) : 0), 0);
+    }
+    function hojaTieneDatos(est) {
+      return (est?.filas || []).some(f => f.c.some(v => v !== '' && v !== false));
+    }
+    function guardarHojaActivaEnLibro() {
+      if (libro) libro.hojas[libro.activa].estado = capturarEstadoHoja();
+    }
+
+    function renderizarPestanas() {
+      const barra = document.getElementById('barra-hojas');
+      if (!barra || !libro) return;
+      const tabs = libro.hojas.map((h, i) => {
+        const activa = i === libro.activa;
+        const nombre = String(h.nombre).replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
+        return `
+          <div class="hoja-tab ${activa ? 'activa' : ''}" role="tab" aria-selected="${activa}" draggable="true" data-idx="${i}" style="--tab-color:${h.color}"
+               onclick="cambiarHoja(${i})" ondblclick="iniciarRenombrarHoja(${i}, this.querySelector('.hoja-nombre'))"
+               ondragstart="hojaArrastrada=${i}; event.dataTransfer.effectAllowed='move'" ondragover="event.preventDefault()"
+               ondrop="event.preventDefault(); moverHoja(hojaArrastrada, ${i})" title="Doble clic para renombrar · Arrastra para reordenar">
+            <span class="hoja-punto"></span>
+            <span class="hoja-nombre">${nombre}</span>
+            <span class="hoja-badge" data-badge="${i}">0</span>
+            ${libro.hojas.length > 1 ? `<button type="button" class="hoja-cerrar" title="Eliminar hoja" onclick="event.stopPropagation(); eliminarHoja(${i})"><i class="fa-solid fa-xmark"></i></button>` : ''}
+          </div>`;
+      }).join('');
+      barra.innerHTML = tabs + `
+        <button type="button" class="hoja-mas" title="Nueva hoja (copia el formato y espesor de la actual)" onclick="agregarHoja()"><i class="fa-solid fa-plus"></i></button>
+        <button type="button" class="hoja-mas" title="Duplicar hoja actual con todas sus piezas" onclick="duplicarHoja()"><i class="fa-regular fa-clone"></i></button>
+        <span class="hoja-resumen" id="hoja-resumen"></span>`;
+      refrescarBadgesHojas();
+      const imp = document.getElementById('nombre-hoja-print');
+      if (imp) imp.textContent = libro.hojas[libro.activa].nombre;
+    }
+
+    function refrescarBadgesHojas() {
+      if (!libro) return;
+      let total = 0;
+      libro.hojas.forEach((h, i) => {
+        const n = i === libro.activa ? (parseInt(document.getElementById('total-piezas')?.textContent, 10) || 0) : contarPiezasEstado(h.estado);
+        total += n;
+        const b = document.querySelector(`[data-badge="${i}"]`);
+        if (b) { b.textContent = n; b.classList.toggle('vacio', n === 0); }
+      });
+      const r = document.getElementById('hoja-resumen');
+      if (r) r.textContent = `Libro: ${libro.hojas.length} ${libro.hojas.length === 1 ? 'hoja' : 'hojas'} · ${total} piezas`;
+    }
+
+    function cambiarHoja(i) {
+      if (!libro || i === libro.activa || i < 0 || i >= libro.hojas.length) return;
+      guardarHojaActivaEnLibro();
+      libro.activa = i;
+      aplicarEstadoHoja(libro.hojas[i].estado);
+      renderizarPestanas();
+      const primer = document.querySelector('#tabla-body .nav-cell:not(:disabled)');
+      if (primer) primer.focus();
+      programarGuardadoLibro();
+    }
+
+    function nuevoColorHoja() { return COLORES_HOJA[(libro.contador - 1) % COLORES_HOJA.length]; }
+
+    function agregarHoja() {
+      guardarHojaActivaEnLibro();
+      const base = libro.hojas[libro.activa].estado;
+      libro.hojas.push({ nombre: `Hoja ${libro.contador}`, color: nuevoColorHoja(), estado: estadoHojaNueva(base) });
+      libro.contador++;
+      const idx = libro.hojas.length - 1;
+      libro.activa = idx;
+      aplicarEstadoHoja(libro.hojas[idx].estado);
+      renderizarPestanas();
+      const primer = document.querySelector('#tabla-body .nav-cell:not(:disabled)');
+      if (primer) primer.focus();
+      programarGuardadoLibro();
+    }
+
+    function duplicarHoja() {
+      guardarHojaActivaEnLibro();
+      const o = libro.hojas[libro.activa];
+      const copia = { nombre: `${o.nombre} (copia)`, color: nuevoColorHoja(), estado: JSON.parse(JSON.stringify(o.estado)) };
+      libro.contador++;
+      libro.hojas.splice(libro.activa + 1, 0, copia);
+      libro.activa = libro.activa + 1;
+      aplicarEstadoHoja(copia.estado);
+      renderizarPestanas();
+      programarGuardadoLibro();
+    }
+
+    function eliminarHoja(i) {
+      if (!libro || libro.hojas.length <= 1) return;
+      guardarHojaActivaEnLibro();
+      const h = libro.hojas[i];
+      if (hojaTieneDatos(h.estado) && !confirm(`¿Eliminar la hoja "${h.nombre}" con ${contarPiezasEstado(h.estado)} piezas? Esta acción no se puede deshacer.`)) return;
+      libro.hojas.splice(i, 1);
+      if (i < libro.activa) libro.activa--;
+      else if (i === libro.activa) libro.activa = Math.min(i, libro.hojas.length - 1);
+      aplicarEstadoHoja(libro.hojas[libro.activa].estado);
+      renderizarPestanas();
+      programarGuardadoLibro();
+    }
+
+    function moverHoja(desde, hasta) {
+      if (desde === null || desde === undefined || desde === hasta) return;
+      guardarHojaActivaEnLibro();
+      const activaRef = libro.hojas[libro.activa];
+      const [h] = libro.hojas.splice(desde, 1);
+      libro.hojas.splice(hasta, 0, h);
+      libro.activa = libro.hojas.indexOf(activaRef);
+      hojaArrastrada = null;
+      renderizarPestanas();
+      programarGuardadoLibro();
+    }
+
+    function iniciarRenombrarHoja(i, spanEl) {
+      if (!spanEl) return;
+      const input = document.createElement('input');
+      input.type = 'text'; input.value = libro.hojas[i].nombre; input.maxLength = 28; input.className = 'hoja-nombre-input';
+      spanEl.replaceWith(input);
+      input.focus(); input.select();
+      let terminado = false;
+      const fin = (guardar) => {
+        if (terminado) return; terminado = true;
+        const v = input.value.trim();
+        if (guardar && v) libro.hojas[i].nombre = v;
+        renderizarPestanas(); programarGuardadoLibro();
+      };
+      input.addEventListener('click', e => e.stopPropagation());
+      input.addEventListener('dblclick', e => e.stopPropagation());
+      input.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') fin(true); else if (e.key === 'Escape') fin(false); });
+      input.addEventListener('blur', () => fin(true));
+    }
+
+    function guardarLibro() {
+      if (!libro) return;
+      try {
+        guardarHojaActivaEnLibro();
+        localStorage.setItem(STORAGE_LIBRO_KEY, JSON.stringify({ v: 1, activa: libro.activa, contador: libro.contador, hojas: libro.hojas }));
+      } catch (e) { /* almacenamiento no disponible */ }
+    }
+    function programarGuardadoLibro() {
+      clearTimeout(temporizadorGuardadoLibro);
+      temporizadorGuardadoLibro = setTimeout(() => { guardarLibro(); refrescarBadgesHojas(); }, 700);
+    }
+
+    function cargarLibroGuardado() {
+      try {
+        const bruto = localStorage.getItem(STORAGE_LIBRO_KEY);
+        if (!bruto) return null;
+        const d = JSON.parse(bruto);
+        if (!d || !Array.isArray(d.hojas) || d.hojas.length === 0) return null;
+        const valido = d.hojas.every(h => h && typeof h.nombre === 'string' && h.estado && Array.isArray(h.estado.filas));
+        if (!valido) return null;
+        return { hojas: d.hojas, activa: Math.min(Math.max(0, d.activa | 0), d.hojas.length - 1), contador: Math.max(d.contador | 0, d.hojas.length + 1) };
+      } catch (e) { return null; }
+    }
+
+    function iniciarLibro() {
+      const guardado = cargarLibroGuardado();
+      if (guardado) {
+        libro = guardado;
+        aplicarEstadoHoja(libro.hojas[libro.activa].estado);
+        if (libro.hojas.some(h => hojaTieneDatos(h.estado))) {
+          mostrarBannerEstado('ok', `Se recuperó tu libro guardado automáticamente (${libro.hojas.length} ${libro.hojas.length === 1 ? 'hoja' : 'hojas'}).`);
+        }
+      } else {
+        const actual = capturarEstadoHoja();
+        libro = {
+          hojas: [
+            { nombre: 'Hoja 1', color: COLORES_HOJA[0], estado: actual },
+            { nombre: 'Hoja 2', color: COLORES_HOJA[1], estado: estadoHojaNueva(actual) }
+          ],
+          activa: 0, contador: 3
+        };
+      }
+      renderizarPestanas();
+      const cont = document.getElementById('contenedor-principal');
+      ['input', 'change', 'click', 'keyup'].forEach(ev => cont.addEventListener(ev, programarGuardadoLibro, true));
+      window.addEventListener('pagehide', guardarLibro);
+      document.addEventListener('keydown', (e) => {
+        if (!e.altKey || (e.key !== 'PageDown' && e.key !== 'PageUp')) return;
+        if (!document.getElementById('modal-3d').classList.contains('hidden') || !document.getElementById('modal-atajos').classList.contains('hidden')) return;
+        e.preventDefault();
+        const n = libro.hojas.length;
+        cambiarHoja((libro.activa + (e.key === 'PageDown' ? 1 : -1) + n) % n);
+      });
+    }
+
+    /* ================= TEMAS FESTIVOS DEL PERÚ ================= */
+    const STORAGE_TEMA_KEY = 'optiplanning_tema_v1';
+    const NIVELES_COLOR = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
+    const ESCALAS_COLOR = {
+      emerald: ['#ecfdf5', '#d1fae5', '#a7f3d0', '#6ee7b7', '#34d399', '#10b981', '#059669', '#047857', '#065f46', '#064e3b', '#022c22'],
+      pino:    ['#f0f7f2', '#dcede1', '#b9dbc4', '#8cc3a0', '#55a374', '#2f8a56', '#1f6f43', '#175a37', '#14472d', '#103a26', '#072113'],
+      lime:    ['#f7fee7', '#ecfccb', '#d9f99d', '#bef264', '#a3e635', '#84cc16', '#65a30d', '#4d7c0f', '#3f6212', '#365314', '#1a2e05'],
+      teal:    ['#f0fdfa', '#ccfbf1', '#99f6e4', '#5eead4', '#2dd4bf', '#14b8a6', '#0d9488', '#0f766e', '#115e59', '#134e4a', '#042f2e'],
+      orange:  ['#fff7ed', '#ffedd5', '#fed7aa', '#fdba74', '#fb923c', '#f97316', '#ea580c', '#c2410c', '#9a3412', '#7c2d12', '#431407'],
+      amber:   ['#fffbeb', '#fef3c7', '#fde68a', '#fcd34d', '#fbbf24', '#f59e0b', '#d97706', '#b45309', '#92400e', '#78350f', '#451a03']
+    };
+
+    const TEMAS = {
+      estandar: {
+        nombre: 'Estándar', emoji: '🪵', fecha: 'Todo el año', verde: 'emerald', naranja: 'orange', fiesta: ['#10b981', '#f97316'],
+        glow: ['rgba(52,211,153,.85)', 'rgba(253,186,116,.85)', 'rgba(45,212,191,.80)', 'rgba(253,224,71,.60)'], base: ['#ecfdf5', '#d1fae5', '#ffedd5'],
+        deco: null
+      },
+      navidad: {
+        nombre: 'Navidad', emoji: '🎄', fecha: '25 de diciembre', verde: 'pino', naranja: 'orange', fiesta: ['#dc2626', '#facc15'],
+        glow: ['rgba(34,197,94,.80)', 'rgba(248,113,113,.65)', 'rgba(253,186,116,.85)', 'rgba(250,204,21,.65)'], base: ['#f0fdf4', '#dcfce7', '#fff1e6'],
+        rango: [12, 1, 12, 26],
+        deco: { tipo: 'luces', colores: ['#ef4444', '#f97316', '#22c55e', '#facc15'], saludo: '🎄 ¡Feliz Navidad!', particulas: ['❄️', '🎄', '⭐', '🎁'] }
+      },
+      anio: {
+        nombre: 'Año Nuevo', emoji: '🎆', fecha: '31 dic · 1 de enero', verde: 'emerald', naranja: 'amber', fiesta: ['#f59e0b', '#fde68a'],
+        glow: ['rgba(252,211,77,.85)', 'rgba(251,146,60,.80)', 'rgba(52,211,153,.70)', 'rgba(253,230,138,.75)'], base: ['#fffbeb', '#fef3c7', '#ecfdf5'],
+        rango: [12, 27, 1, 6],
+        deco: { tipo: 'glifos', glifos: ['✦', '✧', '★'], colores: ['#f59e0b', '#f97316', '#10b981', '#fbbf24'], saludo: '🎆 ¡Feliz Año Nuevo!', particulas: ['✨', '🎆', '🥂', '🎇'] }
+      },
+      patrias: {
+        nombre: 'Fiestas Patrias', emoji: '🦙', fecha: '28 y 29 de julio', verde: 'emerald', naranja: 'orange', fiesta: ['#dc2626', '#ffffff'],
+        glow: ['rgba(248,113,113,.70)', 'rgba(253,186,116,.80)', 'rgba(74,222,128,.60)', 'rgba(254,202,202,.85)'], base: ['#ffffff', '#fef2f2', '#ecfdf5'],
+        rango: [7, 15, 8, 5],
+        deco: { tipo: 'banderines', colores: ['#dc2626', '#ffffff', '#dc2626', '#ffffff', '#f97316', '#ffffff', '#16a34a', '#ffffff'], saludo: '🦙 ¡Felices Fiestas Patrias!', particulas: ['🦙', '🎉', '⛰️'] }
+      },
+      inti: {
+        nombre: 'Inti Raymi', emoji: '☀️', fecha: '24 de junio', verde: 'emerald', naranja: 'amber', fiesta: ['#f97316', '#facc15'],
+        glow: ['rgba(251,146,60,.85)', 'rgba(250,204,21,.80)', 'rgba(248,113,113,.50)', 'rgba(74,222,128,.55)'], base: ['#fff7ed', '#ffedd5', '#fef9c3'],
+        rango: [6, 15, 6, 30],
+        deco: { tipo: 'glifos', glifos: ['☀', '✺', '✹'], colores: ['#f97316', '#facc15', '#dc2626', '#16a34a'], saludo: '☀️ ¡Feliz Inti Raymi!', particulas: ['☀️', '🌽', '🔥'] }
+      },
+      milagros: {
+        nombre: 'Señor de los Milagros', emoji: '💜', fecha: 'Octubre', verde: 'emerald', naranja: 'orange', fiesta: ['#7e22ce', '#c084fc'],
+        glow: ['rgba(192,132,252,.75)', 'rgba(253,186,116,.80)', 'rgba(52,211,153,.65)', 'rgba(216,180,254,.80)'], base: ['#faf5ff', '#f3e8ff', '#ecfdf5'],
+        rango: [10, 1, 10, 27],
+        deco: { tipo: 'luces', colores: ['#a855f7', '#f97316', '#c084fc', '#22c55e'], saludo: '💜 Mes del Señor de los Milagros', particulas: ['💜', '🕯️', '✨'] }
+      },
+      madre: {
+        nombre: 'Día de la Madre', emoji: '🌸', fecha: '2.º domingo de mayo', verde: 'teal', naranja: 'orange', fiesta: ['#e11d48', '#fda4af'],
+        glow: ['rgba(251,113,133,.65)', 'rgba(253,186,116,.80)', 'rgba(52,211,153,.65)', 'rgba(253,164,175,.70)'], base: ['#fff1f2', '#ffe4e6', '#ecfdf5'],
+        rango: [5, 1, 5, 14],
+        deco: { tipo: 'glifos', glifos: ['❀', '✿', '❁'], colores: ['#e11d48', '#f97316', '#14b8a6', '#fb7185'], saludo: '🌸 ¡Feliz Día de la Madre!', particulas: ['🌸', '💐', '💖'] }
+      },
+      halloween: {
+        nombre: 'Halloween · Canción Criolla', emoji: '🎃', fecha: '31 de octubre', verde: 'lime', naranja: 'orange', fiesta: ['#7c3aed', '#f97316'],
+        glow: ['rgba(251,146,60,.90)', 'rgba(168,85,247,.55)', 'rgba(132,204,22,.65)', 'rgba(100,116,139,.35)'], base: ['#fff7ed', '#ffedd5', '#f3e8ff'],
+        rango: [10, 28, 11, 2],
+        deco: { tipo: 'luces', colores: ['#f97316', '#7c3aed', '#84cc16', '#f97316'], saludo: '🎃 Halloween · 🎸 Día de la Canción Criolla', particulas: ['🎃', '🦇', '🎸'] }
+      }
+    };
+    const ORDEN_SUGERENCIA = ['halloween', 'milagros', 'navidad', 'anio', 'patrias', 'inti', 'madre'];
+
+    function tripleta(hex) {
+      const n = parseInt(hex.slice(1), 16);
+      return `${(n >> 16) & 255} ${(n >> 8) & 255} ${n & 255}`;
+    }
+
+    function temaSugeridoHoy(fecha = new Date()) {
+      const v = (fecha.getMonth() + 1) * 100 + fecha.getDate();
+      for (const id of ORDEN_SUGERENCIA) {
+        const [m1, d1, m2, d2] = TEMAS[id].rango;
+        const a = m1 * 100 + d1, b = m2 * 100 + d2;
+        if (a <= b ? (v >= a && v <= b) : (v >= a || v <= b)) return id;
+      }
+      return null;
+    }
+
+    function construirDecoracionFestiva(t) {
+      const cinta = document.getElementById('cinta-festiva');
+      const capa = document.getElementById('capa-particulas');
+      if (!cinta || !capa) return;
+      cinta.innerHTML = ''; capa.innerHTML = '';
+      if (!t.deco) { cinta.classList.add('hidden'); return; }
+      cinta.classList.remove('hidden');
+      const d = t.deco;
+      const piezas = (n, off) => Array.from({ length: n }, (_, i) => {
+        const c = d.colores[(i + off) % d.colores.length];
+        if (d.tipo === 'luces') return `<span class="deco-luz" style="--c:${c};animation-delay:${(i * 0.23).toFixed(2)}s"></span>`;
+        if (d.tipo === 'banderines') return `<span class="deco-banderin" style="--c:${c}"></span>`;
+        return `<span class="deco-glifo" style="color:${c};animation-delay:${(i * 0.31).toFixed(2)}s">${d.glifos[i % d.glifos.length]}</span>`;
+      }).join('');
+      cinta.innerHTML = `<div class="cinta-lado">${piezas(14, 0)}</div><div class="cinta-saludo">${d.saludo}</div><div class="cinta-lado">${piezas(14, 3)}</div>`;
+
+      const total = 18;
+      for (let i = 0; i < total; i++) {
+        const s = document.createElement('span');
+        s.textContent = d.particulas[i % d.particulas.length];
+        s.style[i % 2 === 0 ? 'left' : 'right'] = (Math.random() * 9).toFixed(1) + 'vw';
+        s.style.fontSize = (14 + Math.random() * 14).toFixed(0) + 'px';
+        s.style.animationDuration = (11 + Math.random() * 12).toFixed(1) + 's';
+        s.style.animationDelay = (-Math.random() * 20).toFixed(1) + 's';
+        s.style.setProperty('--vx', ((Math.random() * 40) - 20).toFixed(0) + 'px');
+        s.style.top = (Math.random() * 90).toFixed(0) + 'vh';
+        capa.appendChild(s);
+      }
+    }
+
+    function renderizarSelectorTemas() {
+      const lista = document.getElementById('lista-temas');
+      if (!lista) return;
+      const sugerido = temaSugeridoHoy();
+      lista.innerHTML = Object.entries(TEMAS).map(([id, t]) => `
+        <button type="button" class="tema-chip" data-tema="${id}" onclick="aplicarTema('${id}')" aria-pressed="false">
+          <span class="tema-emoji">${t.emoji}</span>
+          <span class="tema-nombre">${t.nombre}</span>
+          <span class="tema-fecha">${t.fecha}</span>
+          <span class="tema-colores">
+            <i style="background:${ESCALAS_COLOR[t.verde][5]}"></i><i style="background:${ESCALAS_COLOR[t.naranja][5]}"></i><i style="background:${t.fiesta[0]}"></i>
+          </span>
+          ${id === sugerido ? '<span class="tema-sugerido">Sugerido hoy</span>' : ''}
+        </button>`).join('');
+    }
+
+    function aplicarTema(id, guardar = true) {
+      if (!TEMAS[id]) id = 'estandar';
+      const t = TEMAS[id];
+      const raiz = document.documentElement;
+      NIVELES_COLOR.forEach((n, i) => {
+        raiz.style.setProperty(`--v-${n}`, tripleta(ESCALAS_COLOR[t.verde][i]));
+        raiz.style.setProperty(`--n-${n}`, tripleta(ESCALAS_COLOR[t.naranja][i]));
+      });
+      t.glow.forEach((g, i) => raiz.style.setProperty(`--glow-${i + 1}`, g));
+      t.base.forEach((b, i) => raiz.style.setProperty(`--base-${i + 1}`, b));
+      raiz.style.setProperty('--f1', t.fiesta[0]);
+      raiz.style.setProperty('--f2', t.fiesta[1]);
+      raiz.style.setProperty('--sombra', tripleta(ESCALAS_COLOR[t.verde][7]));
+      raiz.dataset.tema = id;
+      construirDecoracionFestiva(t);
+      document.querySelectorAll('#lista-temas .tema-chip').forEach(b => {
+        const activo = b.dataset.tema === id;
+        b.classList.toggle('activo', activo);
+        b.setAttribute('aria-pressed', activo ? 'true' : 'false');
+      });
+      const estado = document.getElementById('tema-estado');
+      if (estado) estado.textContent = id === 'estandar' ? 'Tema: Estándar' : `Tema activo: ${t.emoji} ${t.nombre}`;
+      if (guardar) { try { localStorage.setItem(STORAGE_TEMA_KEY, id); } catch (e) { /* sin almacenamiento */ } }
+    }
+
+    function iniciarTemas() {
+      renderizarSelectorTemas();
+      let id = 'estandar';
+      try { id = localStorage.getItem(STORAGE_TEMA_KEY) || 'estandar'; } catch (e) { /* sin almacenamiento */ }
+      aplicarTema(id, false);
+    }
+
+    /* =====================================================================
+       CANTOS: ETIQUETAS REEMPLAZABLES + LISTA DE OPTIPLANNING
+       ---------------------------------------------------------------------
+       >>> AQUÍ ESTÁ LA LISTA DE CANTOS DE OPTIPLANNING (CANTOS_OPTIPLANNING_DEFECTO).
+           También se puede editar sin tocar el código con el botón "Editar lista" del panel de cantos.
+       >>> AQUÍ ESTÁN LAS ETIQUETAS RÁPIDAS (ETIQUETAS_CANTO_DEFECTO): CANTO 1, CANTO 2, CANTO 3.
+           El panel "Cantos: etiquetas → nombre OptiPlanning" (encima de la tabla) permite agregar más (máx. 8).
+       ===================================================================== */
+    const STORAGE_CANTOS_KEY = 'optiplanning_cantos_v1';
+    const MAX_ETIQUETAS_CANTO = 8;
+    const NUMEROS_CIRCULO = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧'];
+
+    // tipo: 'DELGADO' (*D) o 'GRUESO' (*G). "BLANCO GLOS 1M" no trae sufijo: se asumió GRUESO (1 mm); cámbialo aquí o en "Editar lista".
+    const CANTOS_OPTIPLANNING_DEFECTO = [
+      { nombre: 'BLANCO *D', tipo: 'DELGADO' },
+      { nombre: 'BLANCO *G', tipo: 'GRUESO' },
+      { nombre: 'BLANCO GLOS 1M', tipo: 'GRUESO' },
+      { nombre: 'CAPRI *G', tipo: 'GRUESO' },
+      { nombre: 'CAPRI *D', tipo: 'DELGADO' },
+      { nombre: 'CENIZO *D', tipo: 'DELGADO' },
+      { nombre: 'CENIZO *G', tipo: 'GRUESO' },
+      { nombre: 'NEGRO *D', tipo: 'DELGADO' },
+      { nombre: 'NEGRO *G', tipo: 'GRUESO' },
+      { nombre: 'PERAL *D', tipo: 'DELGADO' },
+      { nombre: 'PERAL *G', tipo: 'GRUESO' },
+      { nombre: 'TAUPE *D', tipo: 'DELGADO' },
+      { nombre: 'TAUPE *G', tipo: 'GRUESO' },
+      { nombre: 'XGRIS *D', tipo: 'DELGADO' },
+      { nombre: 'XGRIS *G', tipo: 'GRUESO' },
+      { nombre: 'XGRIS SUAV *D', tipo: 'DELGADO' },
+      { nombre: 'XGRIS SUAV *G', tipo: 'GRUESO' }
+    ];
+    // reemplazo: nombre de OptiPlanning asignado ('' = sin reemplazo). tipo: clasificación usada cuando no hay reemplazo.
+    const ETIQUETAS_CANTO_DEFECTO = [
+      { id: 'CANTO 1', reemplazo: '', tipo: 'DELGADO' },
+      { id: 'CANTO 2', reemplazo: '', tipo: 'DELGADO' },
+      { id: 'CANTO 3', reemplazo: '', tipo: 'DELGADO' }
+    ];
+
+    function escHTML(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+    const esTipoCanto = (t) => t === 'DELGADO' || t === 'GRUESO';
+
+    function cargarConfigCantos() {
+      const base = () => ({
+        lista: CANTOS_OPTIPLANNING_DEFECTO.map(c => ({ ...c })),
+        etiquetas: ETIQUETAS_CANTO_DEFECTO.map(e => ({ ...e }))
+      });
+      try {
+        const d = JSON.parse(localStorage.getItem(STORAGE_CANTOS_KEY));
+        const listaOk = d && Array.isArray(d.lista) && d.lista.length > 0 && d.lista.every(c => c && typeof c.nombre === 'string' && c.nombre.trim() && esTipoCanto(c.tipo));
+        const etqOk = d && Array.isArray(d.etiquetas) && d.etiquetas.length > 0 && d.etiquetas.length <= MAX_ETIQUETAS_CANTO &&
+          d.etiquetas.every(e => e && /^CANTO \d+$/.test(e.id) && typeof e.reemplazo === 'string' && esTipoCanto(e.tipo));
+        if (listaOk && etqOk) return { lista: d.lista.map(c => ({ nombre: c.nombre, tipo: c.tipo })), etiquetas: d.etiquetas.map(e => ({ id: e.id, reemplazo: e.reemplazo, tipo: e.tipo })) };
+      } catch (e) { /* sin datos guardados */ }
+      return base();
+    }
+    let configCantos = cargarConfigCantos();
+
+    function guardarConfigCantos() {
+      try { localStorage.setItem(STORAGE_CANTOS_KEY, JSON.stringify(configCantos)); } catch (e) { /* sin almacenamiento */ }
+    }
+
+    const buscarCantoLista = (nombre) => configCantos.lista.find(c => c.nombre === nombre);
+    const buscarEtiqueta = (id) => configCantos.etiquetas.find(e => e.id === id);
+
+    // Mantiene la clasificación de cada etiqueta alineada con la de su nombre de OptiPlanning.
+    function sincronizarTiposEtiquetas() {
+      configCantos.etiquetas.forEach(e => { const c = e.reemplazo ? buscarCantoLista(e.reemplazo) : null; if (c) e.tipo = c.tipo; });
+    }
+
+    // Devuelve la clasificación y el nombre a exportar de cualquier valor de celda.
+    function resolverCanto(valor) {
+      if (!valor) return { tipo: '', exporta: '' };
+      if (valor === 'DELGADO' || valor === 'GRUESO') return { tipo: valor, exporta: valor };
+      const e = buscarEtiqueta(valor);
+      if (e) {
+        const entrada = e.reemplazo ? buscarCantoLista(e.reemplazo) : null;
+        return { tipo: entrada ? entrada.tipo : e.tipo, exporta: e.reemplazo || valor, etiqueta: valor, sinReemplazo: !e.reemplazo };
+      }
+      const entrada = buscarCantoLista(valor);
+      const tipo = entrada ? entrada.tipo : (/\*G$/.test(valor) ? 'GRUESO' : 'DELGADO');
+      return { tipo, exporta: valor };
+    }
+    const tipoCanto = (valor) => resolverCanto(valor).tipo;
+    const exportarCanto = (valor) => resolverCanto(valor).exporta;
+
+    function describirCanto(valor) {
+      if (!valor) return '';
+      const r = resolverCanto(valor);
+      if (r.etiqueta) return r.sinReemplazo
+        ? `${valor}: sin reemplazo (se exporta como "${valor}" y cuenta como ${r.tipo})`
+        : `${valor} → ${r.exporta} (${r.tipo})`;
+      return `${valor} (${r.tipo})`;
+    }
+
+    function textoOpcionEtiqueta(e, i) {
+      return e.reemplazo ? `${e.reemplazo} ${NUMEROS_CIRCULO[i] || '#' + (i + 1)}` : e.id;
+    }
+
+    function opcionesCantoHTML() {
+      const etiquetas = configCantos.etiquetas.map((e, i) => `<option value="${escHTML(e.id)}" title="${escHTML(describirCanto(e.id))}">${escHTML(textoOpcionEtiqueta(e, i))}</option>`).join('');
+      const lista = configCantos.lista.map(c => `<option value="${escHTML(c.nombre)}">${escHTML(c.nombre)}</option>`).join('');
+      return `
+          <option value="" selected></option>
+          <option value="DELGADO" class="text-emerald-700 font-semibold">DELGADO</option>
+          <option value="GRUESO" class="text-orange-600 font-semibold">GRUESO</option>
+          <optgroup label="Etiquetas">${etiquetas}</optgroup>
+          <optgroup label="Lista OptiPlanning">${lista}</optgroup>`;
+    }
+
+    function crearSelectCanto() {
+      return `
+        <select data-tipo="canto" onchange="aplicarEstiloCanto(this); validarFila(this.closest('tr')); actualizarTotales()" onkeydown="manejarTeclaCanto(event, this)" class="nav-cell canto-sel select-print w-full bg-transparent border-0 focus:bg-emerald-50/70 focus:ring-1 focus:ring-emerald-500 text-center py-1 rounded cursor-pointer font-semibold uppercase outline-none appearance-none">${opcionesCantoHTML()}
+        </select>
+      `;
+    }
+
+    // Atajos en una celda de canto: D = DELGADO, G = GRUESO (configurables), 1–8 = CANTO 1…8, Supr/Retroceso = vaciar.
+    function manejarTeclaCanto(event, selectEl) {
+      const aplicar = (valor) => { selectEl.value = valor; aplicarEstiloCanto(selectEl); validarFila(selectEl.closest('tr')); actualizarTotales(); };
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if (coincideAtajo(event, 'cantoDelgado')) { event.preventDefault(); aplicar('DELGADO'); }
+      else if (coincideAtajo(event, 'cantoGrueso')) { event.preventDefault(); aplicar('GRUESO'); }
+      else if (/^[1-9]$/.test(event.key)) {
+        event.preventDefault();
+        const e = configCantos.etiquetas[parseInt(event.key, 10) - 1];
+        if (e) aplicar(e.id);
+      }
+      else if (coincideAtajo(event, 'borrarCelda') || event.key === 'Backspace' || event.key === ' ') { event.preventDefault(); vaciarCasillero(selectEl); }
+    }
+
+    function aplicarEstiloCanto(selectEl) {
+      selectEl.classList.remove('text-emerald-700', 'text-orange-600', 'bg-emerald-50/40', 'bg-orange-50/40', 'canto-sin-reemplazo');
+      const r = resolverCanto(selectEl.value);
+      if (r.tipo === 'DELGADO') selectEl.classList.add('text-emerald-700', 'bg-emerald-50/40');
+      else if (r.tipo === 'GRUESO') selectEl.classList.add('text-orange-600', 'bg-orange-50/40');
+      if (r.sinReemplazo) selectEl.classList.add('canto-sin-reemplazo');
+      selectEl.title = describirCanto(selectEl.value);
+    }
+
+    // Vuelve a dibujar las opciones de todas las celdas de canto de la hoja visible, conservando lo seleccionado.
+    function refrescarOpcionesCantos() {
+      document.querySelectorAll('#tabla-body select[data-tipo="canto"]').forEach(s => {
+        const v = s.value;
+        s.innerHTML = opcionesCantoHTML();
+        if (v && !Array.from(s.options).some(o => o.value === v)) s.add(new Option(v, v));
+        s.value = v;
+        aplicarEstiloCanto(s);
+      });
+      revalidarTodo();
+    }
+
+    /* ---------- Uso de cada etiqueta (todas las hojas) ---------- */
+    function contarUsoEtiqueta(id) {
+      let n = document.querySelectorAll('#tabla-body select[data-tipo="canto"]').length
+        ? Array.from(document.querySelectorAll('#tabla-body select[data-tipo="canto"]')).filter(s => s.value === id).length : 0;
+      if (typeof libro !== 'undefined' && libro) {
+        libro.hojas.forEach((h, i) => {
+          if (i === libro.activa) return;
+          h.estado.filas.forEach(f => { for (let k = 4; k <= 7; k++) if (f.c[k] === id) n++; });
+        });
+      }
+      return n;
+    }
+    function actualizarUsosEtiquetas() {
+      document.querySelectorAll('[data-uso-etq]').forEach(el => {
+        const n = contarUsoEtiqueta(el.dataset.usoEtq);
+        el.textContent = n === 1 ? '1 celda' : `${n} celdas`;
+        el.classList.toggle('etq-uso-cero', n === 0);
+      });
+    }
+
+    /* ---------- Panel de etiquetas (encima de la tabla) ---------- */
+    function renderizarPanelCantos() {
+      const cont = document.getElementById('lista-etiquetas-canto');
+      if (!cont) return;
+      const opcionesLista = configCantos.lista.map(c => `<option value="${escHTML(c.nombre)}">${escHTML(c.nombre)} — ${c.tipo}</option>`).join('');
+      cont.innerHTML = configCantos.etiquetas.map((e, i) => {
+        const entrada = e.reemplazo ? buscarCantoLista(e.reemplazo) : null;
+        const tipo = entrada ? entrada.tipo : e.tipo;
+        const reemplazoFueraDeLista = e.reemplazo && !entrada ? `<option value="${escHTML(e.reemplazo)}" selected>${escHTML(e.reemplazo)} — (fuera de la lista)</option>` : '';
+        const selectorTipo = e.reemplazo
+          ? `<span class="etq-tipo-fijo ${tipo}" title="Clasificación tomada de la lista de OptiPlanning">${tipo}</span>`
+          : `<span class="etq-tipo-grupo" title="Clasificación mientras no tenga reemplazo">
+               <button type="button" class="${e.tipo === 'DELGADO' ? 'on D' : ''}" onclick="fijarTipoEtiqueta('${e.id}', 'DELGADO')">DELGADO</button><button type="button" class="${e.tipo === 'GRUESO' ? 'on G' : ''}" onclick="fijarTipoEtiqueta('${e.id}', 'GRUESO')">GRUESO</button>
+             </span>`;
+        const esUltima = i === configCantos.etiquetas.length - 1 && configCantos.etiquetas.length > 1;
+        return `
+          <div class="etq-card" data-etq="${e.id}">
+            <div class="etq-fila">
+              <span class="etq-id">${e.id}</span>
+              <select class="etq-select" onchange="asignarReemplazoEtiqueta('${e.id}', this.value)" title="Nombre de OptiPlanning que reemplaza a ${e.id}">
+                <option value="">— sin reemplazo —</option>${reemplazoFueraDeLista}${opcionesLista}
+              </select>
+              <button type="button" class="etq-btn" title="Quitar el reemplazo de ${e.id}" onclick="quitarReemplazoEtiqueta('${e.id}')"><i class="fa-solid fa-eraser"></i></button>
+            </div>
+            <div class="etq-fila etq-fila-2">
+              ${selectorTipo}
+              <span class="etq-uso" data-uso-etq="${e.id}"></span>
+              <span class="etq-acciones">
+                <button type="button" class="etq-mini" title="Pasar todas las celdas de ${e.id} a DELGADO (todas las hojas)" onclick="convertirEtiquetaAGenerico('${e.id}', 'DELGADO')">→ D</button>
+                <button type="button" class="etq-mini" title="Pasar todas las celdas de ${e.id} a GRUESO (todas las hojas)" onclick="convertirEtiquetaAGenerico('${e.id}', 'GRUESO')">→ G</button>
+                ${esUltima ? `<button type="button" class="etq-mini etq-mini-x" title="Eliminar la etiqueta ${e.id} (solo si no se usa)" onclick="eliminarEtiquetaCanto('${e.id}')"><i class="fa-solid fa-trash-can"></i></button>` : ''}
+              </span>
+            </div>
+          </div>`;
+      }).join('');
+      configCantos.etiquetas.forEach(e => {
+        const sel = cont.querySelector(`[data-etq="${e.id}"] .etq-select`);
+        if (sel) sel.value = e.reemplazo || '';
+      });
+      const btnMas = document.getElementById('btn-mas-etiqueta');
+      if (btnMas) btnMas.disabled = configCantos.etiquetas.length >= MAX_ETIQUETAS_CANTO;
+      actualizarUsosEtiquetas();
+    }
+
+    function aplicarCambioConfigCantos() {
+      sincronizarTiposEtiquetas();
+      guardarConfigCantos();
+      refrescarOpcionesCantos();
+      renderizarPanelCantos();
+      if (typeof programarGuardadoLibro === 'function') programarGuardadoLibro();
+    }
+
+    function asignarReemplazoEtiqueta(id, nombre) {
+      const e = buscarEtiqueta(id);
+      if (!e) return;
+      e.reemplazo = nombre;
+      aplicarCambioConfigCantos();
+    }
+    function quitarReemplazoEtiqueta(id) {
+      const e = buscarEtiqueta(id);
+      if (!e) return;
+      e.reemplazo = '';
+      aplicarCambioConfigCantos();
+    }
+    function fijarTipoEtiqueta(id, tipo) {
+      const e = buscarEtiqueta(id);
+      if (!e || e.reemplazo || !esTipoCanto(tipo)) return;
+      e.tipo = tipo;
+      aplicarCambioConfigCantos();
+    }
+    function agregarEtiquetaCanto() {
+      if (configCantos.etiquetas.length >= MAX_ETIQUETAS_CANTO) return;
+      const n = Math.max(...configCantos.etiquetas.map(e => parseInt(e.id.split(' ')[1], 10))) + 1;
+      configCantos.etiquetas.push({ id: `CANTO ${n}`, reemplazo: '', tipo: 'DELGADO' });
+      aplicarCambioConfigCantos();
+    }
+    function eliminarEtiquetaCanto(id) {
+      if (configCantos.etiquetas.length <= 1) return;
+      if (contarUsoEtiqueta(id) > 0) { mostrarBannerEstado('error', `No se puede eliminar "${id}": todavía se usa en ${contarUsoEtiqueta(id)} celda(s). Cámbialas primero (botones → D / → G).`); return; }
+      configCantos.etiquetas = configCantos.etiquetas.filter(e => e.id !== id);
+      aplicarCambioConfigCantos();
+    }
+
+    // Vuelve a DELGADO o GRUESO todas las celdas que usan la etiqueta (hoja visible y demás hojas) y quita su reemplazo.
+    function convertirEtiquetaAGenerico(id, tipo) {
+      const e = buscarEtiqueta(id);
+      if (!e || !esTipoCanto(tipo)) return;
+      const uso = contarUsoEtiqueta(id);
+      if (uso > 0 && !confirm(`¿Pasar ${uso} celda(s) de "${id}" a ${tipo} en todas las hojas y quitar el reemplazo?`)) return;
+      document.querySelectorAll('#tabla-body select[data-tipo="canto"]').forEach(s => { if (s.value === id) s.value = tipo; });
+      if (typeof libro !== 'undefined' && libro) {
+        libro.hojas.forEach((h, i) => {
+          if (i === libro.activa) return;
+          h.estado.filas.forEach(f => { for (let k = 4; k <= 7; k++) if (f.c[k] === id) f.c[k] = tipo; });
+        });
+      }
+      e.reemplazo = '';
+      e.tipo = tipo;
+      aplicarCambioConfigCantos();
+    }
+
+    /* ---------- Editor de la lista de OptiPlanning ---------- */
+    function filaEditorCantoHTML(nombre = '', tipo = 'DELGADO') {
+      return `
+        <div class="flex items-center gap-2 ed-fila">
+          <input type="text" class="ed-nombre flex-1 border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm font-semibold uppercase outline-none focus:ring-2 focus:ring-emerald-400" value="${escHTML(nombre)}" placeholder="NOMBRE EN OPTIPLANNING" maxlength="40">
+          <select class="ed-tipo border border-slate-300 rounded-lg px-2 py-1.5 text-sm font-semibold">
+            <option value="DELGADO" ${tipo === 'DELGADO' ? 'selected' : ''}>DELGADO</option>
+            <option value="GRUESO" ${tipo === 'GRUESO' ? 'selected' : ''}>GRUESO</option>
+          </select>
+          <button type="button" class="w-8 h-8 rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600" title="Quitar de la lista" onclick="this.closest('.ed-fila').remove()"><i class="fa-solid fa-xmark"></i></button>
+        </div>`;
+    }
+    function llenarEditorCantos(lista) {
+      document.getElementById('editor-cantos-filas').innerHTML = lista.map(c => filaEditorCantoHTML(c.nombre, c.tipo)).join('');
+      document.getElementById('editor-cantos-error').classList.add('hidden');
+    }
+    function abrirModalCantos() {
+      llenarEditorCantos(configCantos.lista);
+      document.getElementById('modal-cantos').classList.remove('hidden');
+    }
+    function cerrarModalCantos() { document.getElementById('modal-cantos').classList.add('hidden'); }
+    function agregarFilaEditorCantos() {
+      const cont = document.getElementById('editor-cantos-filas');
+      cont.insertAdjacentHTML('beforeend', filaEditorCantoHTML());
+      cont.lastElementChild.querySelector('.ed-nombre').focus();
+      cont.scrollTop = cont.scrollHeight;
+    }
+    function restablecerListaCantos() { llenarEditorCantos(CANTOS_OPTIPLANNING_DEFECTO); }
+    function guardarEditorCantos() {
+      const vistos = new Set(), nueva = [];
+      document.querySelectorAll('#editor-cantos-filas .ed-fila').forEach(f => {
+        const nombre = f.querySelector('.ed-nombre').value.trim().toUpperCase().replace(/\s+/g, ' ');
+        const tipo = f.querySelector('.ed-tipo').value;
+        if (nombre && !vistos.has(nombre)) { vistos.add(nombre); nueva.push({ nombre, tipo }); }
+      });
+      if (nueva.length === 0) {
+        const err = document.getElementById('editor-cantos-error');
+        err.textContent = 'La lista no puede quedar vacía.';
+        err.classList.remove('hidden');
+        return;
+      }
+      configCantos.lista = nueva;
+      cerrarModalCantos();
+      aplicarCambioConfigCantos();
+    }
+
+    function mostrarBannerEstado(tipo, texto) {
+      const banner = document.getElementById('alerta-exportacion');
+      const icono = document.getElementById('icono-alerta-exportacion');
+      const msg = document.getElementById('mensaje-alerta-exportacion');
+      banner.classList.remove('hidden', 'bg-rose-50', 'border-rose-300', 'text-rose-800', 'bg-emerald-50', 'border-emerald-300', 'text-emerald-800');
+      icono.classList.remove('fa-triangle-exclamation', 'text-rose-600', 'fa-circle-check', 'text-emerald-600');
+      if (tipo === 'ok') { banner.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-800'); icono.classList.add('fa-circle-check', 'text-emerald-600'); }
+      else { banner.classList.add('bg-rose-50', 'border-rose-300', 'text-rose-800'); icono.classList.add('fa-triangle-exclamation', 'text-rose-600'); }
+      msg.textContent = texto;
+    }
+
+    function ocultarVentanaCopiado() {
+      const vent = document.getElementById('ventana-copiado'), caja = document.getElementById('caja-ventana-copiado');
+      if (!vent || vent.classList.contains('hidden')) return;
+      if (caja) { caja.classList.remove('ventana-cute-anim'); caja.classList.add('ventana-cute-salida'); }
+      if (temporizadorOcultarVentana) clearTimeout(temporizadorOcultarVentana);
+      temporizadorOcultarVentana = setTimeout(() => { vent.classList.add('hidden'); if (caja) caja.classList.remove('ventana-cute-salida'); }, 240);
+    }
+
+    function mostrarVentanaCopiadoCreativa(cantidadFilas) {
+      const vent = document.getElementById('ventana-copiado'), caja = document.getElementById('caja-ventana-copiado');
+      const titulo = document.getElementById('titulo-ventana-copiado'), texto = document.getElementById('texto-ventana-copiado');
+      if (!vent || !texto) return;
+      const mensajes = [
+        { titulo: '¡Ya lo tienes copiadito!', cuerpo: `Guardé ${cantidadFilas} ${cantidadFilas === 1 ? 'pieza lista' : 'piezas listas'} para que pases directo a cortar sin complicaciones.` },
+        { titulo: '¡Todo listo para el taller!', cuerpo: `Se copiaron ${cantidadFilas} ${cantidadFilas === 1 ? 'fila' : 'filas'} con cariño y orden para que sigas avanzando súper rápido.` },
+        { titulo: '¡Qué buen ritmo llevas!', cuerpo: `Listo: ${cantidadFilas} ${cantidadFilas === 1 ? 'línea copiada' : 'líneas copiadas'} y esperando a que la pegues donde necesites.` }
+      ];
+      const elegida = mensajes[Math.floor(Math.random() * mensajes.length)];
+      if (temporizadorVentanaCopiado) clearTimeout(temporizadorVentanaCopiado);
+      if (temporizadorOcultarVentana) clearTimeout(temporizadorOcultarVentana);
+      if (titulo) titulo.textContent = elegida.titulo;
+      texto.textContent = elegida.cuerpo;
+      vent.classList.remove('hidden');
+      if (caja) { caja.classList.remove('ventana-cute-salida', 'ventana-cute-anim'); void caja.offsetWidth; caja.classList.add('ventana-cute-anim'); }
+      temporizadorVentanaCopiado = setTimeout(() => ocultarVentanaCopiado(), 3200);
+    }
+
+    function copiarTextoConfiable(texto) {
+      let copiadoOk = false;
+      const textarea = document.createElement('textarea');
+      textarea.value = texto; textarea.setAttribute('readonly', ''); textarea.style.cssText = 'position:fixed;top:0;left:-9999px;opacity:0;';
+      document.body.appendChild(textarea);
+      const sel = document.getSelection(), range = sel && sel.rangeCount > 0 ? sel.getRangeAt(0) : null;
+      textarea.focus(); textarea.select(); textarea.setSelectionRange(0, textarea.value.length);
+      try { copiadoOk = document.execCommand('copy'); } catch (e) { copiadoOk = false; }
+      document.body.removeChild(textarea);
+      if (range && sel) { sel.removeAllRanges(); sel.addRange(range); }
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(texto).catch(() => {});
+        if (!copiadoOk && window.isSecureContext) return true;
+      }
+      return copiadoOk;
+    }
+
+    function copiarPortapapelesOptiplanning() {
+      if (!validarPrioridadRanuraGlobal()) {
+        mostrarBannerEstado('error', 'No se puede copiar para Optiplanning: se detectaron ranuras y debes seleccionar "Primero Ranura" o "Primero Canto" en la parte inferior.');
+        document.getElementById('prioridad-ranura-global').focus();
+        return;
+      }
+      document.getElementById('alerta-exportacion').classList.add('hidden');
+      const filaCodigosOptiplanning = ['[P_MINQ]', '[P_LENGTH]', '[P_WIDTH]', '[P_GRAIN]', '[P_EDGE_MAT_UP]', '[P_EGDE_MAT_LO]', '[P_EDGE_MAT_SX]', '[P_EDGE_MAT_DX]', '[P_IDESC]', '[P_IIDESC]'];
+      const filaNombresOptiplanning = ['C. Mínima', 'Largura', 'Anchura', 'Veta', 'Mat. Chap. Sup.', 'Mat. Chap. Inf.', 'Mat. Chap. Izq.', 'Mat. Chap. De.', 'I Descripción', 'II Descripción'];
+      const lineas = [filaCodigosOptiplanning.join('\t'), filaNombresOptiplanning.join('\t')];
+      let contadorFilas = 0;
+      const etiquetasSinReemplazo = new Set();
+
+      document.querySelectorAll('#tabla-body tr').forEach((fila) => {
+        const celdas = fila.querySelectorAll('td');
+        const val = (idx) => celdas[idx]?.querySelector('input:not([type="checkbox"]), select')?.value.trim().toUpperCase() || '';
+        const chk = (idx) => !!celdas[idx]?.querySelector('input[type="checkbox"]')?.checked;
+        const cant = val(1), largo = val(2), ancho = val(3);
+        const veta = (cant !== '' && parseInt(cant, 10) > 0) ? val(4) : '';
+        [val(5), val(6), val(7), val(8)].forEach(v => { if (v && resolverCanto(v).sinReemplazo) etiquetasSinReemplazo.add(v); });
+        const l1 = exportarCanto(val(5)), l2 = exportarCanto(val(6)), a1 = exportarCanto(val(7)), a2 = exportarCanto(val(8));
+        const perfCant = val(9), perfLado = val(10), ranLado = val(11), ranDist = val(12), ranProf = val(13), ranEs = val(14);
+        const desc1 = val(15), desc2 = val(16);
+        const corte45 = chk(17), especial = chk(18);
+
+        if ([cant, largo, ancho, veta, l1, l2, a1, a2, perfCant, perfLado, ranLado, ranDist, ranProf, ranEs, desc1, desc2, corte45, especial].some(v => v !== '' && v !== false)) {
+          contadorFilas++;
+          lineas.push([cant, largo, ancho, veta, l1, l2, a1, a2, desc1, desc2].join('\t'));
+        }
+      });
+
+      const textoCopiar = lineas.join('\r\n') + '\r\n';
+      if (!copiarTextoConfiable(textoCopiar)) {
+        mostrarBannerEstado('error', 'Tu navegador bloqueó el acceso automático al portapapeles.');
+        return;
+      }
+      mostrarVentanaCopiadoCreativa(contadorFilas);
+      if (etiquetasSinReemplazo.size > 0) {
+        mostrarBannerEstado('error', `Aviso: ${Array.from(etiquetasSinReemplazo).join(', ')} no tiene nombre de OptiPlanning asignado; se copió con la propia etiqueta. Asígnalo en el panel de cantos y vuelve a copiar.`);
+      }
+    }
+  </script>
+</body>
+</html>
