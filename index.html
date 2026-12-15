@@ -4,10 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Optiplanning - Planilla de Despiece</title>
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
-    // Los colores "emerald" (verde) y "orange" (naranja) leen variables CSS: así los temas festivos recolorean toda la página.
     (function () {
       if (!window.tailwind) return;
       const niveles = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
@@ -15,9 +13,7 @@
       tailwind.config = { theme: { extend: { colors: { emerald: paleta('v'), orange: paleta('n') } } } };
     })();
   </script>
-  <!-- Font Awesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <!-- Three.js (visor 3D) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
@@ -117,7 +113,6 @@
       }
     }
 
-    /* Estilos de Tabla interactiva en pantalla */
     .grid-table {
       border-collapse: collapse;
     }
@@ -128,7 +123,6 @@
       background-color: rgb(var(--v-50));
     }
 
-    /* Ocultar flechas en inputs numéricos para mayor limpieza visual */
     input[type=number]::-webkit-inner-spin-button, 
     input[type=number]::-webkit-outer-spin-button { 
       -webkit-appearance: none; 
@@ -138,21 +132,18 @@
       -moz-appearance: textfield;
     }
 
-    /* Alerta visual suave para fallas de digitación o reglas */
     .alerta-medida {
       background-color: #ffe4e6 !important;
       color: #9f1239 !important;
       box-shadow: inset 0 0 0 1px #fda4af;
     }
 
-    /* Alerta azul solo para casilla de cantidad de perforaciones */
     .alerta-perf-azul {
       background-color: #dbeafe !important;
       color: #1d4ed8 !important;
       box-shadow: inset 0 0 0 1px #60a5fa;
     }
 
-    /* Resaltado amarillo claro/transparente para toda la fila con canto grueso entre 70 y 139 mm */
     .fila-amarilla-suave,
     .fila-amarilla-suave td {
       background-color: #FFF9C4 !important;
@@ -184,7 +175,6 @@
 
     .ventana-cute-anim { animation: popCute 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
     .ventana-cute-salida { animation: salidaCute 0.25s ease-in forwards; }
-    /* Fondo con destellos a los lados (solo en pantalla). La plantilla conserva su color blanco. */
     body.fondo-destello {
       background-color: var(--base-2);
       background-image:
@@ -254,7 +244,6 @@
     .fmt-custom { display: inline-flex; align-items: center; padding: 6px 10px; border-radius: 10px; font-size: 11px; font-weight: 700; color: rgb(var(--n-700)); background: rgb(var(--n-50)); border: 1.5px dashed rgb(var(--n-400)); }
     .fmt-custom.hidden { display: none; }
 
-    /* ---------- Pestañas (libro de hojas) ---------- */
     .barra-hojas { display: flex; align-items: flex-end; gap: 4px; overflow-x: auto; padding: 0 2px; border-bottom: 2px solid rgb(var(--v-600)); }
     .hoja-tab {
       display: flex; align-items: center; gap: 6px; padding: 6px 8px 6px 10px; white-space: nowrap; cursor: pointer; user-select: none;
@@ -274,7 +263,6 @@
     .hoja-mas:hover { background: rgb(var(--n-50)); color: rgb(var(--n-600)); border-color: rgb(var(--n-300)); }
     .hoja-resumen { margin-left: auto; padding: 0 6px 6px; font-size: 11px; font-weight: 700; color: rgb(var(--v-800)); white-space: nowrap; }
 
-    /* ---------- Temas festivos ---------- */
     #capa-particulas { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
     #capa-particulas span { position: absolute; top: -8vh; opacity: .9; filter: drop-shadow(0 1px 2px rgba(0,0,0,.18)); animation: caerFiesta linear infinite; }
     @keyframes caerFiesta {
