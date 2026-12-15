@@ -335,9 +335,100 @@
     .etq-mini:hover { background: rgb(var(--n-50)); border-color: rgb(var(--n-300)); color: rgb(var(--n-700)); }
     .etq-mini-x:hover { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
     @media print { #panel-cantos { display: none !important; } }
+    /* ---------- Cantos: celdas pintadas y desglose ---------- */
+    .canto-sel.canto-color, .canto-sel.canto-color:focus { background-color: var(--canto-bg); color: var(--canto-fg); box-shadow: inset 4px 0 0 var(--canto-tipo, transparent); }
+    @media print { .canto-sel.canto-color { background-color: var(--canto-bg) !important; color: var(--canto-fg) !important; } }
+    .etq-color { flex: none; width: 26px; height: 26px; padding: 0; border: 1px solid #e2e8f0; border-radius: 7px; background: #fff; cursor: pointer; }
+    .cs-td { padding: 5px 10px; border-top: 1px solid #e2e8f0; }
+    .cs-chip { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; white-space: nowrap; }
+    .cs-tipo { display: inline-block; padding: 1px 8px; border-radius: 6px; font-size: 10px; font-weight: 800; }
+    .cs-tipo.DELGADO { color: #047857; background: #d1fae5; }
+    .cs-tipo.GRUESO { color: #c2410c; background: #ffedd5; }
+    .cs-grupo { display: inline-flex; border: 1px solid rgb(var(--v-300)); border-radius: 8px; overflow: hidden; font-size: 11px; font-weight: 700; }
+    .cs-grupo button { padding: 3px 10px; color: rgb(var(--v-800)); background: #fff; cursor: pointer; }
+    .cs-grupo button.on { color: #fff; background: rgb(var(--v-600)); }
+
+    /* ---------- Temas divertidos: sombreros, puntero, mascotas, esquinas, confeti ---------- */
+    .l1 { display: inline; }
+    .ola { display: inline-block; animation: olaLetra 1.7s ease-in-out infinite; }
+    @keyframes olaLetra { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+    .mascota { flex: none; font-size: 26px; line-height: 1; animation: balanceoMascota 2.4s ease-in-out infinite alternate; filter: drop-shadow(0 2px 2px rgba(15, 23, 42, .25)); }
+    .mascota.m2 { animation-delay: -1.2s; }
+    @keyframes balanceoMascota { from { transform: rotate(-9deg) translateY(0); } to { transform: rotate(9deg) translateY(-3px); } }
+
+    html[data-efectos="on"][data-tema]:not([data-tema="estandar"]) #contenedor-principal::before,
+    html[data-efectos="on"][data-tema]:not([data-tema="estandar"]) #contenedor-principal::after {
+      position: absolute; top: -20px; z-index: 3; font-size: 30px; line-height: 1; pointer-events: none;
+      filter: drop-shadow(0 2px 2px rgba(15, 23, 42, .25)); animation: balanceoMascota 3s ease-in-out infinite alternate;
+    }
+    html[data-efectos="on"][data-tema]:not([data-tema="estandar"]) #contenedor-principal::before { content: var(--esq-izq); left: -6px; }
+    html[data-efectos="on"][data-tema]:not([data-tema="estandar"]) #contenedor-principal::after { content: var(--esq-der); right: -6px; animation-delay: -1.5s; }
+
+    /* Puntero con la temática */
+    html[data-efectos="on"][data-tema]:not([data-tema="estandar"]) * { cursor: var(--cursor-normal); }
+    html[data-efectos="on"][data-tema]:not([data-tema="estandar"]) button,
+    html[data-efectos="on"][data-tema]:not([data-tema="estandar"]) select,
+    html[data-efectos="on"][data-tema]:not([data-tema="estandar"]) a,
+    html[data-efectos="on"][data-tema]:not([data-tema="estandar"]) label,
+    html[data-efectos="on"][data-tema]:not([data-tema="estandar"]) [onclick],
+    html[data-efectos="on"][data-tema]:not([data-tema="estandar"]) .cursor-pointer,
+    html[data-efectos="on"][data-tema]:not([data-tema="estandar"]) input[type="checkbox"],
+    html[data-efectos="on"][data-tema]:not([data-tema="estandar"]) input[type="color"] { cursor: var(--cursor-pointer); }
+    html[data-efectos="on"][data-tema]:not([data-tema="estandar"]) input[type="number"],
+    html[data-efectos="on"][data-tema]:not([data-tema="estandar"]) input[type="text"],
+    html[data-efectos="on"][data-tema]:not([data-tema="estandar"]) textarea { cursor: text; }
+    html[data-efectos="on"][data-tema]:not([data-tema="estandar"]) button:disabled { cursor: not-allowed; }
+    html[data-efectos="on"][data-tema]:not([data-tema="estandar"]) #canvas-3d-pieza { cursor: grab; }
+    html[data-efectos="on"][data-tema]:not([data-tema="estandar"]) #canvas-3d-pieza:active { cursor: grabbing; }
+
+    #capa-pop { position: fixed; inset: 0; z-index: 70; pointer-events: none; overflow: hidden; }
+    #capa-pop span { position: absolute; animation: popFiesta .9s ease-out forwards; }
+    @keyframes popFiesta {
+      from { transform: translate(-50%, -50%) scale(.4); opacity: 1; }
+      to { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.15) rotate(200deg); opacity: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ola, .mascota, .l1::before, #contenedor-principal::before, #contenedor-principal::after { animation: none !important; }
+    }
+    @media print { #capa-pop, #contenedor-principal::before, #contenedor-principal::after, .l1::before, .mascota { display: none !important; } }
+
+    /* ---------- Cantos por separado: tarjetas ---------- */
+    .cs-card { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; background: #fff; border: 1.5px solid rgb(var(--v-200)); border-left: 6px solid var(--cs-borde, #10b981); border-radius: 12px; box-shadow: 0 4px 12px -8px rgb(var(--sombra) / .5); }
+    .cs-card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+    .cs-card-nombre { font-size: 13px; font-weight: 800; color: #0f172a; line-height: 1.2; }
+    .cs-card-metros { display: flex; align-items: baseline; gap: 4px; }
+    .cs-card-metros b { font-size: 26px; font-weight: 800; line-height: 1; color: rgb(var(--n-600)); }
+    .cs-card-metros span { font-size: 12px; font-weight: 700; color: rgb(var(--n-700)); }
+    .cs-card-sub { font-size: 11px; font-weight: 600; color: #64748b; }
+    .cs-card-total { background: linear-gradient(135deg, rgb(var(--v-50)), rgb(var(--n-50))); border-left-color: rgb(var(--v-600)); }
+
+    /* ---------- Franja superior ---------- */
+    #franja-superior { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 20px; margin: -0.5rem -0.5rem 1rem; background: linear-gradient(90deg, rgb(var(--v-900)), rgb(var(--v-700)) 55%, rgb(var(--v-600))); border-bottom: 4px solid rgb(var(--n-500)); box-shadow: 0 8px 24px -12px rgb(var(--sombra) / .8); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    @media (min-width: 640px) { #franja-superior { margin: -1.25rem -1.25rem 1.25rem; } }
+    #franja-logo { flex: none; display: flex; align-items: center; background: #fff; border-radius: 10px; padding: 4px 12px; box-shadow: 0 2px 8px rgba(0,0,0,.2); }
+    #franja-logo svg { height: 46px; width: auto; display: block; }
+    #franja-titulo { flex: 1; text-align: center; color: #fff; font-size: clamp(20px, 3.4vw, 38px); font-weight: 800; letter-spacing: .02em; line-height: 1.1; text-shadow: 0 2px 6px rgba(0,0,0,.3); }
+    #franja-titulo small { display: block; margin-top: 3px; font-size: clamp(10px, 1.1vw, 13px); font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: rgb(var(--n-200)); text-shadow: none; }
+    #franja-relleno { flex: none; width: 150px; }
+    @media (max-width: 760px) { #franja-relleno { display: none; } #franja-logo svg { height: 36px; } }
   </style>
 </head>
 <body class="fondo-destello min-h-screen text-slate-700 p-2 sm:p-5">
+
+  <!-- Franja superior: logo + nombre -->
+  <header id="franja-superior">
+    <div id="franja-logo">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 92" role="img" aria-label="Representaciones Martin SAC">
+        <rect x="0" y="8" width="62" height="74" rx="3" fill="#f58220"/>
+        <path d="M9 8 H25 L31 36 L37 8 H53 V50 L40 76 H22 L9 50 Z" fill="#1f9d3a"/>
+        <path d="M31 36 L24 76 H38 Z" fill="#f58220"/>
+        <text x="74" y="58" font-family="Inter, Arial, sans-serif" font-size="58" font-weight="900" fill="#1f9d3a" letter-spacing="1">MARTIN</text>
+        <text x="75" y="81" font-family="Inter, Arial, sans-serif" font-size="16.5" font-weight="500" fill="#334155">Representaciones Martin SAC</text>
+      </svg>
+    </div>
+    <div id="franja-titulo">La Mesa del Maestro<small>Planilla de despiece &middot; Optiplanning</small></div>
+    <div id="franja-relleno" aria-hidden="true"></div>
+  </header>
 
   <!-- Ventanita Cute Auto-Desaparecible al Copiar -->
   <div id="ventana-copiado" class="hidden no-print fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none">
@@ -529,6 +620,7 @@
 
   <!-- Decoración de los temas festivos (solo pantalla) -->
   <div id="capa-particulas" class="no-print" aria-hidden="true"></div>
+  <div id="capa-pop" class="no-print" aria-hidden="true"></div>
   <div id="cinta-festiva" class="hidden no-print" aria-hidden="true"></div>
 
   <div id="contenedor-principal" class="max-w-[1680px] mx-auto print-container bg-white rounded-xl shadow-sm border border-emerald-200 p-4 sm:p-6">
@@ -630,8 +722,9 @@
         </span>
         <div class="flex flex-wrap items-center gap-1.5">
           <span class="text-[10.5px] text-slate-500 hidden lg:inline mr-1">En una celda de canto: <b>D</b> delgado · <b>G</b> grueso · <b>1–8</b> etiqueta · <b>Supr</b> vaciar</span>
+          <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-900 cursor-pointer select-none bg-white border border-emerald-300 rounded-lg px-2 py-1" title="Activado: etiquetas CANTO 1, 2, 3… y lista OptiPlanning. Desactivado: solo DELGADO y GRUESO."><input type="checkbox" id="chk-etiquetado" class="accent-orange-500" checked onchange="alternarEtiquetado(this.checked)"> Etiquetado de canto</label>
           <button id="btn-mas-etiqueta" type="button" onclick="agregarEtiquetaCanto()" class="px-2.5 py-1 rounded-lg bg-white border border-emerald-300 text-emerald-800 text-[11px] font-bold hover:bg-emerald-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"><i class="fa-solid fa-plus mr-1"></i>Etiqueta</button>
-          <button type="button" onclick="abrirModalCantos()" class="px-2.5 py-1 rounded-lg bg-white border border-orange-300 text-orange-700 text-[11px] font-bold hover:bg-orange-50 cursor-pointer"><i class="fa-solid fa-list-check mr-1"></i>Editar lista OptiPlanning</button>
+          <button id="btn-editar-lista" type="button" onclick="abrirModalCantos()" class="px-2.5 py-1 rounded-lg bg-white border border-orange-300 text-orange-700 text-[11px] font-bold hover:bg-orange-50 cursor-pointer"><i class="fa-solid fa-list-check mr-1"></i>Editar lista OptiPlanning</button>
         </div>
       </div>
       <div id="lista-etiquetas-canto" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2"></div>
@@ -762,6 +855,20 @@
           <div class="w-10 h-10 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center text-lg self-end"><i class="fa-solid fa-grip-lines"></i></div>
         </div>
       </div>
+
+      <!-- Cantos por separado: metros de cada canto -->
+      <div id="cantos-separados" class="mt-4 rounded-xl border border-emerald-300 bg-white overflow-hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 bg-gradient-to-r from-emerald-50 to-orange-50 border-b border-emerald-200">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800"><i class="fa-solid fa-layer-group mr-1.5 text-orange-500"></i>Cantos por separado <span class="font-semibold normal-case tracking-normal text-slate-500">· metros de cada canto (el número grande incluye +20.5%)</span></span>
+          <div class="flex items-center gap-2 no-print">
+            <div class="cs-grupo">
+              <button type="button" id="cs-btn-hoja" class="on" onclick="cambiarAmbitoCantos('hoja')">Esta hoja</button><button type="button" id="cs-btn-libro" onclick="cambiarAmbitoCantos('libro')">Todo el libro</button>
+            </div>
+            <button type="button" onclick="copiarCantosPorSeparado()" class="px-2.5 py-1 rounded-lg bg-white border border-orange-300 text-orange-700 text-[11px] font-bold hover:bg-orange-50 cursor-pointer"><i class="fa-regular fa-copy mr-1"></i>Copiar lista</button>
+          </div>
+        </div>
+        <div id="cs-filas" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3 p-3"></div>
+      </div>
     </div>
   </div>
 
@@ -771,7 +878,10 @@
         <i class="fa-solid fa-wand-magic-sparkles text-orange-500"></i>
         Temas festivos del Perú
       </span>
-      <span id="tema-estado" class="text-[11px] font-semibold text-slate-500"></span>
+      <div class="flex flex-wrap items-center gap-3">
+        <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-900 cursor-pointer select-none"><input type="checkbox" id="chk-efectos" class="accent-orange-500" checked onchange="alternarEfectos(this.checked)"> Efectos divertidos (sombreros, puntero y confeti al clic)</label>
+        <span id="tema-estado" class="text-[11px] font-semibold text-slate-500"></span>
+      </div>
     </div>
     <div id="lista-temas" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-8 gap-3"></div>
   </footer>
@@ -1509,6 +1619,7 @@
       validarPrioridadRanuraGlobal();
       if (typeof refrescarBadgesHojas === 'function') refrescarBadgesHojas();
       if (typeof actualizarUsosEtiquetas === 'function') actualizarUsosEtiquetas();
+      if (typeof renderizarCantosPorSeparado === 'function') renderizarCantosPorSeparado();
     }
 
     /* ================= VISTA 3D (Three.js) ================= */
@@ -2406,7 +2517,7 @@
                ondragstart="hojaArrastrada=${i}; event.dataTransfer.effectAllowed='move'" ondragover="event.preventDefault()"
                ondrop="event.preventDefault(); moverHoja(hojaArrastrada, ${i})" title="Doble clic para renombrar · Arrastra para reordenar">
             <span class="hoja-punto"></span>
-            <span class="hoja-nombre">${nombre}</span>
+            <span class="hoja-nombre">${conSombrero(nombre)}</span>
             <span class="hoja-badge" data-badge="${i}">0</span>
             ${libro.hojas.length > 1 ? `<button type="button" class="hoja-cerrar" title="Eliminar hoja" onclick="event.stopPropagation(); eliminarHoja(${i})"><i class="fa-solid fa-xmark"></i></button>` : ''}
           </div>`;
@@ -2649,35 +2760,6 @@
       return null;
     }
 
-    function construirDecoracionFestiva(t) {
-      const cinta = document.getElementById('cinta-festiva');
-      const capa = document.getElementById('capa-particulas');
-      if (!cinta || !capa) return;
-      cinta.innerHTML = ''; capa.innerHTML = '';
-      if (!t.deco) { cinta.classList.add('hidden'); return; }
-      cinta.classList.remove('hidden');
-      const d = t.deco;
-      const piezas = (n, off) => Array.from({ length: n }, (_, i) => {
-        const c = d.colores[(i + off) % d.colores.length];
-        if (d.tipo === 'luces') return `<span class="deco-luz" style="--c:${c};animation-delay:${(i * 0.23).toFixed(2)}s"></span>`;
-        if (d.tipo === 'banderines') return `<span class="deco-banderin" style="--c:${c}"></span>`;
-        return `<span class="deco-glifo" style="color:${c};animation-delay:${(i * 0.31).toFixed(2)}s">${d.glifos[i % d.glifos.length]}</span>`;
-      }).join('');
-      cinta.innerHTML = `<div class="cinta-lado">${piezas(14, 0)}</div><div class="cinta-saludo">${d.saludo}</div><div class="cinta-lado">${piezas(14, 3)}</div>`;
-
-      const total = 18;
-      for (let i = 0; i < total; i++) {
-        const s = document.createElement('span');
-        s.textContent = d.particulas[i % d.particulas.length];
-        s.style[i % 2 === 0 ? 'left' : 'right'] = (Math.random() * 9).toFixed(1) + 'vw';
-        s.style.fontSize = (14 + Math.random() * 14).toFixed(0) + 'px';
-        s.style.animationDuration = (11 + Math.random() * 12).toFixed(1) + 's';
-        s.style.animationDelay = (-Math.random() * 20).toFixed(1) + 's';
-        s.style.setProperty('--vx', ((Math.random() * 40) - 20).toFixed(0) + 'px');
-        s.style.top = (Math.random() * 90).toFixed(0) + 'vh';
-        capa.appendChild(s);
-      }
-    }
 
     function renderizarSelectorTemas() {
       const lista = document.getElementById('lista-temas');
@@ -2686,7 +2768,7 @@
       lista.innerHTML = Object.entries(TEMAS).map(([id, t]) => `
         <button type="button" class="tema-chip" data-tema="${id}" onclick="aplicarTema('${id}')" aria-pressed="false">
           <span class="tema-emoji">${t.emoji}</span>
-          <span class="tema-nombre">${t.nombre}</span>
+          <span class="tema-nombre">${conSombrero(t.nombre)}</span>
           <span class="tema-fecha">${t.fecha}</span>
           <span class="tema-colores">
             <i style="background:${ESCALAS_COLOR[t.verde][5]}"></i><i style="background:${ESCALAS_COLOR[t.naranja][5]}"></i><i style="background:${t.fiesta[0]}"></i>
@@ -2695,37 +2777,7 @@
         </button>`).join('');
     }
 
-    function aplicarTema(id, guardar = true) {
-      if (!TEMAS[id]) id = 'estandar';
-      const t = TEMAS[id];
-      const raiz = document.documentElement;
-      NIVELES_COLOR.forEach((n, i) => {
-        raiz.style.setProperty(`--v-${n}`, tripleta(ESCALAS_COLOR[t.verde][i]));
-        raiz.style.setProperty(`--n-${n}`, tripleta(ESCALAS_COLOR[t.naranja][i]));
-      });
-      t.glow.forEach((g, i) => raiz.style.setProperty(`--glow-${i + 1}`, g));
-      t.base.forEach((b, i) => raiz.style.setProperty(`--base-${i + 1}`, b));
-      raiz.style.setProperty('--f1', t.fiesta[0]);
-      raiz.style.setProperty('--f2', t.fiesta[1]);
-      raiz.style.setProperty('--sombra', tripleta(ESCALAS_COLOR[t.verde][7]));
-      raiz.dataset.tema = id;
-      construirDecoracionFestiva(t);
-      document.querySelectorAll('#lista-temas .tema-chip').forEach(b => {
-        const activo = b.dataset.tema === id;
-        b.classList.toggle('activo', activo);
-        b.setAttribute('aria-pressed', activo ? 'true' : 'false');
-      });
-      const estado = document.getElementById('tema-estado');
-      if (estado) estado.textContent = id === 'estandar' ? 'Tema: Estándar' : `Tema activo: ${t.emoji} ${t.nombre}`;
-      if (guardar) { try { localStorage.setItem(STORAGE_TEMA_KEY, id); } catch (e) { /* sin almacenamiento */ } }
-    }
 
-    function iniciarTemas() {
-      renderizarSelectorTemas();
-      let id = 'estandar';
-      try { id = localStorage.getItem(STORAGE_TEMA_KEY) || 'estandar'; } catch (e) { /* sin almacenamiento */ }
-      aplicarTema(id, false);
-    }
 
     /* =====================================================================
        CANTOS: ETIQUETAS REEMPLAZABLES + LISTA DE OPTIPLANNING
@@ -2759,31 +2811,10 @@
       { nombre: 'XGRIS SUAV *D', tipo: 'DELGADO' },
       { nombre: 'XGRIS SUAV *G', tipo: 'GRUESO' }
     ];
-    // reemplazo: nombre de OptiPlanning asignado ('' = sin reemplazo). tipo: clasificación usada cuando no hay reemplazo.
-    const ETIQUETAS_CANTO_DEFECTO = [
-      { id: 'CANTO 1', reemplazo: '', tipo: 'DELGADO' },
-      { id: 'CANTO 2', reemplazo: '', tipo: 'DELGADO' },
-      { id: 'CANTO 3', reemplazo: '', tipo: 'DELGADO' }
-    ];
 
     function escHTML(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
     const esTipoCanto = (t) => t === 'DELGADO' || t === 'GRUESO';
 
-    function cargarConfigCantos() {
-      const base = () => ({
-        lista: CANTOS_OPTIPLANNING_DEFECTO.map(c => ({ ...c })),
-        etiquetas: ETIQUETAS_CANTO_DEFECTO.map(e => ({ ...e }))
-      });
-      try {
-        const d = JSON.parse(localStorage.getItem(STORAGE_CANTOS_KEY));
-        const listaOk = d && Array.isArray(d.lista) && d.lista.length > 0 && d.lista.every(c => c && typeof c.nombre === 'string' && c.nombre.trim() && esTipoCanto(c.tipo));
-        const etqOk = d && Array.isArray(d.etiquetas) && d.etiquetas.length > 0 && d.etiquetas.length <= MAX_ETIQUETAS_CANTO &&
-          d.etiquetas.every(e => e && /^CANTO \d+$/.test(e.id) && typeof e.reemplazo === 'string' && esTipoCanto(e.tipo));
-        if (listaOk && etqOk) return { lista: d.lista.map(c => ({ nombre: c.nombre, tipo: c.tipo })), etiquetas: d.etiquetas.map(e => ({ id: e.id, reemplazo: e.reemplazo, tipo: e.tipo })) };
-      } catch (e) { /* sin datos guardados */ }
-      return base();
-    }
-    let configCantos = cargarConfigCantos();
 
     function guardarConfigCantos() {
       try { localStorage.setItem(STORAGE_CANTOS_KEY, JSON.stringify(configCantos)); } catch (e) { /* sin almacenamiento */ }
@@ -2826,16 +2857,6 @@
       return e.reemplazo ? `${e.reemplazo} ${NUMEROS_CIRCULO[i] || '#' + (i + 1)}` : e.id;
     }
 
-    function opcionesCantoHTML() {
-      const etiquetas = configCantos.etiquetas.map((e, i) => `<option value="${escHTML(e.id)}" title="${escHTML(describirCanto(e.id))}">${escHTML(textoOpcionEtiqueta(e, i))}</option>`).join('');
-      const lista = configCantos.lista.map(c => `<option value="${escHTML(c.nombre)}">${escHTML(c.nombre)}</option>`).join('');
-      return `
-          <option value="" selected></option>
-          <option value="DELGADO" class="text-emerald-700 font-semibold">DELGADO</option>
-          <option value="GRUESO" class="text-orange-600 font-semibold">GRUESO</option>
-          <optgroup label="Etiquetas">${etiquetas}</optgroup>
-          <optgroup label="Lista OptiPlanning">${lista}</optgroup>`;
-    }
 
     function crearSelectCanto() {
       return `
@@ -2845,27 +2866,7 @@
     }
 
     // Atajos en una celda de canto: D = DELGADO, G = GRUESO (configurables), 1–8 = CANTO 1…8, Supr/Retroceso = vaciar.
-    function manejarTeclaCanto(event, selectEl) {
-      const aplicar = (valor) => { selectEl.value = valor; aplicarEstiloCanto(selectEl); validarFila(selectEl.closest('tr')); actualizarTotales(); };
-      if (event.ctrlKey || event.metaKey || event.altKey) return;
-      if (coincideAtajo(event, 'cantoDelgado')) { event.preventDefault(); aplicar('DELGADO'); }
-      else if (coincideAtajo(event, 'cantoGrueso')) { event.preventDefault(); aplicar('GRUESO'); }
-      else if (/^[1-9]$/.test(event.key)) {
-        event.preventDefault();
-        const e = configCantos.etiquetas[parseInt(event.key, 10) - 1];
-        if (e) aplicar(e.id);
-      }
-      else if (coincideAtajo(event, 'borrarCelda') || event.key === 'Backspace' || event.key === ' ') { event.preventDefault(); vaciarCasillero(selectEl); }
-    }
 
-    function aplicarEstiloCanto(selectEl) {
-      selectEl.classList.remove('text-emerald-700', 'text-orange-600', 'bg-emerald-50/40', 'bg-orange-50/40', 'canto-sin-reemplazo');
-      const r = resolverCanto(selectEl.value);
-      if (r.tipo === 'DELGADO') selectEl.classList.add('text-emerald-700', 'bg-emerald-50/40');
-      else if (r.tipo === 'GRUESO') selectEl.classList.add('text-orange-600', 'bg-orange-50/40');
-      if (r.sinReemplazo) selectEl.classList.add('canto-sin-reemplazo');
-      selectEl.title = describirCanto(selectEl.value);
-    }
 
     // Vuelve a dibujar las opciones de todas las celdas de canto de la hoja visible, conservando lo seleccionado.
     function refrescarOpcionesCantos() {
@@ -2900,48 +2901,6 @@
     }
 
     /* ---------- Panel de etiquetas (encima de la tabla) ---------- */
-    function renderizarPanelCantos() {
-      const cont = document.getElementById('lista-etiquetas-canto');
-      if (!cont) return;
-      const opcionesLista = configCantos.lista.map(c => `<option value="${escHTML(c.nombre)}">${escHTML(c.nombre)} — ${c.tipo}</option>`).join('');
-      cont.innerHTML = configCantos.etiquetas.map((e, i) => {
-        const entrada = e.reemplazo ? buscarCantoLista(e.reemplazo) : null;
-        const tipo = entrada ? entrada.tipo : e.tipo;
-        const reemplazoFueraDeLista = e.reemplazo && !entrada ? `<option value="${escHTML(e.reemplazo)}" selected>${escHTML(e.reemplazo)} — (fuera de la lista)</option>` : '';
-        const selectorTipo = e.reemplazo
-          ? `<span class="etq-tipo-fijo ${tipo}" title="Clasificación tomada de la lista de OptiPlanning">${tipo}</span>`
-          : `<span class="etq-tipo-grupo" title="Clasificación mientras no tenga reemplazo">
-               <button type="button" class="${e.tipo === 'DELGADO' ? 'on D' : ''}" onclick="fijarTipoEtiqueta('${e.id}', 'DELGADO')">DELGADO</button><button type="button" class="${e.tipo === 'GRUESO' ? 'on G' : ''}" onclick="fijarTipoEtiqueta('${e.id}', 'GRUESO')">GRUESO</button>
-             </span>`;
-        const esUltima = i === configCantos.etiquetas.length - 1 && configCantos.etiquetas.length > 1;
-        return `
-          <div class="etq-card" data-etq="${e.id}">
-            <div class="etq-fila">
-              <span class="etq-id">${e.id}</span>
-              <select class="etq-select" onchange="asignarReemplazoEtiqueta('${e.id}', this.value)" title="Nombre de OptiPlanning que reemplaza a ${e.id}">
-                <option value="">— sin reemplazo —</option>${reemplazoFueraDeLista}${opcionesLista}
-              </select>
-              <button type="button" class="etq-btn" title="Quitar el reemplazo de ${e.id}" onclick="quitarReemplazoEtiqueta('${e.id}')"><i class="fa-solid fa-eraser"></i></button>
-            </div>
-            <div class="etq-fila etq-fila-2">
-              ${selectorTipo}
-              <span class="etq-uso" data-uso-etq="${e.id}"></span>
-              <span class="etq-acciones">
-                <button type="button" class="etq-mini" title="Pasar todas las celdas de ${e.id} a DELGADO (todas las hojas)" onclick="convertirEtiquetaAGenerico('${e.id}', 'DELGADO')">→ D</button>
-                <button type="button" class="etq-mini" title="Pasar todas las celdas de ${e.id} a GRUESO (todas las hojas)" onclick="convertirEtiquetaAGenerico('${e.id}', 'GRUESO')">→ G</button>
-                ${esUltima ? `<button type="button" class="etq-mini etq-mini-x" title="Eliminar la etiqueta ${e.id} (solo si no se usa)" onclick="eliminarEtiquetaCanto('${e.id}')"><i class="fa-solid fa-trash-can"></i></button>` : ''}
-              </span>
-            </div>
-          </div>`;
-      }).join('');
-      configCantos.etiquetas.forEach(e => {
-        const sel = cont.querySelector(`[data-etq="${e.id}"] .etq-select`);
-        if (sel) sel.value = e.reemplazo || '';
-      });
-      const btnMas = document.getElementById('btn-mas-etiqueta');
-      if (btnMas) btnMas.disabled = configCantos.etiquetas.length >= MAX_ETIQUETAS_CANTO;
-      actualizarUsosEtiquetas();
-    }
 
     function aplicarCambioConfigCantos() {
       sincronizarTiposEtiquetas();
@@ -2967,12 +2926,6 @@
       const e = buscarEtiqueta(id);
       if (!e || e.reemplazo || !esTipoCanto(tipo)) return;
       e.tipo = tipo;
-      aplicarCambioConfigCantos();
-    }
-    function agregarEtiquetaCanto() {
-      if (configCantos.etiquetas.length >= MAX_ETIQUETAS_CANTO) return;
-      const n = Math.max(...configCantos.etiquetas.map(e => parseInt(e.id.split(' ')[1], 10))) + 1;
-      configCantos.etiquetas.push({ id: `CANTO ${n}`, reemplazo: '', tipo: 'DELGADO' });
       aplicarCambioConfigCantos();
     }
     function eliminarEtiquetaCanto(id) {
@@ -3044,6 +2997,540 @@
       configCantos.lista = nueva;
       cerrarModalCantos();
       aplicarCambioConfigCantos();
+    }
+
+    /* =====================================================================
+       CANTOS v2: color por etiqueta · etiquetado ON/OFF · cantos por separado
+       ---------------------------------------------------------------------
+       >>> COLORES POR DEFECTO de CANTO 1…8: PALETA_COLORES_CANTO (cada etiqueta también
+           tiene su selector de color en el panel "Cantos: etiquetas → nombre OptiPlanning").
+       ===================================================================== */
+    const PALETA_COLORES_CANTO = ['#bae6fd', '#ddd6fe', '#fbcfe8', '#fef08a', '#99f6e4', '#fecdd3', '#d9f99d', '#e2e8f0'];
+    // Migra los colores intensos guardados antes a su versión pastel
+    const MAPA_PASTEL = { '#38bdf8': '#bae6fd', '#a78bfa': '#ddd6fe', '#f472b6': '#fbcfe8', '#facc15': '#fef08a', '#2dd4bf': '#99f6e4', '#fb7185': '#fecdd3', '#a3e635': '#d9f99d', '#94a3b8': '#e2e8f0' };
+    const ETIQUETAS_CANTO_DEFECTO = [
+      { id: 'CANTO 1', reemplazo: '', tipo: 'DELGADO', color: PALETA_COLORES_CANTO[0] },
+      { id: 'CANTO 2', reemplazo: '', tipo: 'DELGADO', color: PALETA_COLORES_CANTO[1] },
+      { id: 'CANTO 3', reemplazo: '', tipo: 'DELGADO', color: PALETA_COLORES_CANTO[2] }
+    ];
+    const COLOR_TIPO_CANTO = { DELGADO: '#059669', GRUESO: '#ea580c' };
+
+    function colorContraste(hex) {
+      const n = parseInt(String(hex).slice(1), 16);
+      const lum = (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+      return lum > 0.6 ? '#0f172a' : '#ffffff';
+    }
+
+    function cargarConfigCantos() {
+      const base = () => ({
+        etiquetado: true,
+        lista: CANTOS_OPTIPLANNING_DEFECTO.map(c => ({ ...c })),
+        etiquetas: ETIQUETAS_CANTO_DEFECTO.map(e => ({ ...e }))
+      });
+      try {
+        const d = JSON.parse(localStorage.getItem(STORAGE_CANTOS_KEY));
+        const listaOk = d && Array.isArray(d.lista) && d.lista.length > 0 && d.lista.every(c => c && typeof c.nombre === 'string' && c.nombre.trim() && esTipoCanto(c.tipo));
+        const etqOk = d && Array.isArray(d.etiquetas) && d.etiquetas.length > 0 && d.etiquetas.length <= MAX_ETIQUETAS_CANTO &&
+          d.etiquetas.every(e => e && /^CANTO \d+$/.test(e.id) && typeof e.reemplazo === 'string' && esTipoCanto(e.tipo));
+        if (listaOk && etqOk) {
+          return {
+            etiquetado: d.etiquetado !== false,
+            lista: d.lista.map(c => ({ nombre: c.nombre, tipo: c.tipo })),
+            etiquetas: d.etiquetas.map((e, i) => ({
+              id: e.id, reemplazo: e.reemplazo, tipo: e.tipo,
+              color: /^#[0-9a-fA-F]{6}$/.test(e.color || '') ? (MAPA_PASTEL[e.color.toLowerCase()] || e.color) : PALETA_COLORES_CANTO[(parseInt(e.id.split(' ')[1], 10) - 1) % PALETA_COLORES_CANTO.length]
+            }))
+          };
+        }
+      } catch (e) { /* sin datos guardados */ }
+      return base();
+    }
+    let configCantos = cargarConfigCantos();
+
+    function opcionesCantoHTML() {
+      const base = `
+          <option value="" selected></option>
+          <option value="DELGADO" class="text-emerald-700 font-semibold">DELGADO</option>
+          <option value="GRUESO" class="text-orange-600 font-semibold">GRUESO</option>`;
+      if (!configCantos.etiquetado) return base;   // etiquetado desactivado: solo DELGADO y GRUESO
+      const etiquetas = configCantos.etiquetas.map((e, i) =>
+        `<option value="${escHTML(e.id)}" style="background:${e.color};color:${colorContraste(e.color)}" title="${escHTML(describirCanto(e.id))}">${escHTML(textoOpcionEtiqueta(e, i))}</option>`).join('');
+      const lista = configCantos.lista.map(c => `<option value="${escHTML(c.nombre)}">${escHTML(c.nombre)}</option>`).join('');
+      return `${base}
+          <optgroup label="Etiquetas">${etiquetas}</optgroup>
+          <optgroup label="Lista OptiPlanning">${lista}</optgroup>`;
+    }
+
+    // Atajos en una celda de canto: D = DELGADO, G = GRUESO (configurables), 1–8 = CANTO 1…8 (si el etiquetado está activo), Supr/Retroceso = vaciar.
+    function manejarTeclaCanto(event, selectEl) {
+      const aplicar = (valor) => { selectEl.value = valor; aplicarEstiloCanto(selectEl); validarFila(selectEl.closest('tr')); actualizarTotales(); };
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if (coincideAtajo(event, 'cantoDelgado')) { event.preventDefault(); aplicar('DELGADO'); }
+      else if (coincideAtajo(event, 'cantoGrueso')) { event.preventDefault(); aplicar('GRUESO'); }
+      else if (/^[1-9]$/.test(event.key)) {
+        event.preventDefault();
+        if (!configCantos.etiquetado) return;
+        const e = configCantos.etiquetas[parseInt(event.key, 10) - 1];
+        if (e) aplicar(e.id);
+      }
+      else if (coincideAtajo(event, 'borrarCelda') || event.key === 'Backspace' || event.key === ' ') { event.preventDefault(); vaciarCasillero(selectEl); }
+    }
+
+    // Pinta la celda: las etiquetas con su color propio; DELGADO/GRUESO y nombres de la lista con el tono de su clasificación.
+    function aplicarEstiloCanto(selectEl) {
+      selectEl.classList.remove('text-emerald-700', 'text-orange-600', 'bg-emerald-50/40', 'bg-orange-50/40', 'canto-sin-reemplazo', 'canto-color');
+      selectEl.style.removeProperty('--canto-bg');
+      selectEl.style.removeProperty('--canto-fg');
+      selectEl.style.removeProperty('--canto-tipo');
+      const r = resolverCanto(selectEl.value);
+      const e = r.etiqueta ? buscarEtiqueta(r.etiqueta) : null;
+      if (e && e.color) {
+        selectEl.classList.add('canto-color');
+        selectEl.style.setProperty('--canto-bg', e.color);
+        selectEl.style.setProperty('--canto-fg', colorContraste(e.color));
+        selectEl.style.setProperty('--canto-tipo', COLOR_TIPO_CANTO[r.tipo] || 'transparent');
+      } else if (r.tipo === 'DELGADO') selectEl.classList.add('text-emerald-700', 'bg-emerald-50/40');
+      else if (r.tipo === 'GRUESO') selectEl.classList.add('text-orange-600', 'bg-orange-50/40');
+      if (r.sinReemplazo) selectEl.classList.add('canto-sin-reemplazo');
+      selectEl.title = describirCanto(selectEl.value);
+    }
+
+    /* ---------- Panel de etiquetas ---------- */
+    function contarCeldasEtiquetadas() {
+      const esEtiquetada = (v) => v && v !== 'DELGADO' && v !== 'GRUESO';
+      let n = Array.from(document.querySelectorAll('#tabla-body select[data-tipo="canto"]')).filter(s => esEtiquetada(s.value)).length;
+      if (typeof libro !== 'undefined' && libro) {
+        libro.hojas.forEach((h, i) => {
+          if (i === libro.activa) return;
+          h.estado.filas.forEach(f => { for (let k = 4; k <= 7; k++) if (esEtiquetada(f.c[k])) n++; });
+        });
+      }
+      return n;
+    }
+
+    function renderizarPanelCantos() {
+      const cont = document.getElementById('lista-etiquetas-canto');
+      if (!cont) return;
+      const chk = document.getElementById('chk-etiquetado');
+      if (chk) chk.checked = !!configCantos.etiquetado;
+      const btnMas = document.getElementById('btn-mas-etiqueta');
+      const btnLista = document.getElementById('btn-editar-lista');
+      [btnMas, btnLista].forEach(b => { if (b) b.classList.toggle('opacity-40', !configCantos.etiquetado); });
+      if (btnLista) btnLista.disabled = !configCantos.etiquetado;
+
+      if (!configCantos.etiquetado) {
+        const n = contarCeldasEtiquetadas();
+        cont.innerHTML = `
+          <div class="col-span-full flex flex-wrap items-center gap-2 text-[12px] text-slate-600 bg-white/70 border border-dashed border-emerald-300 rounded-lg px-3 py-2">
+            <i class="fa-solid fa-toggle-off text-emerald-600"></i>
+            <span><b>Etiquetado desactivado.</b> Las celdas de canto solo ofrecen <b class="text-emerald-700">DELGADO</b> y <b class="text-orange-600">GRUESO</b>.</span>
+            ${n > 0 ? `<span class="text-amber-700 font-semibold">${n} celda(s) todavía usan etiquetas o nombres (se siguen exportando bien).</span>
+            <button type="button" class="etq-mini" onclick="pasarTodoAGenerico()">Pasarlas a DELGADO / GRUESO</button>` : ''}
+          </div>`;
+        if (btnMas) btnMas.disabled = true;
+        return;
+      }
+
+      const opcionesLista = configCantos.lista.map(c => `<option value="${escHTML(c.nombre)}">${escHTML(c.nombre)} — ${c.tipo}</option>`).join('');
+      cont.innerHTML = configCantos.etiquetas.map((e, i) => {
+        const entrada = e.reemplazo ? buscarCantoLista(e.reemplazo) : null;
+        const tipo = entrada ? entrada.tipo : e.tipo;
+        const reemplazoFueraDeLista = e.reemplazo && !entrada ? `<option value="${escHTML(e.reemplazo)}" selected>${escHTML(e.reemplazo)} — (fuera de la lista)</option>` : '';
+        const selectorTipo = e.reemplazo
+          ? `<span class="etq-tipo-fijo ${tipo}" title="Clasificación tomada de la lista de OptiPlanning">${tipo}</span>`
+          : `<span class="etq-tipo-grupo" title="Clasificación mientras no tenga reemplazo">
+               <button type="button" class="${e.tipo === 'DELGADO' ? 'on D' : ''}" onclick="fijarTipoEtiqueta('${e.id}', 'DELGADO')">DELGADO</button><button type="button" class="${e.tipo === 'GRUESO' ? 'on G' : ''}" onclick="fijarTipoEtiqueta('${e.id}', 'GRUESO')">GRUESO</button>
+             </span>`;
+        const esUltima = i === configCantos.etiquetas.length - 1 && configCantos.etiquetas.length > 1;
+        return `
+          <div class="etq-card" data-etq="${e.id}">
+            <div class="etq-fila">
+              <span class="etq-id" style="background:${e.color};color:${colorContraste(e.color)}">${conSombrero(e.id)}</span>
+              <select class="etq-select" onchange="asignarReemplazoEtiqueta('${e.id}', this.value)" title="Nombre de OptiPlanning que reemplaza a ${e.id}">
+                <option value="">— sin reemplazo —</option>${reemplazoFueraDeLista}${opcionesLista}
+              </select>
+              <input type="color" class="etq-color" value="${e.color}" oninput="cambiarColorEtiqueta('${e.id}', this.value)" title="Color con el que se pinta ${e.id} en las celdas">
+              <button type="button" class="etq-btn" title="Quitar el reemplazo de ${e.id}" onclick="quitarReemplazoEtiqueta('${e.id}')"><i class="fa-solid fa-eraser"></i></button>
+            </div>
+            <div class="etq-fila etq-fila-2">
+              ${selectorTipo}
+              <span class="etq-uso" data-uso-etq="${e.id}"></span>
+              <span class="etq-acciones">
+                <button type="button" class="etq-mini" title="Pasar todas las celdas de ${e.id} a DELGADO (todas las hojas)" onclick="convertirEtiquetaAGenerico('${e.id}', 'DELGADO')">→ D</button>
+                <button type="button" class="etq-mini" title="Pasar todas las celdas de ${e.id} a GRUESO (todas las hojas)" onclick="convertirEtiquetaAGenerico('${e.id}', 'GRUESO')">→ G</button>
+                ${esUltima ? `<button type="button" class="etq-mini etq-mini-x" title="Eliminar la etiqueta ${e.id} (solo si no se usa)" onclick="eliminarEtiquetaCanto('${e.id}')"><i class="fa-solid fa-trash-can"></i></button>` : ''}
+              </span>
+            </div>
+          </div>`;
+      }).join('');
+      configCantos.etiquetas.forEach(e => {
+        const sel = cont.querySelector(`[data-etq="${e.id}"] .etq-select`);
+        if (sel) sel.value = e.reemplazo || '';
+      });
+      if (btnMas) btnMas.disabled = configCantos.etiquetas.length >= MAX_ETIQUETAS_CANTO;
+      actualizarUsosEtiquetas();
+    }
+
+    function agregarEtiquetaCanto() {
+      if (configCantos.etiquetas.length >= MAX_ETIQUETAS_CANTO) return;
+      const n = Math.max(...configCantos.etiquetas.map(e => parseInt(e.id.split(' ')[1], 10))) + 1;
+      configCantos.etiquetas.push({ id: `CANTO ${n}`, reemplazo: '', tipo: 'DELGADO', color: PALETA_COLORES_CANTO[(n - 1) % PALETA_COLORES_CANTO.length] });
+      aplicarCambioConfigCantos();
+    }
+
+    // Activa o desactiva el etiquetado. Desactivado: las celdas solo ofrecen DELGADO y GRUESO.
+    function alternarEtiquetado(activo) {
+      configCantos.etiquetado = !!activo;
+      aplicarCambioConfigCantos();
+    }
+
+    // Cambia el color de una etiqueta sin redibujar el panel (para no cerrar el selector de color).
+    function cambiarColorEtiqueta(id, color) {
+      const e = buscarEtiqueta(id);
+      if (!e || !/^#[0-9a-fA-F]{6}$/.test(color)) return;
+      e.color = color;
+      guardarConfigCantos();
+      document.querySelectorAll('#tabla-body select[data-tipo="canto"]').forEach(s => {
+        const opt = Array.from(s.options).find(o => o.value === id);
+        if (opt) { opt.style.background = color; opt.style.color = colorContraste(color); }
+        if (s.value === id) aplicarEstiloCanto(s);
+      });
+      const badge = document.querySelector(`[data-etq="${id}"] .etq-id`);
+      if (badge) { badge.style.background = color; badge.style.color = colorContraste(color); }
+      renderizarCantosPorSeparado();
+      if (typeof programarGuardadoLibro === 'function') programarGuardadoLibro();
+    }
+
+    // Pasa todas las celdas con etiqueta o nombre de la lista a DELGADO / GRUESO según su clasificación (todas las hojas).
+    function pasarTodoAGenerico() {
+      const n = contarCeldasEtiquetadas();
+      if (n > 0 && !confirm(`¿Pasar ${n} celda(s) con etiquetas o nombres a DELGADO / GRUESO según su clasificación?`)) return;
+      document.querySelectorAll('#tabla-body select[data-tipo="canto"]').forEach(s => {
+        if (s.value && s.value !== 'DELGADO' && s.value !== 'GRUESO') s.value = tipoCanto(s.value);
+      });
+      if (typeof libro !== 'undefined' && libro) {
+        libro.hojas.forEach((h, i) => {
+          if (i === libro.activa) return;
+          h.estado.filas.forEach(f => { for (let k = 4; k <= 7; k++) if (f.c[k] && f.c[k] !== 'DELGADO' && f.c[k] !== 'GRUESO') f.c[k] = tipoCanto(f.c[k]); });
+        });
+      }
+      aplicarCambioConfigCantos();
+    }
+
+    /* ---------- Cantos por separado (metros por cada canto) ---------- */
+    let ambitoCantos = 'hoja';
+
+    function acumularCantos() {
+      const mapa = new Map();
+      const sumar = (valor, cant, mm) => {
+        if (!valor || !(cant > 0)) return;
+        const m = mapa.get(valor) || { valor, mm: 0, lados: 0 };
+        m.mm += cant * (mm > 0 ? mm : 0);
+        m.lados += cant;
+        mapa.set(valor, m);
+      };
+      document.querySelectorAll('#tabla-body tr').forEach(fila => {
+        const v = (n) => fila.querySelector(`td:nth-child(${n}) input, td:nth-child(${n}) select`)?.value || '';
+        const cant = parseInt(v(2), 10) || 0, largo = parseFloat(v(3)) || 0, ancho = parseFloat(v(4)) || 0;
+        sumar(v(6), cant, largo); sumar(v(7), cant, largo); sumar(v(8), cant, ancho); sumar(v(9), cant, ancho);
+      });
+      if (ambitoCantos === 'libro' && typeof libro !== 'undefined' && libro) {
+        libro.hojas.forEach((h, i) => {
+          if (i === libro.activa) return;
+          h.estado.filas.forEach(f => {
+            const cant = parseInt(f.c[0], 10) || 0, largo = parseFloat(f.c[1]) || 0, ancho = parseFloat(f.c[2]) || 0;
+            sumar(f.c[4], cant, largo); sumar(f.c[5], cant, largo); sumar(f.c[6], cant, ancho); sumar(f.c[7], cant, ancho);
+          });
+        });
+      }
+      const orden = (valor) => {
+        if (valor === 'DELGADO') return 0;
+        if (valor === 'GRUESO') return 1;
+        const ie = configCantos.etiquetas.findIndex(e => e.id === valor);
+        if (ie >= 0) return 10 + ie;
+        const il = configCantos.lista.findIndex(c => c.nombre === valor);
+        return il >= 0 ? 100 + il : 1000;
+      };
+      return Array.from(mapa.values()).sort((a, b) => orden(a.valor) - orden(b.valor));
+    }
+
+    function datosFilaCanto(item) {
+      const r = resolverCanto(item.valor);
+      const e = r.etiqueta ? buscarEtiqueta(r.etiqueta) : null;
+      let chip;
+      if (e) chip = `<span class="cs-chip" style="background:${e.color};color:${colorContraste(e.color)}">${escHTML(item.valor)}</span>`;
+      else if (item.valor === 'DELGADO' || item.valor === 'GRUESO') chip = `<span class="cs-chip" style="background:${COLOR_TIPO_CANTO[item.valor]};color:#fff">${item.valor}</span>`;
+      else chip = `<span class="cs-chip" style="background:#f1f5f9;color:#0f172a;box-shadow:inset 3px 0 0 ${COLOR_TIPO_CANTO[r.tipo]}">${escHTML(item.valor)}</span>`;
+      const nombre = r.sinReemplazo ? '<span class="text-amber-600 font-bold">sin reemplazo</span>'
+        : (item.valor === 'DELGADO' || item.valor === 'GRUESO') ? '<span class="text-slate-400">—</span>' : escHTML(r.exporta);
+      const neto = item.mm / 1000;
+      return { chip, nombre, tipo: r.tipo, lados: item.lados, neto, conMerma: neto * FACTOR_MERMA_CANTO, exporta: r.exporta, valor: item.valor };
+    }
+
+    function renderizarCantosPorSeparado() {
+      const cont = document.getElementById('cs-filas');
+      if (!cont) return;
+      const filas = acumularCantos().map(datosFilaCanto);
+      let sumNeto = 0, sumMerma = 0, sumLados = 0;
+      if (!filas.length) {
+        cont.innerHTML = '<div class="col-span-full text-center text-slate-400 text-sm py-3">Aún no hay cantos marcados en las piezas.</div>';
+      } else {
+        const tarjetas = filas.map(f => {
+          sumNeto += f.neto; sumMerma += f.conMerma; sumLados += f.lados;
+          return `<div class="cs-card" style="--cs-borde:${COLOR_TIPO_CANTO[f.tipo]}">
+            <div class="cs-card-top">${f.chip}<span class="cs-tipo ${f.tipo}">${f.tipo}</span></div>
+            <div class="cs-card-nombre">${f.nombre}</div>
+            <div class="cs-card-metros"><b>${f.conMerma.toFixed(2)}</b><span>m</span></div>
+            <div class="cs-card-sub">Neto ${f.neto.toFixed(2)} m &middot; ${f.lados} ${f.lados === 1 ? 'lado' : 'lados'}</div>
+          </div>`;
+        }).join('');
+        cont.innerHTML = tarjetas + `<div class="cs-card cs-card-total">
+            <div class="cs-card-top"><span class="cs-chip" style="background:rgb(var(--v-700));color:#fff">TOTAL DE CANTOS</span></div>
+            <div class="cs-card-nombre">Todos los cantos</div>
+            <div class="cs-card-metros"><b>${sumMerma.toFixed(2)}</b><span>m</span></div>
+            <div class="cs-card-sub">Neto ${sumNeto.toFixed(2)} m &middot; ${sumLados} lados</div>
+          </div>`;
+      }
+      const bh = document.getElementById('cs-btn-hoja'), bl = document.getElementById('cs-btn-libro');
+      if (bh) bh.classList.toggle('on', ambitoCantos === 'hoja');
+      if (bl) bl.classList.toggle('on', ambitoCantos === 'libro');
+    }
+
+    function cambiarAmbitoCantos(ambito) {
+      ambitoCantos = ambito === 'libro' ? 'libro' : 'hoja';
+      renderizarCantosPorSeparado();
+    }
+
+    function copiarCantosPorSeparado() {
+      const filas = acumularCantos().map(datosFilaCanto);
+      if (!filas.length) { mostrarBannerEstado('error', 'No hay cantos marcados para copiar.'); return; }
+      const lineas = ['CANTO\tOPTIPLANNING\tTIPO\tLADOS\tNETO (m)\t+20.5% (m)'];
+      filas.forEach(f => lineas.push([f.valor, f.exporta, f.tipo, f.lados, f.neto.toFixed(2), f.conMerma.toFixed(2)].join('\t')));
+      if (copiarTextoConfiable(lineas.join('\r\n') + '\r\n')) mostrarBannerEstado('ok', `Lista de cantos por separado copiada (${filas.length} cantos, ${ambitoCantos === 'libro' ? 'todo el libro' : 'esta hoja'}).`);
+      else mostrarBannerEstado('error', 'Tu navegador bloqueó el acceso automático al portapapeles.');
+    }
+
+    /* =====================================================================
+       TEMAS FESTIVOS v2: sombreros en las letras · puntero temático · mascotas · confeti al clic
+       ---------------------------------------------------------------------
+       >>> Cada tema tiene: sombrero (dibujo SVG en svgSombrero), cursor (colores + motivo en svgCursor),
+           mascotas (en la cinta) y esquinas (adornos del contenedor). Se editan en TEMAS_EXTRA.
+       ===================================================================== */
+    const STORAGE_EFECTOS_KEY = 'optiplanning_efectos_v1';
+    const TEMAS_EXTRA = {
+      navidad:   { sombrero: 'navidad',   mascotas: ['🎅', '🦌'], esquinas: ['🎄', '🎁'], cursor: { fill: '#dc2626', fillP: '#16a34a', stroke: '#ffffff', motivo: 'pompon' } },
+      anio:      { sombrero: 'anio',      mascotas: ['🥳', '🎆'], esquinas: ['🍾', '✨'], cursor: { fill: '#facc15', fillP: '#f97316', stroke: '#ffffff', motivo: 'chispa' } },
+      patrias:   { sombrero: 'patrias',   mascotas: ['🦙', '🏔️'], esquinas: ['🎉', '🌽'], cursor: { fill: '#dc2626', fillP: '#ffffff', stroke: '#dc2626', motivo: 'bandera' } },
+      inti:      { sombrero: 'inti',      mascotas: ['☀️', '🔥'], esquinas: ['🌽', '🏔️'], cursor: { fill: '#f97316', fillP: '#facc15', stroke: '#ffffff', motivo: 'sol' } },
+      milagros:  { sombrero: 'milagros',  mascotas: ['💜', '🕯️'], esquinas: ['🕯️', '✨'], cursor: { fill: '#7e22ce', fillP: '#c084fc', stroke: '#ffffff', motivo: 'vela' } },
+      madre:     { sombrero: 'madre',     mascotas: ['🌸', '💐'], esquinas: ['💖', '🌷'], cursor: { fill: '#f43f5e', fillP: '#fda4af', stroke: '#ffffff', motivo: 'flor' } },
+      halloween: { sombrero: 'halloween', mascotas: ['🎃', '🦇'], esquinas: ['🕸️', '🎸'], cursor: { fill: '#f97316', fillP: '#7c3aed', stroke: '#ffffff', motivo: 'calabaza' } }
+    };
+    Object.keys(TEMAS_EXTRA).forEach(k => Object.assign(TEMAS[k], TEMAS_EXTRA[k]));
+
+    let efectosActivos = true;
+    try { efectosActivos = localStorage.getItem(STORAGE_EFECTOS_KEY) !== 'off'; } catch (e) { /* sin almacenamiento */ }
+
+    /* ---------- Dibujos ---------- */
+    function svgSombrero(id) {
+      const flor = (cx, cy, c) => {
+        let s = '';
+        for (let k = 0; k < 5; k++) {
+          const a = (k * 72 - 90) * Math.PI / 180;
+          s += `<circle cx='${(cx + Math.cos(a) * 2.6).toFixed(1)}' cy='${(cy + Math.sin(a) * 2.6).toFixed(1)}' r='2.1' fill='${c}'/>`;
+        }
+        return s + `<circle cx='${cx}' cy='${cy}' r='1.6' fill='#facc15'/>`;
+      };
+      let rayos = '';
+      for (const a of [-60, -40, -20, 0, 20, 40, 60]) {
+        rayos += `<path transform='rotate(${a} 20 30)' d='M20 3 L17.4 18 L22.6 18 Z' fill='#f97316' stroke='#c2410c' stroke-width='.8' stroke-linejoin='round'/>`;
+      }
+      const S = {
+        navidad: `<path d='M5 30 C7 8 22 2 33 9 C30 16 34 24 36 30 Z' fill='#dc2626' stroke='#7f1d1d' stroke-width='1.2' stroke-linejoin='round'/><rect x='2' y='27' width='36' height='8' rx='4' fill='#fff' stroke='#cbd5e1'/><circle cx='33' cy='8' r='5' fill='#fff' stroke='#cbd5e1'/>`,
+        anio: `<path d='M20 4 L33 31 L7 31 Z' fill='#f59e0b' stroke='#b45309' stroke-width='1.2' stroke-linejoin='round'/><path d='M14 19 L26 19 L28.5 25 L11.5 25 Z' fill='#ef4444'/><circle cx='20' cy='13' r='1.6' fill='#fff'/><circle cx='14' cy='29' r='1.3' fill='#fff'/><circle cx='26' cy='29' r='1.3' fill='#fff'/><rect x='5' y='30' width='30' height='4.5' rx='2.2' fill='#fde68a' stroke='#b45309'/><circle cx='20' cy='4' r='3.8' fill='#10b981' stroke='#047857'/>`,
+        patrias: `<defs><clipPath id='c'><path d='M6 29 C4 9 14 4 20 4 C26 4 36 9 34 29 Z'/></clipPath></defs><g clip-path='url(#c)'><rect width='40' height='36' fill='#dc2626'/><rect y='11' width='40' height='3' fill='#f97316'/><rect y='17' width='40' height='3.5' fill='#fff'/><rect y='23' width='40' height='3' fill='#16a34a'/></g><path d='M6 29 C4 9 14 4 20 4 C26 4 36 9 34 29 Z' fill='none' stroke='#7f1d1d' stroke-width='1.2'/><rect x='3' y='28' width='34' height='6.5' rx='3.2' fill='#fde68a' stroke='#b45309'/><circle cx='20' cy='4' r='3.6' fill='#f97316' stroke='#c2410c'/>`,
+        inti: `${rayos}<path d='M7 31 C7 19 33 19 33 31 Z' fill='#facc15' stroke='#c2410c' stroke-width='1.3' stroke-linejoin='round'/><rect x='6' y='30' width='28' height='4.5' rx='2.2' fill='#dc2626' stroke='#7f1d1d'/>`,
+        milagros: `<rect x='11' y='5' width='18' height='23' rx='2.5' fill='#7e22ce' stroke='#4c1d95' stroke-width='1.2'/><rect x='11' y='20' width='18' height='5' fill='#f97316'/><rect x='4' y='27' width='32' height='6' rx='3' fill='#6b21a8' stroke='#4c1d95'/>`,
+        madre: `<path d='M3 29 Q20 10 37 29' stroke='#16a34a' stroke-width='2.6' fill='none' stroke-linecap='round'/><path d='M9 23 l-3 -2 M31 23 l3 -2 M20 15 l0 -3' stroke='#16a34a' stroke-width='2' stroke-linecap='round'/>${flor(9, 25, '#f43f5e')}${flor(15, 19, '#fb923c')}${flor(20, 16.5, '#f472b6')}${flor(25, 19, '#fb923c')}${flor(31, 25, '#f43f5e')}`,
+        halloween: `<path d='M20 2 Q22 12 33 28 L7 28 Q16 18 20 2 Z' fill='#312e81' stroke='#1e1b4b' stroke-width='1.2' stroke-linejoin='round'/><ellipse cx='20' cy='29' rx='18' ry='4.6' fill='#4c1d95' stroke='#1e1b4b'/><path d='M14.4 24 L25.6 24 L24.2 18.5 L15.8 18.5 Z' fill='#f97316'/><rect x='18' y='18.5' width='4' height='5.5' fill='#facc15'/>`
+      };
+      return S[id] ? `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 36'>${S[id]}</svg>` : '';
+    }
+
+    function svgCursor(c, pointer) {
+      let petalos = '';
+      for (let k = 0; k < 5; k++) {
+        const a = (k * 72 - 90) * Math.PI / 180;
+        petalos += `<circle cx='${(24 + Math.cos(a) * 3.8).toFixed(1)}' cy='${(24 + Math.sin(a) * 3.8).toFixed(1)}' r='2.7' fill='#f472b6' stroke='#be185d' stroke-width='.6'/>`;
+      }
+      const M = {
+        pompon: `<circle cx='24' cy='24' r='5' fill='#fff' stroke='#dc2626' stroke-width='1.4'/><circle cx='22.4' cy='22.4' r='1.3' fill='#fecaca'/>`,
+        chispa: `<path d='M24 17 L25.3 22.7 L31 24 L25.3 25.3 L24 31 L22.7 25.3 L17 24 L22.7 22.7 Z' fill='#fde047' stroke='#d97706' stroke-width='.9' stroke-linejoin='round'/>`,
+        bandera: `<rect x='19' y='19' width='4' height='10' fill='#dc2626' stroke='#7f1d1d' stroke-width='.6'/><rect x='23' y='19' width='4' height='10' fill='#fff' stroke='#7f1d1d' stroke-width='.6'/><rect x='27' y='19' width='4' height='10' fill='#dc2626' stroke='#7f1d1d' stroke-width='.6'/>`,
+        sol: `<circle cx='24' cy='24' r='4.2' fill='#facc15' stroke='#ea580c' stroke-width='1.3'/><path d='M24 16.5v2.2M24 29.3v2.2M16.5 24h2.2M29.3 24h2.2M18.7 18.7l1.5 1.5M27.8 27.8l1.5 1.5M29.3 18.7l-1.5 1.5M20.2 27.8l-1.5 1.5' stroke='#ea580c' stroke-width='1.5' stroke-linecap='round'/>`,
+        vela: `<rect x='21' y='22' width='6' height='9' rx='1' fill='#f5f3ff' stroke='#7e22ce' stroke-width='1'/><path d='M24 14.5c2.2 2.6 2.6 4.4 0 6.6-2.6-2.2-2.2-4 0-6.6z' fill='#f97316' stroke='#b45309' stroke-width='.8'/>`,
+        flor: `${petalos}<circle cx='24' cy='24' r='2.2' fill='#facc15' stroke='#b45309' stroke-width='.6'/>`,
+        calabaza: `<ellipse cx='24' cy='25' rx='6.2' ry='5.2' fill='#f97316' stroke='#7c2d12' stroke-width='1.2'/><path d='M24 19.8v-3' stroke='#16a34a' stroke-width='2.2' stroke-linecap='round'/><path d='M21.4 24l1.6 1.6zM26.6 24l-1.6 1.6z' stroke='#431407' stroke-width='1.3' stroke-linecap='round'/>`
+      };
+      const flecha = 'M3 2 L3 22 L8.5 17 L12.5 26 L16 24.5 L12 16 L19 16 Z';
+      return `<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><path d='${flecha}' fill='#0f172a' stroke='#0f172a' stroke-width='3.4' stroke-linejoin='round'/><path d='${flecha}' fill='${pointer ? c.fillP : c.fill}' stroke='${c.stroke}' stroke-width='1.1' stroke-linejoin='round'/>${M[c.motivo] || ''}</svg>`;
+    }
+    const aURL = (svg) => `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+    const valorCursor = (c, pointer) => `${aURL(svgCursor(c, pointer))} 3 2, ${pointer ? 'pointer' : 'default'}`;
+
+    /* ---------- Sombreros en las letras ---------- */
+    // Texto (ya escapado) con la primera letra envuelta para poder ponerle sombrero.
+    function conSombrero(textoEscapado) {
+      const m = String(textoEscapado).match(/^(\s*)([\p{L}\p{N}])/u);
+      if (!m) return textoEscapado;
+      return `${m[1]}<span class="l1">${m[2]}</span>${textoEscapado.slice(m[0].length)}`;
+    }
+
+    // Envuelve la primera letra de un elemento que ya existe en la página (encabezados, títulos).
+    function envolverPrimeraLetra(el) {
+      if (!el || el.querySelector('.l1')) return;
+      const it = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      let nodo;
+      while ((nodo = it.nextNode())) {
+        const m = nodo.nodeValue.match(/^(\s*)([\p{L}\p{N}])/u);
+        if (m) {
+          const resto = nodo.splitText(m[1].length);
+          resto.splitText(1);
+          const span = document.createElement('span');
+          span.className = 'l1';
+          span.textContent = resto.nodeValue;
+          resto.replaceWith(span);
+          return;
+        }
+        if (nodo.nodeValue.trim() !== '') return;
+      }
+    }
+
+    function prepararLetrasSombrero() {
+      document.querySelectorAll('.grid-table thead th, #panel-cantos > div:first-child > span, #cantos-separados > div:first-child > span, #pie-temas > div:first-child > span:first-child')
+        .forEach(envolverPrimeraLetra);
+    }
+
+    // Saludo de la cinta: cada letra "baila" y la primera de cada palabra lleva sombrero.
+    function saludoConLetras(texto) {
+      let n = 0;
+      return texto.split(' ').map(palabra => {
+        const chars = Array.from(palabra);
+        const primera = chars.findIndex(ch => /\p{L}/u.test(ch));
+        return chars.map((ch, k) => {
+          if (!/\p{L}/u.test(ch)) return escHTML(ch);
+          return `<span class="ola${k === primera ? ' l1' : ''}" style="animation-delay:${(n++ * 0.09).toFixed(2)}s">${escHTML(ch)}</span>`;
+        }).join('');
+      }).join(' ');
+    }
+
+    /* ---------- Decoración de la cinta y partículas ---------- */
+    function construirDecoracionFestiva(t) {
+      const cinta = document.getElementById('cinta-festiva');
+      const capa = document.getElementById('capa-particulas');
+      if (!cinta || !capa) return;
+      cinta.innerHTML = ''; capa.innerHTML = '';
+      if (!t.deco) { cinta.classList.add('hidden'); return; }
+      cinta.classList.remove('hidden');
+      const d = t.deco;
+      const piezas = (n, off) => Array.from({ length: n }, (_, i) => {
+        const c = d.colores[(i + off) % d.colores.length];
+        if (d.tipo === 'luces') return `<span class="deco-luz" style="--c:${c};animation-delay:${(i * 0.23).toFixed(2)}s"></span>`;
+        if (d.tipo === 'banderines') return `<span class="deco-banderin" style="--c:${c}"></span>`;
+        return `<span class="deco-glifo" style="color:${c};animation-delay:${(i * 0.31).toFixed(2)}s">${d.glifos[i % d.glifos.length]}</span>`;
+      }).join('');
+      const m = t.mascotas || ['', ''];
+      cinta.innerHTML = `<span class="mascota">${m[0]}</span><div class="cinta-lado">${piezas(12, 0)}</div><div class="cinta-saludo">${saludoConLetras(d.saludo)}</div><div class="cinta-lado">${piezas(12, 3)}</div><span class="mascota m2">${m[1]}</span>`;
+
+      const total = 22;
+      for (let i = 0; i < total; i++) {
+        const s = document.createElement('span');
+        s.textContent = d.particulas[i % d.particulas.length];
+        s.style[i % 2 === 0 ? 'left' : 'right'] = (Math.random() * 9).toFixed(1) + 'vw';
+        s.style.fontSize = (14 + Math.random() * 18).toFixed(0) + 'px';
+        s.style.animationDuration = (11 + Math.random() * 12).toFixed(1) + 's';
+        s.style.animationDelay = (-Math.random() * 20).toFixed(1) + 's';
+        s.style.setProperty('--vx', ((Math.random() * 50) - 25).toFixed(0) + 'px');
+        s.style.top = (Math.random() * 90).toFixed(0) + 'vh';
+        capa.appendChild(s);
+      }
+    }
+
+    /* ---------- Confeti al hacer clic ---------- */
+    function explosionFestiva(x, y) {
+      const capa = document.getElementById('capa-pop');
+      const t = TEMAS[document.documentElement.dataset.tema];
+      if (!capa || !t || !t.deco || capa.childElementCount > 40) return;
+      for (let i = 0; i < 6; i++) {
+        const s = document.createElement('span');
+        s.textContent = t.deco.particulas[i % t.deco.particulas.length];
+        const ang = Math.random() * Math.PI * 2, dist = 40 + Math.random() * 55;
+        s.style.left = x + 'px'; s.style.top = y + 'px';
+        s.style.fontSize = (14 + Math.random() * 10).toFixed(0) + 'px';
+        s.style.setProperty('--dx', (Math.cos(ang) * dist).toFixed(0) + 'px');
+        s.style.setProperty('--dy', (Math.sin(ang) * dist - 30).toFixed(0) + 'px');
+        s.addEventListener('animationend', () => s.remove());
+        capa.appendChild(s);
+      }
+    }
+
+    function alternarEfectos(activo) {
+      efectosActivos = !!activo;
+      document.documentElement.dataset.efectos = efectosActivos ? 'on' : 'off';
+      try { localStorage.setItem(STORAGE_EFECTOS_KEY, efectosActivos ? 'on' : 'off'); } catch (e) { /* sin almacenamiento */ }
+      if (!efectosActivos) { const capa = document.getElementById('capa-pop'); if (capa) capa.innerHTML = ''; }
+    }
+
+    /* ---------- Aplicar tema ---------- */
+    function aplicarTema(id, guardar = true) {
+      if (!TEMAS[id]) id = 'estandar';
+      const t = TEMAS[id];
+      const raiz = document.documentElement;
+      NIVELES_COLOR.forEach((n, i) => {
+        raiz.style.setProperty(`--v-${n}`, tripleta(ESCALAS_COLOR[t.verde][i]));
+        raiz.style.setProperty(`--n-${n}`, tripleta(ESCALAS_COLOR[t.naranja][i]));
+      });
+      t.glow.forEach((g, i) => raiz.style.setProperty(`--glow-${i + 1}`, g));
+      t.base.forEach((b, i) => raiz.style.setProperty(`--base-${i + 1}`, b));
+      raiz.style.setProperty('--f1', t.fiesta[0]);
+      raiz.style.setProperty('--f2', t.fiesta[1]);
+      raiz.style.setProperty('--sombra', tripleta(ESCALAS_COLOR[t.verde][7]));
+      raiz.style.setProperty('--sombrero', t.sombrero ? aURL(svgSombrero(t.sombrero)) : 'none');
+      if (t.cursor) {
+        raiz.style.setProperty('--cursor-normal', valorCursor(t.cursor, false));
+        raiz.style.setProperty('--cursor-pointer', valorCursor(t.cursor, true));
+      } else {
+        raiz.style.removeProperty('--cursor-normal');
+        raiz.style.removeProperty('--cursor-pointer');
+      }
+      raiz.style.setProperty('--esq-izq', t.esquinas ? JSON.stringify(t.esquinas[0]) : 'none');
+      raiz.style.setProperty('--esq-der', t.esquinas ? JSON.stringify(t.esquinas[1]) : 'none');
+      raiz.dataset.tema = id;
+      raiz.dataset.efectos = efectosActivos ? 'on' : 'off';
+      construirDecoracionFestiva(t);
+      document.querySelectorAll('#lista-temas .tema-chip').forEach(b => {
+        const activo = b.dataset.tema === id;
+        b.classList.toggle('activo', activo);
+        b.setAttribute('aria-pressed', activo ? 'true' : 'false');
+      });
+      const estado = document.getElementById('tema-estado');
+      if (estado) estado.textContent = id === 'estandar' ? 'Tema: Estándar' : `Tema activo: ${t.emoji} ${t.nombre}`;
+      if (guardar) { try { localStorage.setItem(STORAGE_TEMA_KEY, id); } catch (e) { /* sin almacenamiento */ } }
+    }
+
+    function iniciarTemas() {
+      renderizarSelectorTemas();
+      prepararLetrasSombrero();
+      const chk = document.getElementById('chk-efectos');
+      if (chk) chk.checked = efectosActivos;
+      let id = 'estandar';
+      try { id = localStorage.getItem(STORAGE_TEMA_KEY) || 'estandar'; } catch (e) { /* sin almacenamiento */ }
+      aplicarTema(id, false);
+      document.addEventListener('pointerdown', (e) => {
+        if (!efectosActivos || document.documentElement.dataset.tema === 'estandar') return;
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        explosionFestiva(e.clientX, e.clientY);
+      }, true);
     }
 
     function mostrarBannerEstado(tipo, texto) {
