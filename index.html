@@ -399,6 +399,38 @@
     #franja-titulo small { display: block; margin-top: 3px; font-size: clamp(10px, 1.1vw, 13px); font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: rgb(var(--n-200)); text-shadow: none; }
     #franja-relleno { flex: none; width: 150px; }
     @media (max-width: 760px) { #franja-relleno { display: none; } #franja-logo svg { height: 36px; } }
+
+    /* ---------- Diseño más limpio ---------- */
+    #panel-inferior > div:first-child > div { background: #fff !important; border-color: #e2e8f0 !important; box-shadow: none !important; padding: .85rem 1rem !important; }
+    #panel-inferior > div:first-child > div .text-3xl, #panel-inferior > div:first-child > div .text-2xl { line-height: 1.1; }
+    #panel-inferior > div:first-child > div > div:last-child { opacity: .55; }
+    #bloque-prioridad-ranura { padding: .6rem .9rem !important; }
+    #bloque-tablero { padding-bottom: .75rem !important; margin-bottom: .9rem !important; }
+    #bloque-tablero > div { box-shadow: none !important; }
+
+    /* ---------- Tabla cómoda + encabezado de un solo verde ---------- */
+    .escala-tabla td, .escala-tabla input, .escala-tabla select { font-size: calc(0.92rem * var(--escala-fuente)); }
+    #tabla-body td { height: calc(2.6rem * var(--escala-fuente)); }
+    #tabla-body input, #tabla-body select { font-weight: 600; color: #0f172a; text-align: center; }
+    #tabla-body tr:nth-child(even) td { background-color: #f8fafc; }
+    #tabla-body tr:hover td { background-color: rgb(var(--v-50)); }
+    .grid-table th, .grid-table td { border-color: #eef2f7; }
+    #tabla-despiece thead th { border-color: rgba(255,255,255,.18) !important; letter-spacing: .04em; }
+    #tabla-despiece thead tr:first-child th:not([class*="bg-orange"]) { background-color: #065f46 !important; }
+    #tabla-despiece thead tr:nth-child(2) th:not([class*="bg-orange"]) { background-color: #047857 !important; font-weight: 700; }
+    #tabla-despiece thead tr:first-child th { border-left: 1px solid rgba(255,255,255,.3) !important; }
+    #tabla-body .nav-cell:focus { outline: 2px solid #ea580c; outline-offset: -2px; background-color: #fff7ed !important; border-radius: 4px; }
+    #contenedor-tabla { border-color: #e2e8f0; box-shadow: 0 1px 3px rgba(15,23,42,.06); }
+
+    /* ---------- Barra de totales fija ---------- */
+    body { padding-bottom: 3.4rem; }
+    #barra-totales { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem 1.6rem; padding: .5rem 1rem; background: rgba(255,255,255,.96); backdrop-filter: blur(6px); border-top: 2px solid #059669; box-shadow: 0 -4px 14px rgba(15,23,42,.08); }
+    #barra-totales .bt { display: inline-flex; align-items: baseline; gap: .4rem; font-size: 12px; font-weight: 700; color: #64748b; white-space: nowrap; }
+    #barra-totales .bt b { font-size: 18px; font-weight: 800; color: #065f46; }
+    #barra-totales .bt.n b { color: #ea580c; }
+    #barra-totales .bt small { font-size: 11px; font-weight: 700; color: #94a3b8; }
+    body:has(.revisando) #barra-totales { display: none; }
+    @media print { #barra-totales { display: none !important; } body { padding-bottom: 0; } }
     /* ---------- Cantos por color ---------- */
     .etq-color-canto { flex: 1; min-width: 0; font-size: 12px; font-weight: 700; text-transform: uppercase; padding: 3px 8px; border: 1px solid rgb(var(--v-300)); border-radius: 7px; background: #fff; color: rgb(var(--v-900)); outline: none; }
     .etq-color-canto:focus { box-shadow: 0 0 0 2px rgb(var(--n-400) / .5); }
@@ -504,19 +536,20 @@
     <div id="franja-relleno" aria-hidden="true"></div>
   </header>
 
-  <!-- Ventanita Cute Auto-Desaparecible al Copiar -->
-  <div id="ventana-copiado" class="hidden no-print fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none">
-    <div id="caja-ventana-copiado" class="pointer-events-auto relative max-w-xs w-full bg-gradient-to-b from-emerald-50/95 via-white to-orange-50/70 border-2 border-emerald-300 rounded-[2rem] shadow-2xl p-6 text-center ventana-cute-anim">
-      <div class="mx-auto w-16 h-16 rounded-full bg-gradient-to-br from-emerald-400 via-teal-400 to-amber-300 text-white flex items-center justify-center text-3xl shadow-md mb-3">
-        <i class="fa-solid fa-heart"></i>
+  <!-- Aviso de copiado (éxito o error): bloquea la pantalla hasta pulsar el botón rojo -->
+  <div id="ventana-copiado" class="hidden no-print fixed inset-0 z-[70] flex items-center justify-center p-4" style="background:rgba(248,113,113,.22);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px)" role="alertdialog" aria-modal="true" aria-labelledby="titulo-ventana-copiado">
+    <div id="caja-ventana-copiado" class="relative max-w-xs w-full bg-gradient-to-b from-emerald-50/95 via-white to-orange-50/70 border-2 border-emerald-300 rounded-[2rem] shadow-2xl p-6 text-center ventana-cute-anim">
+      <div id="icono-ventana-copiado" class="mx-auto w-16 h-16 rounded-full bg-gradient-to-br from-emerald-400 via-teal-400 to-amber-300 text-white flex items-center justify-center text-3xl shadow-md mb-3">
+        <i id="i-ventana-copiado" class="fa-solid fa-heart"></i>
       </div>
-      <span class="inline-flex items-center gap-1.5 text-xs font-bold text-orange-600 bg-orange-100/80 px-3 py-1 rounded-full mb-2">
-        <i class="fa-solid fa-sparkles"></i>
+      <span id="badge-ventana-copiado" class="inline-flex items-center gap-1.5 text-xs font-bold text-orange-600 bg-orange-100/80 px-3 py-1 rounded-full mb-2">
+        <i class="fa-solid fa-star"></i>
         <span>¡Qué bonito quedó!</span>
       </span>
       <h3 id="titulo-ventana-copiado" class="text-lg font-extrabold text-emerald-900">¡Ya lo tienes copiadito!</h3>
       <p id="texto-ventana-copiado" class="text-sm text-slate-600 mt-1.5 leading-relaxed"></p>
-      <p class="mt-3 text-xs font-semibold text-emerald-700">¡A pegar y disfrutar! ✨</p>
+      <p id="pie-ventana-copiado" class="mt-3 text-xs font-semibold text-emerald-700">¡A pegar y disfrutar!</p>
+      <button type="button" id="btn-cerrar-copiado" onclick="ocultarVentanaCopiado()" class="mt-4 w-full py-3 rounded-2xl bg-gradient-to-b from-red-500 to-red-700 hover:from-red-600 hover:to-red-800 text-white font-extrabold text-sm uppercase tracking-wide shadow-lg border-b-4 border-red-900 cursor-pointer focus:outline-none focus:ring-4 focus:ring-red-300"></button>
     </div>
   </div>
 
@@ -553,7 +586,7 @@
             <canvas id="canvas-3d-pieza" class="block w-full h-[340px] sm:h-[480px] cursor-grab active:cursor-grabbing" style="touch-action:none"></canvas>
             <div id="m3d-etiquetas" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
             <div id="m3d-aviso" class="hidden absolute inset-0 flex items-center justify-center text-center p-6 text-sm text-slate-200">No se pudo iniciar el visor 3D. Revisa tu conexión a internet (se carga Three.js) y que tu navegador tenga WebGL activo.</div>
-            <div class="absolute bottom-2 left-3 text-[10px] text-slate-400 pointer-events-none">Arrastrar: girar · Rueda: zoom · Shift o clic derecho: mover · Doble clic: vista Iso</div>
+            <div class="absolute bottom-2 left-3 text-[10px] text-slate-400 pointer-events-none">Arrastrar: girar · Rueda: zoom</div>
           </div>
 
           <div class="flex flex-wrap gap-3 text-[11px] text-slate-600 bg-emerald-50/60 border border-emerald-200 rounded-lg px-3 py-2">
@@ -561,7 +594,7 @@
             <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-orange-500 inline-block"></span> Canto Grueso</span>
             <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-sky-400 inline-block"></span> Perforación</span>
             <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-amber-300 border border-amber-600 inline-block"></span> Ranura</span>
-            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm inline-block border border-rose-500" style="background:linear-gradient(#e2be91 0 22%, #c9a778 22% 78%, #e2be91 78% 100%)"></span> Corte 45° (alma entre melamina)</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm inline-block border border-rose-500" style="background:linear-gradient(#e2be91 0 22%, #c9a778 22% 78%, #e2be91 78% 100%)"></span> Corte 45°</span>
           </div>
         </div>
 
@@ -647,7 +680,7 @@
         <button type="button" onclick="cerrarModalCantos()" class="w-7 h-7 rounded-full hover:bg-white/20 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div class="p-4 overflow-y-auto">
-        <p class="text-[11px] text-slate-500 mb-3">Cada fila es un <b>código de OptiPlanning</b> con su descripción. Marca si es <b>DELGADO</b> o <b>GRUESO</b>: esa clasificación se usa en los metros lineales, el aviso de 70 a 139 mm y las validaciones. El <b>color</b> que escribes en el panel se deduce del código (por ejemplo <b>BLANCO *D</b> y <b>BLANCO *G</b> son el color BLANCO).</p>
+        <p class="text-[11px] text-slate-500 mb-3">Código de OptiPlanning, descripción y si es <b>DELGADO</b> o <b>GRUESO</b>.</p>
         <div class="flex items-center gap-2 mb-2">
           <input id="editor-cantos-buscar" type="text" oninput="filtrarEditorCantos(this.value)" placeholder="Buscar por código o descripción…" class="flex-1 border border-slate-300 rounded-lg px-3 py-1.5 text-sm outline-none focus:ring-2 focus:ring-emerald-400">
           <span id="editor-cantos-contador" class="text-[11px] font-bold text-slate-500 whitespace-nowrap"></span>
@@ -679,7 +712,7 @@
         </button>
       </div>
       <div class="p-4 space-y-3 text-xs">
-        <p class="text-slate-600">Haz clic en la casilla de un atajo y presiona la tecla que prefieras.</p>
+        <p class="text-slate-500">Clic en la casilla y pulsa la tecla.</p>
         <div id="lista-atajos-config" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
         <div class="flex flex-wrap justify-between gap-2 pt-3 border-t border-slate-200">
           <button type="button" onclick="restablecerAtajosDefecto()" class="px-3 py-2 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100 font-semibold cursor-pointer">
@@ -707,7 +740,7 @@
       <div class="no-print mb-3 bg-white border border-emerald-200 rounded-lg p-2.5 flex flex-wrap items-center justify-between gap-2 shadow-2xs">
         <span class="text-xs font-bold uppercase tracking-wider text-emerald-800 flex items-center gap-1.5">
           <i class="fa-solid fa-vector-square text-orange-500"></i>
-          Formatos de Plancha:
+          Formatos
         </span>
         <div id="barra-formatos" class="flex flex-wrap gap-2.5 items-center"></div>
       </div>
@@ -716,13 +749,13 @@
         <div class="font-bold text-emerald-800 border-b border-emerald-100 pb-1.5 mb-3 flex flex-wrap items-center justify-between gap-2">
           <span class="uppercase tracking-wider text-xs flex items-center gap-1.5">
             <span class="w-2 h-2 rounded-full bg-orange-500"></span>
-            Datos del Tablero
+            Tablero
           </span>
-          <span id="info-limites-tablero" class="text-[11px] text-orange-600 font-semibold no-print"></span>
+          <span id="info-limites-tablero" class="text-[11px] text-orange-600 font-semibold no-print cursor-help"></span>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
           <div>
-            <label class="text-slate-600 font-medium block text-[11px] mb-1">FORMATO (Largo x Ancho mm):</label>
+            <label class="text-slate-600 font-medium block text-[11px] mb-1">Formato</label>
             <div class="flex items-center gap-2">
               <input type="number" id="tablero-largo" value="2440" min="1" oninput="actualizarEstadoBotonesFormato(); revalidarTodo()" class="w-full text-center bg-white border border-emerald-200 rounded px-2 py-1 font-bold text-emerald-900 focus:ring-1 focus:ring-emerald-500 outline-none">
               <span class="text-slate-400 font-bold text-xs">×</span>
@@ -730,14 +763,14 @@
             </div>
           </div>
           <div>
-            <label class="text-slate-600 font-medium block text-[11px] mb-1">CONDICIÓN DE CORTE:</label>
+            <label class="text-slate-600 font-medium block text-[11px] mb-1">Corte</label>
             <button type="button" id="btn-refilado" onclick="alternarRefilado()" class="w-full py-1 px-3 rounded border font-bold text-xs sm:text-sm transition-all flex items-center justify-between bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-700 shadow-2xs cursor-pointer">
               <span id="texto-refilado"><i class="fa-solid fa-scissors mr-1.5"></i>Refilado</span>
               <span id="badge-refilado" class="text-[10px] bg-white/20 px-1.5 py-0.5 rounded font-semibold">-15 mm</span>
             </button>
           </div>
           <div>
-            <label class="text-slate-600 font-medium block text-[11px] mb-1">ESPESOR (mm):</label>
+            <label class="text-slate-600 font-medium block text-[11px] mb-1">Espesor</label>
             <div class="relative flex items-center">
               <input type="number" id="tablero-espesor" value="18" step="0.5" min="1" oninput="revalidarTodo()" class="w-full bg-white border border-emerald-200 rounded px-2.5 py-1 font-bold text-orange-600 focus:ring-1 focus:ring-emerald-500 outline-none">
               <span class="absolute right-2.5 text-xs text-slate-400 font-medium pointer-events-none">mm</span>
@@ -762,13 +795,13 @@
     <div class="no-print bg-white p-2.5 rounded-lg border border-slate-200 mb-4 flex flex-wrap gap-3 items-center justify-between">
       <div class="flex flex-wrap gap-2 items-center">
         <button onclick="agregarFila(true)" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-1.5 px-3.5 rounded-md shadow-xs transition-colors flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer">
-          <i class="fa-solid fa-plus"></i> Agregar Fila
+          <i class="fa-solid fa-plus"></i> Fila
         </button>
-        <button onclick="eliminarUltimaFila()" class="bg-white hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-slate-200 hover:border-rose-300 font-semibold py-1.5 px-3 rounded-md transition-colors flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer">
-          <i class="fa-solid fa-minus"></i> Quitar Fila
+        <button onclick="eliminarUltimaFila()" title="Quitar la última fila" class="bg-white hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-slate-200 hover:border-rose-300 font-semibold py-1.5 px-3 rounded-md transition-colors flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer">
+          <i class="fa-solid fa-minus"></i>
         </button>
-        <button onclick="limpiarTabla()" class="bg-white hover:bg-orange-50 text-slate-600 hover:text-orange-600 border border-slate-200 hover:border-orange-200 font-medium py-1.5 px-3 rounded-md transition-colors flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer">
-          <i class="fa-solid fa-eraser"></i> Limpiar Hoja
+        <button onclick="limpiarTabla()" title="Limpiar hoja" class="bg-white hover:bg-orange-50 text-slate-600 hover:text-orange-600 border border-slate-200 hover:border-orange-200 font-medium py-1.5 px-3 rounded-md transition-colors flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer">
+          <i class="fa-solid fa-eraser"></i>
         </button>
 
         <div class="inline-flex items-center bg-slate-100 border border-slate-300 rounded-md overflow-hidden text-xs font-bold">
@@ -776,19 +809,19 @@
           <button type="button" id="badge-escala-fuente" onclick="ajustarEscalaFuente(0, true)" title="Restablecer 100%" class="px-2.5 py-1.5 bg-white text-emerald-800 border-x border-slate-300 cursor-pointer">100%</button>
           <button type="button" onclick="ajustarEscalaFuente(0.1)" title="Agrandar tamaño" class="px-2.5 py-1.5 hover:bg-slate-200 text-slate-700 cursor-pointer">A+</button>
         </div>
-        <button type="button" id="btn-revisar" onclick="alternarModoRevision()" title="Revisar medidas: solo lectura, un clic marca toda la fila" class="bg-sky-600 hover:bg-sky-700 text-white font-semibold py-1.5 px-3 rounded-md shadow-xs transition-colors flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer"><i class="fa-solid fa-eye"></i> Revisar medidas</button>
+        <button type="button" id="btn-revisar" onclick="alternarModoRevision()" title="Revisar medidas: solo lectura, un clic marca toda la fila. Flechas ↑ ↓ para moverte." class="bg-sky-600 hover:bg-sky-700 text-white font-semibold py-1.5 px-3 rounded-md shadow-xs transition-colors flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer"><i class="fa-solid fa-eye"></i> Revisar</button>
       </div>
 
       <div class="flex flex-wrap items-center gap-2.5">
-        <div id="leyenda-atajos" class="text-xs bg-emerald-50/60 border border-emerald-200 px-3 py-1.5 rounded-md flex flex-wrap items-center gap-2.5 text-slate-700"></div>
-        <button type="button" onclick="abrirModalAtajos()" class="bg-slate-800 hover:bg-slate-900 text-white font-semibold py-1.5 px-3 rounded-md shadow-xs transition-colors flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer">
-          <i class="fa-solid fa-sliders"></i> Atajos
+        <div id="leyenda-atajos" class="hidden text-xs bg-emerald-50/60 border border-emerald-200 px-3 py-1.5 rounded-md flex flex-wrap items-center gap-2.5 text-slate-700"></div>
+        <button type="button" id="btn-atajos" onclick="abrirModalAtajos()" class="bg-slate-800 hover:bg-slate-900 text-white font-semibold py-1.5 px-3 rounded-md shadow-xs transition-colors flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer">
+          <i class="fa-solid fa-keyboard"></i> Atajos
         </button>
-        <button type="button" onclick="copiarPortapapelesOptiplanning()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-1.5 px-3.5 rounded-md shadow-xs transition-colors flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer">
-          <i class="fa-solid fa-copy"></i> Copiar Optiplanning
+        <button type="button" onclick="copiarPortapapelesOptiplanning()" title="Copiar para Optiplanning" class="bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-1.5 px-3.5 rounded-md shadow-xs transition-colors flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer">
+          <i class="fa-solid fa-copy"></i> Copiar
         </button>
         <button type="button" onclick="window.print()" class="bg-orange-500 hover:bg-orange-600 text-white font-semibold py-1.5 px-3.5 rounded-md shadow-xs transition-colors flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer">
-          <i class="fa-solid fa-print"></i> Imprimir / PDF
+          <i class="fa-solid fa-print"></i> Imprimir
         </button>
       </div>
     </div>
@@ -797,13 +830,13 @@
     <div id="panel-cantos" class="no-print mb-3">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
         <span class="text-xs font-bold uppercase tracking-wider text-emerald-800 flex items-center gap-1.5">
-          <i class="fa-solid fa-tape text-orange-500"></i> Cantos: etiqueta → color → código OptiPlanning
+          <i class="fa-solid fa-tape text-orange-500"></i> Cantos
         </span>
         <div class="flex flex-wrap items-center gap-1.5">
-          <span class="text-[10.5px] text-slate-500 hidden lg:inline mr-1">En una celda de canto: <b>D</b> delgado · <b>G</b> grueso · <b>1–8</b> etiqueta · <b>Supr</b> vaciar</span>
-          <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-900 cursor-pointer select-none bg-white border border-emerald-300 rounded-lg px-2 py-1" title="Activado: etiquetas CANTO 1, 2, 3… y lista OptiPlanning. Desactivado: solo DELGADO y GRUESO."><input type="checkbox" id="chk-etiquetado" class="accent-orange-500" checked onchange="alternarEtiquetado(this.checked)"> Etiquetado de canto</label>
+          <span class="text-slate-400 hidden lg:inline mr-1 cursor-help" title="En una celda de canto: D delgado · G grueso · 1–8 etiqueta · Supr vaciar"><i class="fa-regular fa-circle-question"></i></span>
+          <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-900 cursor-pointer select-none bg-white border border-emerald-300 rounded-lg px-2 py-1" title="Activado: etiquetas CANTO 1, 2, 3… y lista OptiPlanning. Desactivado: solo DELGADO y GRUESO."><input type="checkbox" id="chk-etiquetado" class="accent-orange-500" checked onchange="alternarEtiquetado(this.checked)"> Etiquetas</label>
           <button id="btn-mas-etiqueta" type="button" onclick="agregarEtiquetaCanto()" class="px-2.5 py-1 rounded-lg bg-white border border-emerald-300 text-emerald-800 text-[11px] font-bold hover:bg-emerald-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"><i class="fa-solid fa-plus mr-1"></i>Etiqueta</button>
-          <button id="btn-editar-lista" type="button" onclick="abrirModalCantos()" class="px-2.5 py-1 rounded-lg bg-white border border-orange-300 text-orange-700 text-[11px] font-bold hover:bg-orange-50 cursor-pointer"><i class="fa-solid fa-list-check mr-1"></i>Editar lista OptiPlanning</button>
+          <button id="btn-editar-lista" type="button" onclick="abrirModalCantos()" title="Editar lista de cantos de OptiPlanning" class="px-2.5 py-1 rounded-lg bg-white border border-orange-300 text-orange-700 text-[11px] font-bold hover:bg-orange-50 cursor-pointer"><i class="fa-solid fa-list-check mr-1"></i>Lista</button>
         </div>
       </div>
       <div id="lista-etiquetas-canto" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2"></div>
@@ -815,7 +848,7 @@
 
     <!-- Revisión de medidas (solo lectura) -->
     <div id="barra-revision" class="hidden no-print mb-3 rounded-xl border-2 border-sky-300 bg-gradient-to-r from-sky-50 to-white px-3.5 py-2.5 flex flex-wrap items-center gap-x-4 gap-y-2">
-      <span class="text-xs font-extrabold uppercase tracking-wider text-sky-800"><i class="fa-solid fa-eye mr-1.5"></i>Revisión de medidas <span class="normal-case font-semibold tracking-normal text-slate-500">· solo lectura · un clic marca toda la fila</span></span>
+      <span class="text-xs font-extrabold uppercase tracking-wider text-sky-800"><i class="fa-solid fa-eye mr-1.5"></i>Revisión</span>
       <span id="rev-contador" class="rev-contador">Revisadas 0 de 0</span>
       <div class="flex flex-wrap items-center gap-2 ml-auto">
         <div class="inline-flex items-center gap-1.5 bg-white border border-sky-300 rounded-lg px-2 py-1" title="Tamaño de la tabla en revisión">
@@ -887,11 +920,9 @@
         </div>
         <div>
           <span class="text-xs font-bold uppercase tracking-wider text-emerald-900 block">
-            Orden de Proceso para Ranuras (Todo el Despiece)
+            Orden de ranuras
           </span>
-          <span id="estado-prioridad-ranura" class="text-[11px] text-slate-500">
-            Se activa automáticamente cuando ingresas datos en las casillas de ranura.
-          </span>
+          <span id="estado-prioridad-ranura" class="text-[11px] text-slate-500"></span>
         </div>
       </div>
       <div class="w-full sm:w-64">
@@ -917,36 +948,36 @@
         <div class="relative bg-gradient-to-br from-emerald-50/70 to-white border border-emerald-300 rounded-xl p-4 shadow-xs flex items-center justify-between">
           <span class="absolute top-2.5 right-2.5 text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full border border-emerald-200">Neto: <span id="canto-delgado-neto">0.00</span> m</span>
           <div>
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800 block mb-1"><i class="fa-solid fa-tape mr-1 text-emerald-600"></i>Canto Delgado</span>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800 block mb-1" title="Incluye +20.5% adicional"><i class="fa-solid fa-tape mr-1 text-emerald-600"></i>Canto Delgado</span>
             <div class="flex items-baseline gap-1"><span class="text-2xl xl:text-3xl font-extrabold text-emerald-700" id="total-canto-delgado">0.00</span><span class="text-xs font-bold text-emerald-800">m</span></div>
-            <span class="text-[10px] text-slate-500">Incluye +20.5% adicional</span>
+            
           </div>
           <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg self-end"><i class="fa-solid fa-ruler"></i></div>
         </div>
         <div class="relative bg-gradient-to-br from-orange-50/70 to-white border border-orange-300 rounded-xl p-4 shadow-xs flex items-center justify-between">
           <span class="absolute top-2.5 right-2.5 text-[10px] font-bold bg-orange-100 text-orange-800 px-2 py-0.5 rounded-full border border-orange-200">Neto: <span id="canto-grueso-neto">0.00</span> m</span>
           <div>
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-orange-700 block mb-1"><i class="fa-solid fa-tape mr-1 text-orange-500"></i>Canto Grueso</span>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-orange-700 block mb-1" title="Incluye +20.5% adicional"><i class="fa-solid fa-tape mr-1 text-orange-500"></i>Canto Grueso</span>
             <div class="flex items-baseline gap-1"><span class="text-2xl xl:text-3xl font-extrabold text-orange-600" id="total-canto-grueso">0.00</span><span class="text-xs font-bold text-orange-700">m</span></div>
-            <span class="text-[10px] text-slate-500">Incluye +20.5% adicional</span>
+            
           </div>
           <div class="w-10 h-10 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center text-lg self-end"><i class="fa-solid fa-ruler-combined"></i></div>
         </div>
         <div class="relative bg-gradient-to-br from-white to-emerald-50/40 border border-emerald-300 rounded-xl p-4 shadow-xs flex items-center justify-between">
           <span class="absolute top-2.5 right-2.5 text-[10px] font-bold bg-emerald-700 text-white px-2 py-0.5 rounded-full shadow-2xs">Piezas perf.: <span id="piezas-con-perforacion">0</span></span>
           <div>
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800 block mb-1"><i class="fa-solid fa-circle-dot mr-1 text-emerald-600"></i>Perforaciones</span>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800 block mb-1" title="Cant. piezas × perforaciones por fila"><i class="fa-solid fa-circle-dot mr-1 text-emerald-600"></i>Perforaciones</span>
             <div class="text-2xl xl:text-3xl font-extrabold text-emerald-700" id="total-perforaciones">0</div>
-            <span class="text-[10px] text-slate-500">Cant. piezas × Perf. fila</span>
+            
           </div>
           <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg self-end"><i class="fa-solid fa-bullseye"></i></div>
         </div>
         <div class="relative bg-gradient-to-br from-orange-50/70 to-white border border-orange-300 rounded-xl p-4 shadow-xs flex items-center justify-between">
           <span class="absolute top-2.5 right-2.5 text-[10px] font-bold bg-orange-500 text-white px-2 py-0.5 rounded-full shadow-2xs">Piezas ran.: <span id="piezas-con-ranura">0</span></span>
           <div>
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-orange-700 block mb-1"><i class="fa-solid fa-ruler-horizontal mr-1 text-orange-500"></i>Ranuras</span>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-orange-700 block mb-1" title="Piezas × medida del lado de la ranura"><i class="fa-solid fa-ruler-horizontal mr-1 text-orange-500"></i>Ranuras</span>
             <div class="flex items-baseline gap-1"><span class="text-2xl xl:text-3xl font-extrabold text-orange-600" id="total-metros-ranura">0.0</span><span class="text-xs font-bold text-orange-700">m</span></div>
-            <span class="text-[10px] text-slate-500">Piezas × Medida lado ranura</span>
+            
           </div>
           <div class="w-10 h-10 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center text-lg self-end"><i class="fa-solid fa-grip-lines"></i></div>
         </div>
@@ -955,7 +986,7 @@
       <!-- Cantos por separado: metros de cada canto -->
       <div id="cantos-separados" class="mt-4 rounded-xl border border-emerald-300 bg-white overflow-hidden">
         <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 bg-gradient-to-r from-emerald-50 to-orange-50 border-b border-emerald-200">
-          <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800"><i class="fa-solid fa-layer-group mr-1.5 text-orange-500"></i>Cantos por separado <span class="font-semibold normal-case tracking-normal text-slate-500">· metros de cada canto (el número grande incluye +20.5%)</span></span>
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800"><i class="fa-solid fa-layer-group mr-1.5 text-orange-500"></i><span title="Metros de cada canto. El número grande incluye +20.5%">Cantos por separado</span></span>
           <div class="flex items-center gap-2 no-print">
             <div class="cs-grupo">
               <button type="button" id="cs-btn-hoja" class="on" onclick="cambiarAmbitoCantos('hoja')">Esta hoja</button><button type="button" id="cs-btn-libro" onclick="cambiarAmbitoCantos('libro')">Todo el libro</button>
@@ -975,12 +1006,21 @@
         Temas festivos del Perú
       </span>
       <div class="flex flex-wrap items-center gap-3">
-        <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-900 cursor-pointer select-none"><input type="checkbox" id="chk-efectos" class="accent-orange-500" checked onchange="alternarEfectos(this.checked)"> Efectos divertidos (sombreros, puntero y confeti al clic)</label>
+        <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-900 cursor-pointer select-none"><input type="checkbox" id="chk-efectos" class="accent-orange-500" checked onchange="alternarEfectos(this.checked)" title="Sombreros, puntero y confeti al clic"> Efectos</label>
         <span id="tema-estado" class="text-[11px] font-semibold text-slate-500"></span>
       </div>
     </div>
     <div id="lista-temas" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-8 gap-3"></div>
   </footer>
+
+
+  <div id="barra-totales" class="no-print" aria-live="polite">
+    <span class="bt"><i class="fa-solid fa-cubes"></i> Piezas <b id="bt-piezas">0</b></span>
+    <span class="bt"><i class="fa-solid fa-tape"></i> Delgado <b id="bt-delgado">0.00</b><small>m</small></span>
+    <span class="bt n"><i class="fa-solid fa-tape"></i> Grueso <b id="bt-grueso">0.00</b><small>m</small></span>
+    <span class="bt"><i class="fa-solid fa-circle-dot"></i> Perforaciones <b id="bt-perf">0</b></span>
+    <span class="bt n"><i class="fa-solid fa-grip-lines"></i> Ranuras <b id="bt-ran">0.0</b><small>m</small></span>
+  </div>
 
   <script>
     const DESCUENTO_REFILADO = 15;
@@ -1019,8 +1059,7 @@
     let escalaFuente = cargarEscalaFuente();
     let estadoRefilado = true;
     let medidasRanuraHabilitadas = true;
-    let temporizadorVentanaCopiado = null;
-    let temporizadorOcultarVentana = null;
+    let avisoCopiadoFoco = null;
     let texturaMaderaCanvas = null;
 
     // Estado del visor 3D
@@ -1065,6 +1104,8 @@
     function renderizarLeyendaAtajos() {
       const el = document.getElementById('leyenda-atajos');
       if (!el) return;
+      const btnAt = document.getElementById('btn-atajos');
+      if (btnAt) btnAt.title = `← → mover · Enter celda · ${formatearCodeTecla(atajos.siguienteFila)} +fila · ${formatearCodeTecla(atajos.cantoDelgado)} / ${formatearCodeTecla(atajos.cantoGrueso)} cantos`;
       el.innerHTML = `
         <span><kbd class="bg-white border border-slate-300 font-bold px-1.5 py-0.5 rounded">←/→</kbd> Mover</span>
         <span class="text-slate-300">|</span>
@@ -1399,7 +1440,9 @@
     function actualizarIndicadorLimites() {
       const { maxLargo, maxAncho, refilado } = obtenerLimitesTablero();
       const etiquetaRefilado = refilado ? 'Refilado (-15 mm)' : 'Sin refilar';
-      document.getElementById('info-limites-tablero').textContent = (maxLargo !== null && maxAncho !== null)
+      const elLimites = document.getElementById('info-limites-tablero');
+      elLimites.textContent = (maxLargo !== null && maxAncho !== null) ? `Máx ${maxLargo} × ${maxAncho}` : '';
+      elLimites.title = (maxLargo !== null && maxAncho !== null)
         ? `${etiquetaRefilado} · Máx: ${maxLargo} × ${maxAncho} mm · Mín: 250 × 50 mm · Canto grueso ≥ 70 mm`
         : `Mín: 250 × 50 mm · Canto grueso ≥ 70 mm`;
     }
@@ -1427,12 +1470,12 @@
         if (selectGlobal.value === '') {
           bloque.classList.add('alerta-bloque-obligatorio');
           selectGlobal.classList.add('alerta-medida');
-          textoEstado.innerHTML = '<strong class="text-rose-700">Obligatorio:</strong> Se detectaron ranuras. Elige "Primero Ranura" o "Primero Canto" antes de copiar.';
+          textoEstado.innerHTML = '<strong class="text-rose-700">Obligatorio:</strong> elige el orden antes de copiar.';
         } else {
-          textoEstado.innerHTML = `<span class="text-emerald-700 font-semibold">Configurado para todo el despiece:</span> ${selectGlobal.value}.`;
+          textoEstado.innerHTML = `<span class="text-emerald-700 font-semibold">${selectGlobal.value}</span>`;
         }
       } else {
-        textoEstado.textContent = 'Se activa automáticamente cuando ingresas datos en las casillas de ranura.';
+        textoEstado.textContent = '';
       }
       return !(tieneRanuras && selectGlobal.value === '');
     }
@@ -1717,6 +1760,8 @@
       document.getElementById('piezas-con-perforacion').textContent = piezasPerf;
       document.getElementById('total-metros-ranura').textContent = (mmRanura / 1000).toFixed(1);
       document.getElementById('piezas-con-ranura').textContent = piezasRan;
+      [['bt-piezas','total-piezas'],['bt-delgado','total-canto-delgado'],['bt-grueso','total-canto-grueso'],['bt-perf','total-perforaciones'],['bt-ran','total-metros-ranura']]
+        .forEach(([a, b]) => { const x = document.getElementById(a), y = document.getElementById(b); if (x && y) x.textContent = y.textContent; });
       validarPrioridadRanuraGlobal();
       if (typeof refrescarBadgesHojas === 'function') refrescarBadgesHojas();
       if (typeof actualizarUsosEtiquetas === 'function') actualizarUsosEtiquetas();
@@ -4176,7 +4221,7 @@ XGRIS SUAV *G - GRIS SUAVE GRUESO`;
         let resultado;
         if (mensajesEtiqueta[e.id]) resultado = `<span class="etq-msg"><i class="fa-solid fa-circle-exclamation mr-1"></i>${escHTML(mensajesEtiqueta[e.id])}</span>`;
         else if (e.reemplazo) resultado = `<span class="etq-codigo"><i class="fa-solid fa-arrow-right"></i> <b>${escHTML(e.reemplazo)}</b></span><span class="etq-desc">${escHTML(ent && ent.descripcion ? ent.descripcion : (e.colorCanto ? '' : 'código manual'))}</span>`;
-        else resultado = `<span class="etq-ayuda">Haz clic y escribe el color (ej. <b>blanco g</b>): el sistema pone el código de OptiPlanning.</span>`;
+        else resultado = `<span class="etq-ayuda">Elige un color</span>`;
         const esUltima = i === configCantos.etiquetas.length - 1 && configCantos.etiquetas.length > 1;
         return `
           <div class="etq-card" data-etq="${e.id}">
@@ -4733,30 +4778,70 @@ XGRIS SUAV *G - GRIS SUAVE GRUESO`;
     }
 
     function ocultarVentanaCopiado() {
-      const vent = document.getElementById('ventana-copiado'), caja = document.getElementById('caja-ventana-copiado');
+      const vent = document.getElementById('ventana-copiado');
       if (!vent || vent.classList.contains('hidden')) return;
-      if (caja) { caja.classList.remove('ventana-cute-anim'); caja.classList.add('ventana-cute-salida'); }
-      if (temporizadorOcultarVentana) clearTimeout(temporizadorOcultarVentana);
-      temporizadorOcultarVentana = setTimeout(() => { vent.classList.add('hidden'); if (caja) caja.classList.remove('ventana-cute-salida'); }, 240);
+      vent.classList.add('hidden');
+      if (avisoCopiadoFoco && avisoCopiadoFoco.isConnected) { try { avisoCopiadoFoco.focus(); } catch (e) {} }
+      avisoCopiadoFoco = null;
+    }
+
+    // Mientras el aviso está abierto no se puede digitar: solo funciona su botón (clic, Enter o Espacio).
+    document.addEventListener('keydown', (e) => {
+      const vent = document.getElementById('ventana-copiado');
+      if (!vent || vent.classList.contains('hidden')) return;
+      const btn = document.getElementById('btn-cerrar-copiado');
+      if (e.target === btn && (e.key === 'Enter' || e.key === ' ')) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      if (btn) btn.focus();
+    }, true);
+
+    const FRASES_TRANSMISION = [
+      '¡OJO! ¿YA TRANSMITISTE?',
+      '¡NO CIERRES SIN TRANSMITIR!',
+      '¿YA PASÓ A TRANSMISIÓN?',
+      '¡SIN TRANSMITIR NO HAY CORTE!',
+      '¿VERIFICASTE LA TRANSMISIÓN?',
+      '¡ANTES DE SEGUIR, TRANSMITE!',
+      '¿SEGURO QUE YA TRANSMITISTE?',
+      '¡NO TE OLVIDES DE TRANSMITIR!'
+    ];
+
+    // tipo: 'ok' (se copió) o 'error' (no se copió)
+    function mostrarAvisoCopiado(tipo, titulo, cuerpo) {
+      const vent = document.getElementById('ventana-copiado'), caja = document.getElementById('caja-ventana-copiado');
+      const ico = document.getElementById('icono-ventana-copiado'), i = document.getElementById('i-ventana-copiado');
+      const btn = document.getElementById('btn-cerrar-copiado'), tit = document.getElementById('titulo-ventana-copiado');
+      const badge = document.getElementById('badge-ventana-copiado'), pie = document.getElementById('pie-ventana-copiado');
+      if (!vent) return;
+      const ok = tipo === 'ok';
+      tit.textContent = titulo;
+      tit.className = 'text-lg font-extrabold ' + (ok ? 'text-emerald-900' : 'text-rose-800');
+      document.getElementById('texto-ventana-copiado').textContent = cuerpo;
+      caja.className = 'relative max-w-xs w-full rounded-[2rem] shadow-2xl p-6 text-center ' + (ok
+        ? 'bg-gradient-to-b from-emerald-50/95 via-white to-orange-50/70 border-2 border-emerald-300'
+        : 'bg-white border-2 border-rose-400');
+      ico.className = 'mx-auto w-16 h-16 rounded-full text-white flex items-center justify-center text-3xl shadow-md mb-3 ' + (ok
+        ? 'bg-gradient-to-br from-emerald-400 via-teal-400 to-amber-300' : 'bg-rose-600');
+      i.className = 'fa-solid ' + (ok ? 'fa-heart' : 'fa-triangle-exclamation');
+      badge.classList.toggle('hidden', !ok);
+      pie.classList.toggle('hidden', !ok);
+      const frase = ok ? FRASES_TRANSMISION[Math.floor(Math.random() * FRASES_TRANSMISION.length)] : 'ENTENDIDO';
+      btn.innerHTML = '<i class="fa-solid fa-triangle-exclamation mr-2"></i>' + frase;
+      if (!avisoCopiadoFoco) avisoCopiadoFoco = document.activeElement;
+      vent.classList.remove('hidden');
+      caja.classList.remove('ventana-cute-anim'); void caja.offsetWidth; caja.classList.add('ventana-cute-anim');
+      btn.focus();
     }
 
     function mostrarVentanaCopiadoCreativa(cantidadFilas) {
-      const vent = document.getElementById('ventana-copiado'), caja = document.getElementById('caja-ventana-copiado');
-      const titulo = document.getElementById('titulo-ventana-copiado'), texto = document.getElementById('texto-ventana-copiado');
-      if (!vent || !texto) return;
+      const n = cantidadFilas;
       const mensajes = [
-        { titulo: '¡Ya lo tienes copiadito!', cuerpo: `Guardé ${cantidadFilas} ${cantidadFilas === 1 ? 'pieza lista' : 'piezas listas'} para que pases directo a cortar sin complicaciones.` },
-        { titulo: '¡Todo listo para el taller!', cuerpo: `Se copiaron ${cantidadFilas} ${cantidadFilas === 1 ? 'fila' : 'filas'} con cariño y orden para que sigas avanzando súper rápido.` },
-        { titulo: '¡Qué buen ritmo llevas!', cuerpo: `Listo: ${cantidadFilas} ${cantidadFilas === 1 ? 'línea copiada' : 'líneas copiadas'} y esperando a que la pegues donde necesites.` }
+        { titulo: '¡Ya lo tienes copiadito!', cuerpo: `Guardé ${n} ${n === 1 ? 'pieza lista' : 'piezas listas'} para que pases directo a cortar sin complicaciones.` },
+        { titulo: '¡Todo listo para el taller!', cuerpo: `Se copiaron ${n} ${n === 1 ? 'fila' : 'filas'} con cariño y orden para que sigas avanzando súper rápido.` },
+        { titulo: '¡Qué buen ritmo llevas!', cuerpo: `Listo: ${n} ${n === 1 ? 'línea copiada' : 'líneas copiadas'} y esperando a que la pegues donde necesites.` }
       ];
-      const elegida = mensajes[Math.floor(Math.random() * mensajes.length)];
-      if (temporizadorVentanaCopiado) clearTimeout(temporizadorVentanaCopiado);
-      if (temporizadorOcultarVentana) clearTimeout(temporizadorOcultarVentana);
-      if (titulo) titulo.textContent = elegida.titulo;
-      texto.textContent = elegida.cuerpo;
-      vent.classList.remove('hidden');
-      if (caja) { caja.classList.remove('ventana-cute-salida', 'ventana-cute-anim'); void caja.offsetWidth; caja.classList.add('ventana-cute-anim'); }
-      temporizadorVentanaCopiado = setTimeout(() => ocultarVentanaCopiado(), 3200);
+      const m = mensajes[Math.floor(Math.random() * mensajes.length)];
+      mostrarAvisoCopiado('ok', m.titulo, m.cuerpo);
     }
 
     function copiarTextoConfiable(texto) {
@@ -4779,7 +4864,8 @@ XGRIS SUAV *G - GRIS SUAVE GRUESO`;
     function copiarPortapapelesOptiplanning() {
       if (!validarPrioridadRanuraGlobal()) {
         mostrarBannerEstado('error', 'No se puede copiar para Optiplanning: se detectaron ranuras y debes seleccionar "Primero Ranura" o "Primero Canto" en la parte inferior.');
-        document.getElementById('prioridad-ranura-global').focus();
+        mostrarAvisoCopiado('error', 'No se copió', 'Hay ranuras: elige "Primero Ranura" o "Primero Canto" en Orden de ranuras y vuelve a copiar.');
+        avisoCopiadoFoco = document.getElementById('prioridad-ranura-global');
         return;
       }
       document.getElementById('alerta-exportacion').classList.add('hidden');
@@ -4810,11 +4896,14 @@ XGRIS SUAV *G - GRIS SUAVE GRUESO`;
       const textoCopiar = lineas.join('\r\n') + '\r\n';
       if (!copiarTextoConfiable(textoCopiar)) {
         mostrarBannerEstado('error', 'Tu navegador bloqueó el acceso automático al portapapeles.');
+        mostrarAvisoCopiado('error', 'No se copió', 'Tu navegador bloqueó el acceso al portapapeles. Vuelve a pulsar Copiar.');
         return;
       }
       mostrarVentanaCopiadoCreativa(contadorFilas);
       if (etiquetasSinReemplazo.size > 0) {
-        mostrarBannerEstado('error', `Aviso: ${Array.from(etiquetasSinReemplazo).join(', ')} no tiene nombre de OptiPlanning asignado; se copió con la propia etiqueta. Asígnalo en el panel de cantos y vuelve a copiar.`);
+        const sinNombre = Array.from(etiquetasSinReemplazo).join(', ');
+        mostrarBannerEstado('error', `Aviso: ${sinNombre} no tiene nombre de OptiPlanning asignado; se copió con la propia etiqueta. Asígnalo en el panel de cantos y vuelve a copiar.`);
+        mostrarAvisoCopiado('error', 'Copiado con aviso', `${sinNombre} no tiene nombre de OptiPlanning; se copió con la propia etiqueta. Asígnalo en Cantos y vuelve a copiar.`);
       }
     }
   </script>
