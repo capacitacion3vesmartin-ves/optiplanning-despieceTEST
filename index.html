@@ -411,7 +411,12 @@
     /* ---------- Tabla cómoda + encabezado de un solo verde ---------- */
     .escala-tabla td, .escala-tabla input, .escala-tabla select { font-size: calc(0.92rem * var(--escala-fuente)); }
     #tabla-body td { height: calc(2.6rem * var(--escala-fuente)); }
-    #tabla-body input, #tabla-body select { font-weight: 600; color: #0f172a; text-align: center; }
+    #tabla-body input, #tabla-body select { font-weight: 600; text-align: center; }
+    /* Cantos DELGADO = verde, GRUESO = naranja (como antes) */
+    #tabla-body select.text-emerald-700 { color: #047857; background-color: transparent; font-weight: 800; }
+    #tabla-body select.text-orange-600 { color: #ea580c; background-color: transparent; font-weight: 800; }
+    #tabla-body select.text-emerald-700 option { color: #047857; }
+    #tabla-body select.text-orange-600 option { color: #ea580c; }
     #tabla-body tr:nth-child(even) td { background-color: #f8fafc; }
     #tabla-body tr:hover td { background-color: rgb(var(--v-50)); }
     .grid-table th, .grid-table td { border-color: #eef2f7; }
@@ -453,20 +458,24 @@
     .rev-contador.completo { color: #fff; background: #16a34a; }
     .revisando #bloque-tablero, .revisando #panel-cantos, .revisando #bloque-prioridad-ranura, .revisando #panel-inferior { display: none; }
     .revisando .escala-tabla { --escala-fuente: var(--rev-escala, 1.6); }
-    .revisando .grid-table { width: max-content; min-width: 100%; table-layout: auto; }
-    .revisando .grid-table th { width: auto !important; }
+    /* Revisión: la tabla siempre cabe en la pantalla (todas las columnas visibles); el control solo agranda la letra */
+    .revisando .grid-table { width: 100%; min-width: 0; table-layout: auto; }
+    .revisando .grid-table th { width: auto !important; font-size: .8rem !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .revisando tbody td { overflow: hidden; }
     .revisando thead tr:first-child th:nth-child(5), .revisando thead tr:first-child th:nth-child(6),
     .revisando thead tr:first-child th:nth-child(8), .revisando thead tr:first-child th:nth-child(9),
     .revisando thead tr:nth-child(2) th:nth-child(n+10):nth-child(-n+15), .revisando thead tr:nth-child(2) th:nth-child(n+18),
     .revisando tbody td:nth-child(n+10):nth-child(-n+15), .revisando tbody td:nth-child(n+18) { display: none; }
-    .revisando tbody td:nth-child(1) { min-width: calc(2.4rem * var(--rev-escala, 1.6)); }
-    .revisando tbody td:nth-child(2) { min-width: calc(3.2rem * var(--rev-escala, 1.6)); }
-    .revisando tbody td:nth-child(3), .revisando tbody td:nth-child(4) { min-width: calc(5.4rem * var(--rev-escala, 1.6)); }
-    .revisando tbody td:nth-child(5) { min-width: calc(3rem * var(--rev-escala, 1.6)); }
-    .revisando tbody td:nth-child(n+6):nth-child(-n+9) { min-width: calc(8.5rem * var(--rev-escala, 1.6)); }
-    .revisando tbody td:nth-child(16) { min-width: calc(13rem * var(--rev-escala, 1.6)); }
-    .revisando tbody td:nth-child(17) { min-width: calc(10rem * var(--rev-escala, 1.6)); }
-    .revisando #tabla-body input, .revisando #tabla-body select { pointer-events: none; user-select: none; font-weight: 700; }
+    .revisando tbody td:nth-child(1) { width: 4%; }
+    .revisando tbody td:nth-child(2) { width: 6%; }
+    .revisando tbody td:nth-child(3), .revisando tbody td:nth-child(4) { width: 8%; }
+    .revisando tbody td:nth-child(5) { width: 5%; }
+    .revisando tbody td:nth-child(n+6):nth-child(-n+9) { width: 11%; }
+    .revisando tbody td:nth-child(16) { width: 15%; }
+    .revisando tbody td:nth-child(17) { width: 10%; }
+    /* En revisión solo crece la letra: la plantilla (alto de filas, espacios) no se agranda */
+    .revisando #tabla-body td { height: 2.6rem; }
+    .revisando #tabla-body input, .revisando #tabla-body select { pointer-events: none; user-select: none; font-weight: 700; width: 100%; min-width: 0; text-overflow: ellipsis; }
     .revisando #tabla-body input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
     .revisando #tabla-body input::-webkit-inner-spin-button, .revisando #tabla-body input::-webkit-outer-spin-button { display: none; }
     .revisando .escala-tabla select.canto-sel { font-size: calc(0.8rem * var(--escala-fuente)); }
@@ -801,7 +810,7 @@
           <i class="fa-solid fa-minus"></i>
         </button>
         <button onclick="limpiarTabla()" title="Limpiar hoja" class="bg-white hover:bg-orange-50 text-slate-600 hover:text-orange-600 border border-slate-200 hover:border-orange-200 font-medium py-1.5 px-3 rounded-md transition-colors flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer">
-          <i class="fa-solid fa-eraser"></i>
+          <i class="fa-solid fa-eraser"></i> Limpiar Hoja
         </button>
 
         <div class="inline-flex items-center bg-slate-100 border border-slate-300 rounded-md overflow-hidden text-xs font-bold">
@@ -851,9 +860,9 @@
       <span class="text-xs font-extrabold uppercase tracking-wider text-sky-800"><i class="fa-solid fa-eye mr-1.5"></i>Revisión</span>
       <span id="rev-contador" class="rev-contador">Revisadas 0 de 0</span>
       <div class="flex flex-wrap items-center gap-2 ml-auto">
-        <div class="inline-flex items-center gap-1.5 bg-white border border-sky-300 rounded-lg px-2 py-1" title="Tamaño de la tabla en revisión">
+        <div class="inline-flex items-center gap-1.5 bg-white border border-sky-300 rounded-lg px-2 py-1" title="Tamaño de la letra">
           <button type="button" onclick="ajustarEscalaRevision(-0.2)" class="px-1.5 text-sky-800 font-extrabold cursor-pointer" title="Más pequeño">A−</button>
-          <input type="range" id="rev-rango" min="1" max="4" step="0.1" value="1.6" oninput="fijarEscalaRevision(this.value)" class="w-28 sm:w-40 accent-sky-600">
+          <input type="range" id="rev-rango" min="1" max="3" step="0.1" value="1.6" oninput="fijarEscalaRevision(this.value)" class="w-28 sm:w-40 accent-sky-600">
           <button type="button" onclick="ajustarEscalaRevision(0.2)" class="px-1.5 text-sky-800 font-extrabold text-base cursor-pointer" title="Más grande">A+</button>
           <span id="rev-escala-texto" class="text-[11px] font-bold text-sky-800 w-9 text-right">160%</span>
         </div>
@@ -2608,7 +2617,7 @@
     }
 
     function aplicarEstadoHoja(est) {
-      revision = { activo: false, escala: (est.rev && est.rev.escala) || REV_ESCALA_DEFECTO };
+      revision = { activo: false, escala: Math.min(REV_ESCALA_MAX, (est.rev && est.rev.escala) || REV_ESCALA_DEFECTO) };
       document.getElementById('tablero-largo').value = est.largo;
       document.getElementById('tablero-ancho').value = est.ancho;
       document.getElementById('tablero-espesor').value = est.espesor;
@@ -3116,8 +3125,8 @@
         selectEl.style.setProperty('--canto-bg', e.color);
         selectEl.style.setProperty('--canto-fg', colorContraste(e.color));
         selectEl.style.setProperty('--canto-tipo', COLOR_TIPO_CANTO[r.tipo] || 'transparent');
-      } else if (r.tipo === 'DELGADO') selectEl.classList.add('text-emerald-700', 'bg-emerald-50/40');
-      else if (r.tipo === 'GRUESO') selectEl.classList.add('text-orange-600', 'bg-orange-50/40');
+      } else if (r.tipo === 'DELGADO') selectEl.classList.add('text-emerald-700');
+      else if (r.tipo === 'GRUESO') selectEl.classList.add('text-orange-600');
       if (r.sinReemplazo) selectEl.classList.add('canto-sin-reemplazo');
       selectEl.title = describirCanto(selectEl.value);
     }
@@ -4316,7 +4325,7 @@ XGRIS SUAV *G - GRIS SUAVE GRUESO`;
        >>> Un clic en una fila la marca completa (otro clic la desmarca). No se puede editar nada.
        >>> El tamaño se puede agrandar de 100% a 400% (REV_ESCALA_MAX).
        ===================================================================== */
-    const REV_ESCALA_MIN = 1, REV_ESCALA_MAX = 4, REV_ESCALA_DEFECTO = 1.6;
+    const REV_ESCALA_MIN = 1, REV_ESCALA_MAX = 3, REV_ESCALA_DEFECTO = 1.6;
     let revision = { activo: false, escala: REV_ESCALA_DEFECTO };
 
     function filaVaciaParaRevision(tr) {
