@@ -399,6 +399,55 @@
     #franja-titulo small { display: block; margin-top: 3px; font-size: clamp(10px, 1.1vw, 13px); font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: rgb(var(--n-200)); text-shadow: none; }
     #franja-relleno { flex: none; width: 150px; }
     @media (max-width: 760px) { #franja-relleno { display: none; } #franja-logo svg { height: 36px; } }
+    /* ---------- Cantos por color ---------- */
+    .etq-color-canto { flex: 1; min-width: 0; font-size: 12px; font-weight: 700; text-transform: uppercase; padding: 3px 8px; border: 1px solid rgb(var(--v-300)); border-radius: 7px; background: #fff; color: rgb(var(--v-900)); outline: none; }
+    .etq-color-canto:focus { box-shadow: 0 0 0 2px rgb(var(--n-400) / .5); }
+    .etq-resultado { min-height: 20px; flex-wrap: wrap; row-gap: 0; }
+    .etq-codigo { font-size: 12px; color: rgb(var(--v-900)); }
+    .etq-codigo i { color: rgb(var(--n-500)); font-size: 10px; margin-right: 2px; }
+    .etq-codigo b { background: rgb(var(--v-100)); padding: 1px 7px; border-radius: 6px; }
+    .etq-desc { font-size: 10.5px; font-weight: 600; color: #64748b; }
+    .etq-ayuda { font-size: 10.5px; color: #94a3b8; font-style: italic; }
+    .etq-msg { font-size: 11px; font-weight: 700; color: #b45309; }
+    .etq-tipo-grupo button:disabled { cursor: not-allowed; }
+    .etq-tipo-grupo button.no { opacity: .35; text-decoration: line-through; }
+    .cs-desc { display: block; font-size: 10px; font-weight: 600; color: #64748b; line-height: 1.2; margin-top: 1px; }
+    .hoja-ojo { font-size: 10px; color: #0284c7; }
+
+    /* ---------- Revisión de medidas (solo lectura) ---------- */
+    .rev-oculto { display: none !important; }
+    .revisar-on { background-color: #ea580c !important; }
+    .rev-contador { padding: 2px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; color: #0369a1; background: #e0f2fe; }
+    .rev-contador.completo { color: #fff; background: #16a34a; }
+    .revisando #bloque-tablero, .revisando #panel-cantos, .revisando #bloque-prioridad-ranura, .revisando #panel-inferior { display: none; }
+    .revisando .escala-tabla { --escala-fuente: var(--rev-escala, 1.6); }
+    .revisando .grid-table { width: max-content; min-width: 100%; table-layout: auto; }
+    .revisando .grid-table th { width: auto !important; }
+    .revisando thead tr:first-child th:nth-child(5), .revisando thead tr:first-child th:nth-child(6),
+    .revisando thead tr:first-child th:nth-child(8), .revisando thead tr:first-child th:nth-child(9),
+    .revisando thead tr:nth-child(2) th:nth-child(n+10):nth-child(-n+15), .revisando thead tr:nth-child(2) th:nth-child(n+18),
+    .revisando tbody td:nth-child(n+10):nth-child(-n+15), .revisando tbody td:nth-child(n+18) { display: none; }
+    .revisando tbody td:nth-child(1) { min-width: calc(2.4rem * var(--rev-escala, 1.6)); }
+    .revisando tbody td:nth-child(2) { min-width: calc(3.2rem * var(--rev-escala, 1.6)); }
+    .revisando tbody td:nth-child(3), .revisando tbody td:nth-child(4) { min-width: calc(5.4rem * var(--rev-escala, 1.6)); }
+    .revisando tbody td:nth-child(5) { min-width: calc(3rem * var(--rev-escala, 1.6)); }
+    .revisando tbody td:nth-child(n+6):nth-child(-n+9) { min-width: calc(8.5rem * var(--rev-escala, 1.6)); }
+    .revisando tbody td:nth-child(16) { min-width: calc(13rem * var(--rev-escala, 1.6)); }
+    .revisando tbody td:nth-child(17) { min-width: calc(10rem * var(--rev-escala, 1.6)); }
+    .revisando #tabla-body input, .revisando #tabla-body select { pointer-events: none; user-select: none; font-weight: 700; }
+    .revisando #tabla-body input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+    .revisando #tabla-body input::-webkit-inner-spin-button, .revisando #tabla-body input::-webkit-outer-spin-button { display: none; }
+    .revisando .escala-tabla select.canto-sel { font-size: calc(0.8rem * var(--escala-fuente)); }
+    .revisando tbody tr { cursor: pointer; }
+    .revisando tbody tr:hover td { background-color: rgb(var(--v-50)); }
+    .revisando tbody tr.rev-vacia { display: none; }
+    .revisando tbody tr.fila-revisada td { background-color: #bbf7d0 !important; }
+    .revisando tbody tr.fila-revisada td:first-child { box-shadow: inset 8px 0 0 #16a34a; }
+    .revisando tbody tr.fila-revisada td:first-child::before { content: '✓ '; color: #15803d; font-weight: 900; }
+    @media print {
+      .revisando tbody tr.fila-revisada td { background-color: #bbf7d0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      #barra-revision { display: none !important; }
+    }
   </style>
 </head>
 <body class="fondo-destello min-h-screen text-slate-700 p-2 sm:p-5">
@@ -526,15 +575,15 @@
             <div class="grid grid-cols-3 gap-2">
               <div>
                 <label class="block text-slate-600 font-semibold mb-1">Dist. (mm)</label>
-                <input type="number" id="m3d-ran-dist" step="0.5" oninput="dibujarPieza3D()" class="w-full bg-white border border-slate-300 rounded-lg px-2 py-1 text-center font-semibold">
+                <input type="number" id="m3d-ran-dist" step="0.1" oninput="dibujarPieza3D()" class="w-full bg-white border border-slate-300 rounded-lg px-2 py-1 text-center font-semibold">
               </div>
               <div>
                 <label class="block text-slate-600 font-semibold mb-1">Prof. (mm)</label>
-                <input type="number" id="m3d-ran-prof" step="0.5" oninput="dibujarPieza3D()" class="w-full bg-white border border-slate-300 rounded-lg px-2 py-1 text-center font-semibold">
+                <input type="number" id="m3d-ran-prof" step="0.1" oninput="dibujarPieza3D()" class="w-full bg-white border border-slate-300 rounded-lg px-2 py-1 text-center font-semibold">
               </div>
               <div>
                 <label class="block text-slate-600 font-semibold mb-1">Esp. (mm)</label>
-                <input type="number" id="m3d-ran-es" step="0.5" oninput="dibujarPieza3D()" class="w-full bg-white border border-slate-300 rounded-lg px-2 py-1 text-center font-semibold">
+                <input type="number" id="m3d-ran-es" step="0.1" oninput="dibujarPieza3D()" class="w-full bg-white border border-slate-300 rounded-lg px-2 py-1 text-center font-semibold">
               </div>
             </div>
             <div id="m3d-resumen" class="bg-white border border-emerald-200 rounded-lg p-2.5 space-y-1 text-[11px] text-slate-700"></div>
@@ -555,13 +604,17 @@
 
   <!-- Modal: lista de cantos de OptiPlanning -->
   <div id="modal-cantos" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl overflow-hidden flex flex-col max-h-[90vh]">
       <div class="px-5 py-3.5 bg-gradient-to-r from-emerald-700 to-emerald-600 text-white flex items-center justify-between">
         <span class="font-bold text-sm"><i class="fa-solid fa-tape mr-2"></i>Lista de cantos de OptiPlanning</span>
         <button type="button" onclick="cerrarModalCantos()" class="w-7 h-7 rounded-full hover:bg-white/20 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div class="p-4 overflow-y-auto">
-        <p class="text-[11px] text-slate-500 mb-3">Escribe el nombre exacto como aparece en OptiPlanning y marca si es <b>DELGADO</b> o <b>GRUESO</b>. Esa clasificación se usa en los metros lineales, el aviso de 70 a 139 mm y las validaciones.</p>
+        <p class="text-[11px] text-slate-500 mb-3">Cada fila es un <b>código de OptiPlanning</b> con su descripción. Marca si es <b>DELGADO</b> o <b>GRUESO</b>: esa clasificación se usa en los metros lineales, el aviso de 70 a 139 mm y las validaciones. El <b>color</b> que escribes en el panel se deduce del código (por ejemplo <b>BLANCO *D</b> y <b>BLANCO *G</b> son el color BLANCO).</p>
+        <div class="flex items-center gap-2 mb-2">
+          <input id="editor-cantos-buscar" type="text" oninput="filtrarEditorCantos(this.value)" placeholder="Buscar por código o descripción…" class="flex-1 border border-slate-300 rounded-lg px-3 py-1.5 text-sm outline-none focus:ring-2 focus:ring-emerald-400">
+          <span id="editor-cantos-contador" class="text-[11px] font-bold text-slate-500 whitespace-nowrap"></span>
+        </div>
         <div id="editor-cantos-filas" class="space-y-2 max-h-[46vh] overflow-y-auto pr-1"></div>
         <div id="editor-cantos-error" class="hidden mt-2 text-xs font-bold text-red-600"></div>
         <button type="button" onclick="agregarFilaEditorCantos()" class="mt-3 px-3 py-1.5 rounded-lg border border-emerald-300 text-emerald-800 text-xs font-bold hover:bg-emerald-50 cursor-pointer"><i class="fa-solid fa-plus mr-1"></i>Agregar canto</button>
@@ -613,7 +666,7 @@
 
   <div id="contenedor-principal" class="max-w-[1680px] mx-auto print-container bg-white rounded-xl shadow-sm border border-emerald-200 p-4 sm:p-6">
     <!-- Encabezado: Barra de Formatos + Ficha del Tablero -->
-    <div class="border-b-2 border-emerald-600 pb-4 mb-5">
+    <div id="bloque-tablero" class="border-b-2 border-emerald-600 pb-4 mb-5">
       <div class="no-print mb-3 bg-white border border-emerald-200 rounded-lg p-2.5 flex flex-wrap items-center justify-between gap-2 shadow-2xs">
         <span class="text-xs font-bold uppercase tracking-wider text-emerald-800 flex items-center gap-1.5">
           <i class="fa-solid fa-vector-square text-orange-500"></i>
@@ -686,6 +739,7 @@
           <button type="button" id="badge-escala-fuente" onclick="ajustarEscalaFuente(0, true)" title="Restablecer 100%" class="px-2.5 py-1.5 bg-white text-emerald-800 border-x border-slate-300 cursor-pointer">100%</button>
           <button type="button" onclick="ajustarEscalaFuente(0.1)" title="Agrandar tamaño" class="px-2.5 py-1.5 hover:bg-slate-200 text-slate-700 cursor-pointer">A+</button>
         </div>
+        <button type="button" id="btn-revisar" onclick="alternarModoRevision()" title="Revisar medidas: solo lectura, un clic marca toda la fila" class="bg-sky-600 hover:bg-sky-700 text-white font-semibold py-1.5 px-3 rounded-md shadow-xs transition-colors flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer"><i class="fa-solid fa-eye"></i> Revisar medidas</button>
       </div>
 
       <div class="flex flex-wrap items-center gap-2.5">
@@ -706,7 +760,7 @@
     <div id="panel-cantos" class="no-print mb-3">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
         <span class="text-xs font-bold uppercase tracking-wider text-emerald-800 flex items-center gap-1.5">
-          <i class="fa-solid fa-tape text-orange-500"></i> Cantos: etiquetas → nombre OptiPlanning
+          <i class="fa-solid fa-tape text-orange-500"></i> Cantos: etiqueta → color → código OptiPlanning
         </span>
         <div class="flex flex-wrap items-center gap-1.5">
           <span class="text-[10.5px] text-slate-500 hidden lg:inline mr-1">En una celda de canto: <b>D</b> delgado · <b>G</b> grueso · <b>1–8</b> etiqueta · <b>Supr</b> vaciar</span>
@@ -722,8 +776,25 @@
     <div class="hidden print:block text-[11px] font-bold text-emerald-800 mb-1">Hoja: <span id="nombre-hoja-print"></span></div>
     <div id="barra-hojas" role="tablist" class="barra-hojas no-print" title="Alt + RePág / AvPág: cambiar de hoja"></div>
 
+    <!-- Revisión de medidas (solo lectura) -->
+    <div id="barra-revision" class="hidden no-print mb-3 rounded-xl border-2 border-sky-300 bg-gradient-to-r from-sky-50 to-white px-3.5 py-2.5 flex flex-wrap items-center gap-x-4 gap-y-2">
+      <span class="text-xs font-extrabold uppercase tracking-wider text-sky-800"><i class="fa-solid fa-eye mr-1.5"></i>Revisión de medidas <span class="normal-case font-semibold tracking-normal text-slate-500">· solo lectura · un clic marca toda la fila</span></span>
+      <span id="rev-contador" class="rev-contador">Revisadas 0 de 0</span>
+      <div class="flex flex-wrap items-center gap-2 ml-auto">
+        <div class="inline-flex items-center gap-1.5 bg-white border border-sky-300 rounded-lg px-2 py-1" title="Tamaño de la tabla en revisión">
+          <button type="button" onclick="ajustarEscalaRevision(-0.2)" class="px-1.5 text-sky-800 font-extrabold cursor-pointer" title="Más pequeño">A−</button>
+          <input type="range" id="rev-rango" min="1" max="4" step="0.1" value="1.6" oninput="fijarEscalaRevision(this.value)" class="w-28 sm:w-40 accent-sky-600">
+          <button type="button" onclick="ajustarEscalaRevision(0.2)" class="px-1.5 text-sky-800 font-extrabold text-base cursor-pointer" title="Más grande">A+</button>
+          <span id="rev-escala-texto" class="text-[11px] font-bold text-sky-800 w-9 text-right">160%</span>
+        </div>
+        <button type="button" onclick="marcarTodasRevisadas(true)" class="px-2.5 py-1 rounded-lg bg-white border border-emerald-300 text-emerald-800 text-[11px] font-bold hover:bg-emerald-50 cursor-pointer"><i class="fa-solid fa-check-double mr-1"></i>Marcar todo</button>
+        <button type="button" onclick="marcarTodasRevisadas(false)" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-slate-600 text-[11px] font-bold hover:bg-slate-100 cursor-pointer"><i class="fa-regular fa-square mr-1"></i>Desmarcar todo</button>
+        <button type="button" onclick="alternarModoRevision(false)" class="px-3 py-1 rounded-lg bg-orange-600 hover:bg-orange-700 text-white text-[11px] font-bold cursor-pointer"><i class="fa-solid fa-eye-slash mr-1"></i>Salir de revisión</button>
+      </div>
+    </div>
+
     <!-- Tabla Principal de Despiece -->
-    <div class="overflow-x-auto rounded-lg border border-emerald-200 escala-tabla">
+    <div id="contenedor-tabla" class="overflow-x-auto rounded-lg border border-emerald-200 escala-tabla">
       <table id="tabla-despiece" class="w-full grid-table text-center text-xs sm:text-sm">
         <thead>
           <tr class="bg-emerald-700 text-white font-bold text-[11px] tracking-wider uppercase">
@@ -796,7 +867,7 @@
     </div>
 
     <!-- Panel Inferior -->
-    <div class="mt-5 pt-4 border-t border-slate-200">
+    <div id="panel-inferior" class="mt-5 pt-4 border-t border-slate-200">
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
         <div class="relative bg-gradient-to-br from-emerald-50 to-white border border-emerald-300 rounded-xl p-4 shadow-xs flex items-center justify-between">
           <span class="absolute top-2.5 right-2.5 text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full border border-emerald-200">Filas: <span id="filas-activas">0</span>/<span id="total-filas">0</span></span>
@@ -837,7 +908,7 @@
           <span class="absolute top-2.5 right-2.5 text-[10px] font-bold bg-orange-500 text-white px-2 py-0.5 rounded-full shadow-2xs">Piezas ran.: <span id="piezas-con-ranura">0</span></span>
           <div>
             <span class="text-[11px] font-extrabold uppercase tracking-wider text-orange-700 block mb-1"><i class="fa-solid fa-ruler-horizontal mr-1 text-orange-500"></i>Ranuras</span>
-            <div class="flex items-baseline gap-1"><span class="text-2xl xl:text-3xl font-extrabold text-orange-600" id="total-metros-ranura">0.00</span><span class="text-xs font-bold text-orange-700">m</span></div>
+            <div class="flex items-baseline gap-1"><span class="text-2xl xl:text-3xl font-extrabold text-orange-600" id="total-metros-ranura">0.0</span><span class="text-xs font-bold text-orange-700">m</span></div>
             <span class="text-[10px] text-slate-500">Piezas × Medida lado ranura</span>
           </div>
           <div class="w-10 h-10 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center text-lg self-end"><i class="fa-solid fa-grip-lines"></i></div>
@@ -1031,6 +1102,7 @@
       validarPrioridadRanuraGlobal();
       regenerarTexturaMadera();
       initInteraccion3D();
+      iniciarRevision();
       renderizarPanelCantos();
       iniciarLibro();
       iniciarTemas();
@@ -1078,6 +1150,7 @@
     }
 
     function eliminarFilaEspecifica(fila) {
+      if (typeof revision !== 'undefined' && revision.activo) return;
       const tbody = document.getElementById('tabla-body');
       const filas = tbody.querySelectorAll('tr');
       if (!fila || filas.length <= 1) return;
@@ -1092,6 +1165,7 @@
     }
 
     function eliminarUltimaFila() {
+      if (typeof revision !== 'undefined' && revision.activo) return;
       const tbody = document.getElementById('tabla-body');
       const ultima = tbody.lastElementChild;
       if (ultima && tbody.querySelectorAll('tr').length > 1) eliminarFilaEspecifica(ultima);
@@ -1516,9 +1590,9 @@
           <td class="p-0.5"><input type="number" min="0" onchange="actualizarTotales(); validarFila(this.closest('tr'))" oninput="actualizarTotales(); validarFila(this.closest('tr'))" class="nav-cell w-full text-center bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 text-slate-800 font-semibold outline-none"></td>
           <td class="p-0.5">${crearSelectLado('perf')}</td>
           <td class="p-0.5">${crearSelectLado('ran')}</td>
-          <td class="p-0.5"><input type="number" step="0.5" ${disAttr} oninput="validarFila(this.closest('tr')); validarPrioridadRanuraGlobal(); actualizarTotales()" class="nav-cell ${disClass} w-full text-center bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 text-slate-700 outline-none"></td>
-          <td class="p-0.5"><input type="number" step="0.5" ${disAttr} oninput="validarFila(this.closest('tr')); validarPrioridadRanuraGlobal(); actualizarTotales()" class="nav-cell ${disClass} w-full text-center bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 text-slate-700 outline-none"></td>
-          <td class="p-0.5"><input type="number" step="0.5" ${disAttr} oninput="validarFila(this.closest('tr')); validarPrioridadRanuraGlobal(); actualizarTotales()" class="nav-cell ${disClass} w-full text-center bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 text-slate-700 outline-none"></td>
+          <td class="p-0.5"><input type="number" step="0.1" ${disAttr} oninput="validarFila(this.closest('tr')); validarPrioridadRanuraGlobal(); actualizarTotales()" class="nav-cell ${disClass} w-full text-center bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 text-slate-700 outline-none"></td>
+          <td class="p-0.5"><input type="number" step="0.1" ${disAttr} oninput="validarFila(this.closest('tr')); validarPrioridadRanuraGlobal(); actualizarTotales()" class="nav-cell ${disClass} w-full text-center bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 text-slate-700 outline-none"></td>
+          <td class="p-0.5"><input type="number" step="0.1" ${disAttr} oninput="validarFila(this.closest('tr')); validarPrioridadRanuraGlobal(); actualizarTotales()" class="nav-cell ${disClass} w-full text-center bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 text-slate-700 outline-none"></td>
           <td class="p-0.5"><input type="text" data-auto-desc1="false" oninput="this.dataset.autoDesc1 = 'false'" class="nav-cell w-full text-left px-2 bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 text-slate-800 font-medium outline-none"></td>
           <td class="p-0.5"><input type="text" class="nav-cell w-full text-left px-2 bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 text-slate-800 font-medium outline-none"></td>
           <td class="p-0.5 text-center bg-orange-50/40"><input type="checkbox" onchange="validarFila(this.closest('tr'))" class="nav-cell w-4 h-4 accent-orange-600 cursor-pointer"></td>
@@ -1548,6 +1622,7 @@
     }
 
     function agregarFila(enfocar = false) {
+      if (typeof revision !== 'undefined' && revision.activo) return;
       const tbody = document.getElementById('tabla-body');
       tbody.insertAdjacentHTML('beforeend', crearFilaHTML(tbody.querySelectorAll('tr').length + 1));
       const ultima = tbody.lastElementChild;
@@ -1557,6 +1632,7 @@
     }
 
     function limpiarTabla() {
+      if (typeof revision !== 'undefined' && revision.activo) return;
       const tbody = document.getElementById('tabla-body');
       tbody.innerHTML = '';
       document.getElementById('prioridad-ranura-global').value = '';
@@ -1602,7 +1678,7 @@
       document.getElementById('total-canto-grueso').textContent = ((mmGrueso / 1000) * FACTOR_MERMA_CANTO).toFixed(2);
       document.getElementById('total-perforaciones').textContent = totalPerf;
       document.getElementById('piezas-con-perforacion').textContent = piezasPerf;
-      document.getElementById('total-metros-ranura').textContent = (mmRanura / 1000).toFixed(2);
+      document.getElementById('total-metros-ranura').textContent = (mmRanura / 1000).toFixed(1);
       document.getElementById('piezas-con-ranura').textContent = piezasRan;
       validarPrioridadRanuraGlobal();
       if (typeof refrescarBadgesHojas === 'function') refrescarBadgesHojas();
@@ -2434,7 +2510,8 @@
         c: Array.from(tr.querySelectorAll('input, select')).map(el => el.type === 'checkbox' ? el.checked : el.value),
         auto: tr.querySelector('td:nth-child(16) input')?.dataset.autoDesc1 === 'true',
         l45: tr.dataset.corte45Lados || '',
-        c45: tr.dataset.corte45Cara || ''
+        c45: tr.dataset.corte45Cara || '',
+        rv: tr.classList.contains('fila-revisada')
       }));
       return {
         largo: document.getElementById('tablero-largo').value,
@@ -2443,11 +2520,13 @@
         refilado: estadoRefilado,
         medidas: medidasRanuraHabilitadas,
         prioridad: document.getElementById('prioridad-ranura-global').value,
+        rev: { activo: revision.activo, escala: revision.escala },
         filas
       };
     }
 
     function aplicarEstadoHoja(est) {
+      revision = { activo: false, escala: (est.rev && est.rev.escala) || REV_ESCALA_DEFECTO };
       document.getElementById('tablero-largo').value = est.largo;
       document.getElementById('tablero-ancho').value = est.ancho;
       document.getElementById('tablero-espesor').value = est.espesor;
@@ -2467,17 +2546,21 @@
           if (el.tagName === 'SELECT' && v !== '' && !Array.from(el.options).some(o => o.value === v)) el.add(new Option(v, v));
           el.value = v;
         });
+        [13, 14, 15].forEach(k => { const r = tr.querySelector(`td:nth-child(${k}) input`); if (r && r.value !== '') r.value = fmtUnDecimal(r.value); });
         tr.querySelectorAll('select[data-tipo="canto"]').forEach(aplicarEstiloCanto);
         const d1 = tr.querySelector('td:nth-child(16) input');
         if (d1) d1.dataset.autoDesc1 = f.auto ? 'true' : 'false';
         if (f.l45) tr.dataset.corte45Lados = f.l45;
         if (f.c45) tr.dataset.corte45Cara = f.c45;
+        if (f.rv) tr.classList.add('fila-revisada');
       });
       if (est.filas.length === 0) for (let i = 0; i < 8; i++) agregarFila(false);
       document.getElementById('prioridad-ranura-global').value = est.prioridad || '';
       document.getElementById('alerta-exportacion').classList.add('hidden');
       actualizarEstadoBotonesFormato();
       revalidarTodo();
+      revision.activo = !!(est.rev && est.rev.activo);
+      aplicarModoRevision();
     }
 
     function estadoHojaNueva(base) {
@@ -2506,7 +2589,7 @@
                ondrop="event.preventDefault(); moverHoja(hojaArrastrada, ${i})" title="Doble clic para renombrar · Arrastra para reordenar">
             <span class="hoja-punto"></span>
             <span class="hoja-nombre">${conSombrero(nombre)}</span>
-            <span class="hoja-badge" data-badge="${i}">0</span>
+            ${(i === libro.activa ? revision.activo : (h.estado && h.estado.rev && h.estado.rev.activo)) ? '<i class="fa-solid fa-eye hoja-ojo" title="Hoja en modo revisión"></i>' : ''}<span class="hoja-badge" data-badge="${i}">0</span>
             ${libro.hojas.length > 1 ? `<button type="button" class="hoja-cerrar" title="Eliminar hoja" onclick="event.stopPropagation(); eliminarHoja(${i})"><i class="fa-solid fa-xmark"></i></button>` : ''}
           </div>`;
       }).join('');
@@ -2780,25 +2863,6 @@
     const NUMEROS_CIRCULO = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧'];
 
     // tipo: 'DELGADO' (*D) o 'GRUESO' (*G). "BLANCO GLOS 1M" no trae sufijo: se asumió GRUESO (1 mm); cámbialo aquí o en "Editar lista".
-    const CANTOS_OPTIPLANNING_DEFECTO = [
-      { nombre: 'BLANCO *D', tipo: 'DELGADO' },
-      { nombre: 'BLANCO *G', tipo: 'GRUESO' },
-      { nombre: 'BLANCO GLOS 1M', tipo: 'GRUESO' },
-      { nombre: 'CAPRI *G', tipo: 'GRUESO' },
-      { nombre: 'CAPRI *D', tipo: 'DELGADO' },
-      { nombre: 'CENIZO *D', tipo: 'DELGADO' },
-      { nombre: 'CENIZO *G', tipo: 'GRUESO' },
-      { nombre: 'NEGRO *D', tipo: 'DELGADO' },
-      { nombre: 'NEGRO *G', tipo: 'GRUESO' },
-      { nombre: 'PERAL *D', tipo: 'DELGADO' },
-      { nombre: 'PERAL *G', tipo: 'GRUESO' },
-      { nombre: 'TAUPE *D', tipo: 'DELGADO' },
-      { nombre: 'TAUPE *G', tipo: 'GRUESO' },
-      { nombre: 'XGRIS *D', tipo: 'DELGADO' },
-      { nombre: 'XGRIS *G', tipo: 'GRUESO' },
-      { nombre: 'XGRIS SUAV *D', tipo: 'DELGADO' },
-      { nombre: 'XGRIS SUAV *G', tipo: 'GRUESO' }
-    ];
 
     function escHTML(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
     const esTipoCanto = (t) => t === 'DELGADO' || t === 'GRUESO';
@@ -2832,14 +2896,6 @@
     const tipoCanto = (valor) => resolverCanto(valor).tipo;
     const exportarCanto = (valor) => resolverCanto(valor).exporta;
 
-    function describirCanto(valor) {
-      if (!valor) return '';
-      const r = resolverCanto(valor);
-      if (r.etiqueta) return r.sinReemplazo
-        ? `${valor}: sin reemplazo (se exporta como "${valor}" y cuenta como ${r.tipo})`
-        : `${valor} → ${r.exporta} (${r.tipo})`;
-      return `${valor} (${r.tipo})`;
-    }
 
     function textoOpcionEtiqueta(e, i) {
       return e.reemplazo ? `${e.reemplazo} ${NUMEROS_CIRCULO[i] || '#' + (i + 1)}` : e.id;
@@ -2890,32 +2946,7 @@
 
     /* ---------- Panel de etiquetas (encima de la tabla) ---------- */
 
-    function aplicarCambioConfigCantos() {
-      sincronizarTiposEtiquetas();
-      guardarConfigCantos();
-      refrescarOpcionesCantos();
-      renderizarPanelCantos();
-      if (typeof programarGuardadoLibro === 'function') programarGuardadoLibro();
-    }
 
-    function asignarReemplazoEtiqueta(id, nombre) {
-      const e = buscarEtiqueta(id);
-      if (!e) return;
-      e.reemplazo = nombre;
-      aplicarCambioConfigCantos();
-    }
-    function quitarReemplazoEtiqueta(id) {
-      const e = buscarEtiqueta(id);
-      if (!e) return;
-      e.reemplazo = '';
-      aplicarCambioConfigCantos();
-    }
-    function fijarTipoEtiqueta(id, tipo) {
-      const e = buscarEtiqueta(id);
-      if (!e || e.reemplazo || !esTipoCanto(tipo)) return;
-      e.tipo = tipo;
-      aplicarCambioConfigCantos();
-    }
     function eliminarEtiquetaCanto(id) {
       if (configCantos.etiquetas.length <= 1) return;
       if (contarUsoEtiqueta(id) > 0) { mostrarBannerEstado('error', `No se puede eliminar "${id}": todavía se usa en ${contarUsoEtiqueta(id)} celda(s). Cámbialas primero (botones → D / → G).`); return; }
@@ -2937,26 +2968,12 @@
         });
       }
       e.reemplazo = '';
+      e.colorCanto = '';
       e.tipo = tipo;
       aplicarCambioConfigCantos();
     }
 
     /* ---------- Editor de la lista de OptiPlanning ---------- */
-    function filaEditorCantoHTML(nombre = '', tipo = 'DELGADO') {
-      return `
-        <div class="flex items-center gap-2 ed-fila">
-          <input type="text" class="ed-nombre flex-1 border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm font-semibold uppercase outline-none focus:ring-2 focus:ring-emerald-400" value="${escHTML(nombre)}" placeholder="NOMBRE EN OPTIPLANNING" maxlength="40">
-          <select class="ed-tipo border border-slate-300 rounded-lg px-2 py-1.5 text-sm font-semibold">
-            <option value="DELGADO" ${tipo === 'DELGADO' ? 'selected' : ''}>DELGADO</option>
-            <option value="GRUESO" ${tipo === 'GRUESO' ? 'selected' : ''}>GRUESO</option>
-          </select>
-          <button type="button" class="w-8 h-8 rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600" title="Quitar de la lista" onclick="this.closest('.ed-fila').remove()"><i class="fa-solid fa-xmark"></i></button>
-        </div>`;
-    }
-    function llenarEditorCantos(lista) {
-      document.getElementById('editor-cantos-filas').innerHTML = lista.map(c => filaEditorCantoHTML(c.nombre, c.tipo)).join('');
-      document.getElementById('editor-cantos-error').classList.add('hidden');
-    }
     function abrirModalCantos() {
       llenarEditorCantos(configCantos.lista);
       document.getElementById('modal-cantos').classList.remove('hidden');
@@ -2969,23 +2986,6 @@
       cont.scrollTop = cont.scrollHeight;
     }
     function restablecerListaCantos() { llenarEditorCantos(CANTOS_OPTIPLANNING_DEFECTO); }
-    function guardarEditorCantos() {
-      const vistos = new Set(), nueva = [];
-      document.querySelectorAll('#editor-cantos-filas .ed-fila').forEach(f => {
-        const nombre = f.querySelector('.ed-nombre').value.trim().toUpperCase().replace(/\s+/g, ' ');
-        const tipo = f.querySelector('.ed-tipo').value;
-        if (nombre && !vistos.has(nombre)) { vistos.add(nombre); nueva.push({ nombre, tipo }); }
-      });
-      if (nueva.length === 0) {
-        const err = document.getElementById('editor-cantos-error');
-        err.textContent = 'La lista no puede quedar vacía.';
-        err.classList.remove('hidden');
-        return;
-      }
-      configCantos.lista = nueva;
-      cerrarModalCantos();
-      aplicarCambioConfigCantos();
-    }
 
     /* =====================================================================
        CANTOS v2: color por etiqueta · etiquetado ON/OFF · cantos por separado
@@ -2996,11 +2996,6 @@
     const PALETA_COLORES_CANTO = ['#bae6fd', '#ddd6fe', '#fbcfe8', '#fef08a', '#99f6e4', '#fecdd3', '#d9f99d', '#e2e8f0'];
     // Migra los colores intensos guardados antes a su versión pastel
     const MAPA_PASTEL = { '#38bdf8': '#bae6fd', '#a78bfa': '#ddd6fe', '#f472b6': '#fbcfe8', '#facc15': '#fef08a', '#2dd4bf': '#99f6e4', '#fb7185': '#fecdd3', '#a3e635': '#d9f99d', '#94a3b8': '#e2e8f0' };
-    const ETIQUETAS_CANTO_DEFECTO = [
-      { id: 'CANTO 1', reemplazo: '', tipo: 'DELGADO', color: PALETA_COLORES_CANTO[0] },
-      { id: 'CANTO 2', reemplazo: '', tipo: 'DELGADO', color: PALETA_COLORES_CANTO[1] },
-      { id: 'CANTO 3', reemplazo: '', tipo: 'DELGADO', color: PALETA_COLORES_CANTO[2] }
-    ];
     const COLOR_TIPO_CANTO = { DELGADO: '#059669', GRUESO: '#ea580c' };
 
     function colorContraste(hex) {
@@ -3009,45 +3004,7 @@
       return lum > 0.6 ? '#0f172a' : '#ffffff';
     }
 
-    function cargarConfigCantos() {
-      const base = () => ({
-        etiquetado: true,
-        lista: CANTOS_OPTIPLANNING_DEFECTO.map(c => ({ ...c })),
-        etiquetas: ETIQUETAS_CANTO_DEFECTO.map(e => ({ ...e }))
-      });
-      try {
-        const d = JSON.parse(localStorage.getItem(STORAGE_CANTOS_KEY));
-        const listaOk = d && Array.isArray(d.lista) && d.lista.length > 0 && d.lista.every(c => c && typeof c.nombre === 'string' && c.nombre.trim() && esTipoCanto(c.tipo));
-        const etqOk = d && Array.isArray(d.etiquetas) && d.etiquetas.length > 0 && d.etiquetas.length <= MAX_ETIQUETAS_CANTO &&
-          d.etiquetas.every(e => e && /^CANTO \d+$/.test(e.id) && typeof e.reemplazo === 'string' && esTipoCanto(e.tipo));
-        if (listaOk && etqOk) {
-          return {
-            etiquetado: d.etiquetado !== false,
-            lista: d.lista.map(c => ({ nombre: c.nombre, tipo: c.tipo })),
-            etiquetas: d.etiquetas.map((e, i) => ({
-              id: e.id, reemplazo: e.reemplazo, tipo: e.tipo,
-              color: /^#[0-9a-fA-F]{6}$/.test(e.color || '') ? (MAPA_PASTEL[e.color.toLowerCase()] || e.color) : PALETA_COLORES_CANTO[(parseInt(e.id.split(' ')[1], 10) - 1) % PALETA_COLORES_CANTO.length]
-            }))
-          };
-        }
-      } catch (e) { /* sin datos guardados */ }
-      return base();
-    }
-    let configCantos = cargarConfigCantos();
 
-    function opcionesCantoHTML() {
-      const base = `
-          <option value="" selected></option>
-          <option value="DELGADO" class="text-emerald-700 font-semibold">DELGADO</option>
-          <option value="GRUESO" class="text-orange-600 font-semibold">GRUESO</option>`;
-      if (!configCantos.etiquetado) return base;   // etiquetado desactivado: solo DELGADO y GRUESO
-      const etiquetas = configCantos.etiquetas.map((e, i) =>
-        `<option value="${escHTML(e.id)}" style="background:${e.color};color:${colorContraste(e.color)}" title="${escHTML(describirCanto(e.id))}">${escHTML(textoOpcionEtiqueta(e, i))}</option>`).join('');
-      const lista = configCantos.lista.map(c => `<option value="${escHTML(c.nombre)}">${escHTML(c.nombre)}</option>`).join('');
-      return `${base}
-          <optgroup label="Etiquetas">${etiquetas}</optgroup>
-          <optgroup label="Lista OptiPlanning">${lista}</optgroup>`;
-    }
 
     // Atajos en una celda de canto: D = DELGADO, G = GRUESO (configurables), 1–8 = CANTO 1…8 (si el etiquetado está activo), Supr/Retroceso = vaciar.
     function manejarTeclaCanto(event, selectEl) {
@@ -3096,73 +3053,11 @@
       return n;
     }
 
-    function renderizarPanelCantos() {
-      const cont = document.getElementById('lista-etiquetas-canto');
-      if (!cont) return;
-      const chk = document.getElementById('chk-etiquetado');
-      if (chk) chk.checked = !!configCantos.etiquetado;
-      const btnMas = document.getElementById('btn-mas-etiqueta');
-      const btnLista = document.getElementById('btn-editar-lista');
-      [btnMas, btnLista].forEach(b => { if (b) b.classList.toggle('opacity-40', !configCantos.etiquetado); });
-      if (btnLista) btnLista.disabled = !configCantos.etiquetado;
-
-      if (!configCantos.etiquetado) {
-        const n = contarCeldasEtiquetadas();
-        cont.innerHTML = `
-          <div class="col-span-full flex flex-wrap items-center gap-2 text-[12px] text-slate-600 bg-white/70 border border-dashed border-emerald-300 rounded-lg px-3 py-2">
-            <i class="fa-solid fa-toggle-off text-emerald-600"></i>
-            <span><b>Etiquetado desactivado.</b> Las celdas de canto solo ofrecen <b class="text-emerald-700">DELGADO</b> y <b class="text-orange-600">GRUESO</b>.</span>
-            ${n > 0 ? `<span class="text-amber-700 font-semibold">${n} celda(s) todavía usan etiquetas o nombres (se siguen exportando bien).</span>
-            <button type="button" class="etq-mini" onclick="pasarTodoAGenerico()">Pasarlas a DELGADO / GRUESO</button>` : ''}
-          </div>`;
-        if (btnMas) btnMas.disabled = true;
-        return;
-      }
-
-      const opcionesLista = configCantos.lista.map(c => `<option value="${escHTML(c.nombre)}">${escHTML(c.nombre)} — ${c.tipo}</option>`).join('');
-      cont.innerHTML = configCantos.etiquetas.map((e, i) => {
-        const entrada = e.reemplazo ? buscarCantoLista(e.reemplazo) : null;
-        const tipo = entrada ? entrada.tipo : e.tipo;
-        const reemplazoFueraDeLista = e.reemplazo && !entrada ? `<option value="${escHTML(e.reemplazo)}" selected>${escHTML(e.reemplazo)} — (fuera de la lista)</option>` : '';
-        const selectorTipo = e.reemplazo
-          ? `<span class="etq-tipo-fijo ${tipo}" title="Clasificación tomada de la lista de OptiPlanning">${tipo}</span>`
-          : `<span class="etq-tipo-grupo" title="Clasificación mientras no tenga reemplazo">
-               <button type="button" class="${e.tipo === 'DELGADO' ? 'on D' : ''}" onclick="fijarTipoEtiqueta('${e.id}', 'DELGADO')">DELGADO</button><button type="button" class="${e.tipo === 'GRUESO' ? 'on G' : ''}" onclick="fijarTipoEtiqueta('${e.id}', 'GRUESO')">GRUESO</button>
-             </span>`;
-        const esUltima = i === configCantos.etiquetas.length - 1 && configCantos.etiquetas.length > 1;
-        return `
-          <div class="etq-card" data-etq="${e.id}">
-            <div class="etq-fila">
-              <span class="etq-id" style="background:${e.color};color:${colorContraste(e.color)}">${conSombrero(e.id)}</span>
-              <select class="etq-select" onchange="asignarReemplazoEtiqueta('${e.id}', this.value)" title="Nombre de OptiPlanning que reemplaza a ${e.id}">
-                <option value="">— sin reemplazo —</option>${reemplazoFueraDeLista}${opcionesLista}
-              </select>
-              <input type="color" class="etq-color" value="${e.color}" oninput="cambiarColorEtiqueta('${e.id}', this.value)" title="Color con el que se pinta ${e.id} en las celdas">
-              <button type="button" class="etq-btn" title="Quitar el reemplazo de ${e.id}" onclick="quitarReemplazoEtiqueta('${e.id}')"><i class="fa-solid fa-eraser"></i></button>
-            </div>
-            <div class="etq-fila etq-fila-2">
-              ${selectorTipo}
-              <span class="etq-uso" data-uso-etq="${e.id}"></span>
-              <span class="etq-acciones">
-                <button type="button" class="etq-mini" title="Pasar todas las celdas de ${e.id} a DELGADO (todas las hojas)" onclick="convertirEtiquetaAGenerico('${e.id}', 'DELGADO')">→ D</button>
-                <button type="button" class="etq-mini" title="Pasar todas las celdas de ${e.id} a GRUESO (todas las hojas)" onclick="convertirEtiquetaAGenerico('${e.id}', 'GRUESO')">→ G</button>
-                ${esUltima ? `<button type="button" class="etq-mini etq-mini-x" title="Eliminar la etiqueta ${e.id} (solo si no se usa)" onclick="eliminarEtiquetaCanto('${e.id}')"><i class="fa-solid fa-trash-can"></i></button>` : ''}
-              </span>
-            </div>
-          </div>`;
-      }).join('');
-      configCantos.etiquetas.forEach(e => {
-        const sel = cont.querySelector(`[data-etq="${e.id}"] .etq-select`);
-        if (sel) sel.value = e.reemplazo || '';
-      });
-      if (btnMas) btnMas.disabled = configCantos.etiquetas.length >= MAX_ETIQUETAS_CANTO;
-      actualizarUsosEtiquetas();
-    }
 
     function agregarEtiquetaCanto() {
       if (configCantos.etiquetas.length >= MAX_ETIQUETAS_CANTO) return;
       const n = Math.max(...configCantos.etiquetas.map(e => parseInt(e.id.split(' ')[1], 10))) + 1;
-      configCantos.etiquetas.push({ id: `CANTO ${n}`, reemplazo: '', tipo: 'DELGADO', color: PALETA_COLORES_CANTO[(n - 1) % PALETA_COLORES_CANTO.length] });
+      configCantos.etiquetas.push({ id: `CANTO ${n}`, colorCanto: '', reemplazo: '', tipo: 'DELGADO', color: PALETA_COLORES_CANTO[(n - 1) % PALETA_COLORES_CANTO.length] });
       aplicarCambioConfigCantos();
     }
 
@@ -3250,7 +3145,7 @@
       else if (item.valor === 'DELGADO' || item.valor === 'GRUESO') chip = `<span class="cs-chip" style="background:${COLOR_TIPO_CANTO[item.valor]};color:#fff">${item.valor}</span>`;
       else chip = `<span class="cs-chip" style="background:#f1f5f9;color:#0f172a;box-shadow:inset 3px 0 0 ${COLOR_TIPO_CANTO[r.tipo]}">${escHTML(item.valor)}</span>`;
       const nombre = r.sinReemplazo ? '<span class="text-amber-600 font-bold">sin reemplazo</span>'
-        : (item.valor === 'DELGADO' || item.valor === 'GRUESO') ? '<span class="text-slate-400">—</span>' : escHTML(r.exporta);
+        : (item.valor === 'DELGADO' || item.valor === 'GRUESO') ? '<span class="text-slate-400">—</span>' : escHTML(r.exporta) + descripcionCantoHTML(r.exporta);
       const neto = item.mm / 1000;
       return { chip, nombre, tipo: r.tipo, lados: item.lados, neto, conMerma: neto * FACTOR_MERMA_CANTO, exporta: r.exporta, valor: item.valor };
     }
@@ -3521,6 +3416,966 @@
       }, true);
     }
 
+    /* =====================================================================
+       CANTOS v3: se escribe el COLOR del canto y el sistema pone el CÓDIGO de OptiPlanning
+       ---------------------------------------------------------------------
+       >>> LISTA DE CÓDIGOS: LISTA_CANTOS_TEXTO (una línea por canto, formato "CÓDIGO - DESCRIPCIÓN").
+           También se edita con el botón "Editar lista OptiPlanning" (panel de cantos).
+       >>> Cada etiqueta (CANTO 1, 2, 3…) guarda: el color escrito (colorCanto), el espesor (tipo)
+           y el código resultante (reemplazo). El código se calcula solo: color + espesor.
+       ===================================================================== */
+    const LISTA_CANTOS_TEXTO = `ACACIA *D - ACACIA KOVA DELGADO
+ACACIA *G - ACACIA KOVA GRUESO
+ACACIA AREN *D - ACACIA ARENA MASISA DELGADO
+ACACIA AREN *G - ACACIA ARENA MASISA GRUESO
+ACERO *D - ACERO NOV DELGADO
+ACUARELA *D - ACUARELA DELGADO
+ACUARELA *G - ACUARELA GRUESO
+AGAVE *G - AGAVE PELIKANO GRUESO
+ALASKA *D - ALASKA DELGADO
+ALASKA *G - ALASKA GRUESO
+ALBA LIN *D - ALBA LINEAL DELGADO
+ALBA LIN *G - ALBA LINEAL GRUESO
+ALMENDRA *D - ALMENDRA DELGADO
+ALMENDRA *G - ALMENDRA GRUESO
+ALUMIN TH *D - ALUMINIO TH DELGADO
+ALUMIN TH *G - ALUMINIO TH GRUESO
+ALUMINIO *D - ALUMINIO DELGADO
+ALUMINIO *G - ALUMINIO GRUESO
+AMARETO *D - AMARETO DELGADO
+AMARETO *G - AMARETO GRUESO
+AMARILLO *D - AMARILLO DELGADO
+AMARILLO *G - AMARILLO GRUESO
+AMAZONAS *D - AMAZONAS DELGADO
+AMAZONAS *G - AMAZONAS GRUESO
+ANTALYA *D - ANTALYA DELGADO KOVA
+ANTALYA *G - ANTALYA VESTO GRUESO
+ARCE *D - ARCE DELGADO
+ARCE *G - ARCE GRUESO
+ARENA TECH*G - ARENA TECH GRUESO
+ARTIKO *D - ARTIKO DELGADO
+ARTIKO *G - ARTIKO NAT, GRUESO
+ARUPO PE *D - ARUPO PELIKANO DELGADO
+ARUPO PE *G - ARUPO PELIKANO GRUESO
+ASERR NORD *D - ASERRADO NORDICO DELGADO
+ASERR NORD *G - ASERRADO NORDICO GRUESO
+AWOURA *D - AWOURA DELGADO
+AWOURA *G - AWOURA KOVA GRUESO
+AZUL ACERO *D - AZUL ACERO DELGADO
+AZUL ACERO *G - AZUL ACERO GRUESO
+AZUL CORAL *D - AZUL CORAL DELGADO
+AZUL LAGO *D - AZUL LAGO KOVA DELGADO
+AZUL LAGO *G - AZUL LAGO GRUESO
+AZUL MEDIT *D - AZUL MEDITERRANEO HISPANOS DELGADO
+AZUL MEDIT *G - AZUL MEDITERRANEO HISPANOS GRUESO
+AZUL PACIF *D - AZUL PACIFICO DELGADO
+AZUL POLY*G - AZUL MARINO TECH GRUESO
+AZUL TH *D - AZUL KOVA DELGADO
+AZUL TH *G - AZUL KOVA GRUESO
+BAVARIA *D - BAVARIA HISPANOS DELGADO
+BAVARIA *G - BAVARIA HISPANOS GRUESO
+BEIGE GLOS 1MM - BEIGE GLOSS GRUESO 1 MM
+BELLOTA *D - BELLOTA DELGADO
+BELLOTA *G - BELLOTA GRUESO
+BLAN SUP MT 1M - SUPER MATE BLANCO GRUESO
+BLANC POL*G - BLANCO POLYLAC GRUESO
+BLANCO *D - BLANCO DELGADO
+BLANCO *G - BLANCO KOVA GRUESO
+BLANCO GLOS 1M - BLANCO GLOSS 1MM GRUESO
+BLANCO LINE *G - BLANCO LINEAL GRUESO
+BLANCO NEV *D - BLANCO NEVADO DELGADO
+BLANCO NEV *G - BLANCO NEVADO GRUESO
+BOSCO *D - BOSCO DELGADO
+BOSQUE *D - BOSQUE DELGADO
+BRONZE *D - BRONZE DELGADO
+BRONZE *G - BRONZE GRUESO
+BUBINGA *G - BUBINGA GRUESO
+BURBUJA *D - BURBUJA DELGADO
+BURBUJA *G - BURBUJA GRUESO
+CADBURY *D - CANTO CADBURY DELGADO
+CADBURY *G - CANTO CADBURY GRUESO
+CANELA MAS *D - CANCELA MASIS DELGADO
+CANYON *D - CANYON DELGADO
+CANYON *G - CANYON GRUESO
+CAOBA *D - CAOBA DELGADO
+CAPRI *G - CAPRI GRUESO
+CAPRI NOV *D - CAPRI NOV DELGADO
+CAPRICIO *D - CAPRICIO DELGADO
+CAPRICIO *G - CAPRICIO GRUESO
+CAPUCH GLOS 1M - CAPUCHINO HIGH GLOSS 1 MM
+CAPUCHINO *D - CAPUCHINO DELGADO
+CAPUCHINO *G - CAPUCHINO GRUESO
+CARAMEL *D - CARAMEL DELGADO
+CARAMEL *G - CARAMEL GRUESO
+CARAMELO *D - CARAMELO DELGADO
+CARAMELO G - CARAMELO GRUESO
+CARBON *D - CARBON PELIKANO
+CARVALO *D - CARVALO DELGADO
+CARVALO *G - CARVALO GRUESO
+CASTAÑO *D - CASTAÑO DELGADO
+CASTAÑO *G - CASTAÑO GRUESO
+CASTAÑO BLAN *D - CASTAÑO BLANCO DELGADO
+CASTAÑO BLAN *G - CASTAÑO BLANCO GRUESO
+CASTAÑO LIN *D - CASTAÑO LINEAL DELGADO
+CASTAÑO LIN *G - CASTAÑO LINEAL GRUESO
+CATANIA *D - CATANIA DELGADO
+CATANIA *G - CATANIA GRUESO
+CEDRO NOV *D - CEDRO NOVOPAN DELGADO
+CEDRO NOV *G - CEDRO NOVOPAN GRUESO
+CEDRO TH *D - CEDRO HISPANOS DELGADO
+CEDRO TH *G - CEDRO HISPANOS GRUESO
+CEDRO VES *D - CEDRO VESTO DELGADO
+CEDRO VES *G - CEDRO VESTO GRUESO
+CELE POLY*G - CELESTE TECH GRUESO
+CEMENTO *D - CEMENTO DELGADO
+CEMENTO *G - CEMENTO GRUESO
+CENDRA ESC *D - CENDRA ESC. DELGADO
+CENDRA ESC *G - CENDRA ESCANDINAVO GRUESO
+CENIZA MAT *D - CENIZA MATE NOVOPAN KOVA DELGADO
+CENIZA MAT *G - CENIZA MATE NOVOPAN KOVA GRUESO
+CENIZO *D - CENIZO DELGADO
+CENIZO *G - CENIZO GRUESO
+CEREZO MAS *D - CEREZO MASISA DELGADO
+CEREZO MAS *G - CEREZO MASISA GRUESO
+CEREZO NOV *D - CEREZO NOVOPAN DELGADO
+CEREZO NOV *G - CEREZO NOVOPAN GRUESO
+CEREZO TH *D - CEREZO HISPANOS DELGADO
+CEREZO TH *G - CEREZO HISPANOS GRUESO
+CHAMPAN *D - CHAMPAN DELGADO
+CHIAVENA *D - CHIAVENA NOGAL DELGADO KOVA
+CHIAVENA *G - CHIAVENA NOGAL GRUERO KOVA
+CHOCOLATE *D - CHOCOLATE DELGADO
+CHOCOLATE *G - CHOCOLATE GRUESO
+COIGUE *D - COIGUE DELGADO
+COIGUE *G - COIGUE GRUESO
+COIGUE CHO *D - COIGUE CHOCOLATE DELGADO
+COIGUE CHO *G - COIGUE CHOCOLATE GRUESO
+CONCRE MTR *D - CONCRETO METRO NATUR MASISA DELGADO
+CONCRE MTR *G - CONCRETO METRO NATUR MASISA GRUESO
+CORAL *D - CORAL NOVOPAN DELGADO
+CORAL *G - CORAL NOVOPAN GRUESO
+COÑAC *D - COÑAC DELGADO NOVOPAN
+COÑAC *G - COÑAC GRUESO
+CROMA *D - CROMA KOVA DELGADO
+CROMA *G - CROMA KOVA GRUESO
+CUBOS *D - CUBOS DELGADO
+CUBOS *G - CUBOS GRUESO
+CUMBRE *D - CUMBRE MASISA DELGADO
+CUMBRE *G - CUMBRE MASISA GRUESO
+DELGADO - DELGADO
+DELGADO CLIENTE - DELGADO CANTO CLIENTE
+DELGADO E.RPJ - DELGADO RPJ
+DOLCETTO *D - DOLCETTO DELGADO
+DOLCETTO *G - DOLCETTO GRUESO
+DUNA *D - DUNA NOVOPAN KOVA DELGADO
+DUNA *G - DUNA GRUESO
+DUQUESA *D - DUQUESA DELGADO
+DUQUESA *G - DUQUESA GRUESO
+ENCINA *D - ENCINA DELGADO
+ENIGMA *D - ENIGMA DELGADO
+ENTAB NAT *D - ENTABLADO NATURAL DELGADO
+ENTAB NAT *G - ENTABLADO NATURAL GRUESO
+EOLO KOVA *D - EOLO KOVACANTO DELGADO
+EOLO KOVA *G - EOLO KOVACANTO GRUESO
+ESPRESSO *D - ESPRESSO DELGADO
+ESPRESSO *G - ESPRESSO GRUESO
+FIESTA *D - FIESTA HISPANOS KOVA DELGADO
+FIESTA *G - FIESTA HISPANOS KOVA GRUESO
+FLOR TEXT *D - FLOR TEXTIL DELGADO
+FLOR TEXT *G - FLOR TEXTIL GRUESO
+FLORESTA *D - FLORESTA DELGADO
+FLORESTA *G - FLORESTA GRUESO
+FOGON *D - FOGON KOVA DELGADO
+FOGON *G - FOGON KOVA GRUESO
+FRESNO *D - FRESNO DELGADO
+FRESNO *G - FRESNO GRUESO
+FRESNO EUR *D - FRESNO EUROPEO DELGADO
+FRESNO EUR *G - FRESNO EUROPEO GRUESO
+FRESNO HUM *D - FRESNO HUMO DELGADO
+FRESNO HUM *G - FRESNO HUMO GRUESO
+FUCSIA *D - FUCSIA DELGADO
+FUCSIA *G - FUCSIA GRUESO
+FUME *D - FUME KOVA DELGADO
+FUME *G - FUME KOVA GRUESO
+GRUESO - GRUESO
+GRUESO CLIENTE - GRUESO CANTO CLIENTE
+GRUESO E.RPJ - GRUESO RPJ
+HABANA *D - HABANA DELGADO
+HABANA *G - HABANA GRUESO
+HABANO *D - HABANO NOVOPAN DELGADO
+HABANO *G - HABANO NOVOPAN GRUESO
+HAYA *G - HAYA GRUESO
+HAYA CATE *D - HAYA CATE. DELGADO
+HAYA CATE *G - HAYA CATEDRAL MASISA KOVA GRUESO
+HAYA HIS *D - HAYA HISPANOS DELGADO
+HAYA NAT *D - HAYA NAT. DELGADO
+HAYA NAT *G - HAYA NAT. GRUESO
+HEXAGON *D - HEXAGON DELGADO
+IBIZA *D - IBIZA KOVA DELGADO
+IBIZA *G - IBIZA PELIKANO GRUESO
+ICARO *D - ICARO DELGADO
+ICARO *G - ICARO GRUESO
+ISHPINGO *D - ISHPINGO DELGADO
+ISHPINGO *G - ISHPINGO GRUESO
+JEREZ *D - JEREZ DELGADO
+LABERITNO *G - LABERINTO GRUESO
+LARICE EXPR *D - LARICE EXPRES DELGADO
+LARICINA *D - LARICINA DELGADO
+LARICINA *G - LARICINA GRUESO
+LEGNO *D - LEGNO DELGADO
+LEGNO *G - LEGNO GRUESO
+LILA FLORAL *D - LILA FLORAL KOVA DELGADO
+LILA FLORAL *G - LILA FLORAL KOVA GRUESO
+LILA VESTO *D - LILA KOVA DELGADO
+LILA VESTO *G - LILA GRUESO
+LINO *D - LINO DELGADO
+LINO *G - LINO GRUESO
+LINO SOFT *D - LINO SOFT MASISA DELGADO
+LINO SOFT *G - LONO SOFT MASISA GRUESO
+LINOZA CINZ *D - LINOZA CINZA DELGADO
+LINOZA CINZ *G - LINOZA GRUESO
+MACCHIATO *D - MACCHIATO DELGADO
+MACCHIATO *G - MACCHIATO GRUESO
+MAGENTA *D - MAGENTA DELGADO
+MAGENTA *G - MAGENTA GRUESO
+MAGMA *D - MAGMA DELGADO
+MAGMA *G - MAGMA GRUESO
+MAJUELO *D - MAJUELO DELGADO
+MAJUELO *G - MAJUELO GRUESO
+MALLORCA *G - MALLORCA HISPANOS GRUESO
+MALLORCA TH *D - MALLORCA DELGADO HISPANOS
+MANGO *D - MANGO NOVOPAN DELGADO
+MANGO *G - MANGO NOVOPAN GRUESO
+MANZANO *D - MANZANO DELGADO
+MANZANO *G - MANZANO GRUESO
+MAPLE *D - MAPLE DELGADO
+MAPLE *G - MAPLE GRUESO
+MAPLE GRAV *D - MAPLE GRAVA MASISA DELGADO
+MAPLE GRAV *G - MAPLE GRAVA MASISA GRUESO
+MARBELLA *D - MARBELLA DELGADO HISPANOS
+MARBELLA *G - MARBELLA GRUESO HISPANOS
+MARFIL *D - MARFIL DELGADO
+MARFIL *G - MARFIL GRUESO
+MARGARITA *D - MARGARITA HISPANOS KOVA DELGADO
+MARGARITA *G - MARGATIRA HISPANOS KOVA GRUESO
+MARMOL NEV *D - MARMOL NEVADA DELGADO
+MARMOL NEV *G - MARMOL NEVADA GRUESO
+MARQUINA HIS *D - MARQUINA HISPANOS DELGADO
+MARQUINA HIS *G - MARQUINA HISPANOS GRUESO
+MAÑIO *D - MAÑIO DELGADO
+MENTA *D - MENTA DELGADO
+MENTA *G - MENTA GRUESO
+MIEL *D - MIEL DELGADO
+MIEL *G - MIEL GRUESO
+MIKADO *D - MIKADO DELGADO
+MOKA *D - MOKA DELGADO
+MOKA *G - MOKA GRUESO
+MONACO *D - MONACO DELGADO
+MONACO *G - MONACO GRUESO
+NACAR *D - NACAR NOVOPAN DELGADO
+NACAR *G - NACAR NOVOPAN GRUESO
+NARANJA *D - NARANJA DELGADO
+NARANJA *G - NARANJA KOVA GRUESO
+NEBULA *D - NEBULA DELGADO
+NEBULA *G - NEBULA GRUESO
+NEGRO *D - NEGRO DVP DELGADO
+NEGRO *G - NEGRO DVP GRUESO
+NEGRO GLOS 1MM - NEGRO GLOSS (G) 1MM KOVA
+NEGRO LINE *D - NEGRO LINEAL DELGADO
+NEGRO POL*G - NEGRO POLYLAC GRUESO
+NEGRO TECH*G - NEGRO TECH GRUESO
+NIEBLA *D - NIEBLA DELGADO
+NIEBLA *G - NIEBLA NOVOPAN KOVA GRUESO
+NOCE MILAN *D - NOCE MILANO DELGADO
+NOCE MILAN *G - NOCE MILANO GRUESO
+NOG.VERONA*D - NOGAL VERONA TH DELGADO
+NOG.VERONA*G - NOGAL VERONA TH GRUESO
+NOGAL AFRIC *D - NOGAL AFRICANO KOVA MASISA DELGADO
+NOGAL AFRIC *G - NOGAL AFRICANO KOVA MASISA GRUESO
+NOGAL CENIZA D - NOGAL CENIZA DELGADO
+NOGAL CENIZA G - NOGAL CENIZA GRUESO
+NOGAL TERR *D - NOGAL TERRACOTA DELGADO
+NOGAL TERR *G - NOGAL TERRACOTA GRUESO
+NOIR *D - NOIR DELGADO
+NOIR *G - NOIR GRUESO
+NOUGAT * G - NOUGAT VESTO GRUESO
+NOUGAT *D - NOUGAT DELGADO KOVA
+OCEANO *G - OCEANO GRUESO
+OCEANO NOV *D - OCEANO NOVOPAN DELGADO
+OLIVO MAT *D - OLIVO MATTE DELAGO
+OLIVO MAT *G - OLIVO MATTE KOVA GRUESO
+OLMO ALPI *D - OLMO ALPINO MASISA DELGADO
+OLMO ALPI *G - OLMO ALPINO MASISA GRUESO
+OLMO GRIS *D - OLMO GRIS DELGADO
+OLMO GRIS *G - OLMO GRIS GRUESO
+OLMO MATE *D - OLMO MATE DELGADO
+OLMO MATE *G - OLMO MATE GRUESO
+OLMO PARDO *D - OLMO PARDO DELGADO
+OLMO PARDO *G - OLMO PARDO GRUESO
+ONIX *D - ONIX DELGADO
+ONIX *G - ONIX NOVOPAN KOVA
+ORIGEN ANDI *D - ORIGEN ANDINO DELGADO
+ORIGEN ANDI *G - ORIGEN ANDINO GRUESO
+OTOÑAL *D - OTOÑAL HISPANOS KOVA DELGADO
+OTOÑAL *G - OTOÑAL HISPANOS KOVA GRUESO
+OTOÑO *D - OTOÑO MADERBA DELGADO
+OTOÑO *G - OTOÑO MADERBA GRUESO
+PANDORA *D - PADORA DELGADO
+PANDORA *G - PANDORA GRUESO
+PANELA PE *D - PANELA PELIKANO DELGADO
+PANELA PE *G - PANELA PELIKANO GRUESO
+PERAL *D - PERAL DELGADO
+PERAL *G - PERAL GRUESO
+PERILLO *D - PERILLO DELGADO
+PERILLO *G - PERILLO GRUESO
+PIETRA FUCS *D - PIETRA FUCSIA KOVA DELGADO
+PIETRA FUCS *G - PIETRA FUCSIA KOVA GRUESO
+PIETRA HIS *D - PIETRA CASPIO HISPANOS DELGADO
+PIETRA HIS *G - PIETRA CASPIO HISPANOS GRUESO
+PINO *D - PINO DELGADO
+PINO *G - PINO GRUESO
+PLOMO *D - PLOMO DELGADO
+PLOMO *G - PLOMO GRUESO
+POLAR *D - POLAR HISPANOS KOVA DELGADO
+POLAR *G - POLAR HISPANOS KOVA GRUESO
+RAULI *D - RAULI DELGADO
+RAULI *G - RAULI GRUESO
+ROB RUST *D - ROBLE RUSTICO KOV DELGADO
+ROB RUST *G - ROBLE RUSTICO KOVA GRUESO
+ROBL AHUMAD *G - ROBLE AHUMADO CAMPLAS
+ROBL CANELA *D - ROBLE CANELA DELGADO
+ROBL CANELA *G - ROBLE CANELA GRUESO
+ROBLE AMER *D - ROBLE AMERICANO DELGADO
+ROBLE AMER *G - ROBLE AMERICANO KOVA GRUESO
+ROBLE ANTR *D - ROBLE ANTRACITA DELGADO
+ROBLE ANTR *G - ROBLE ANTRACITA GRUESO
+ROBLE BURA *D - ROBLE BURALO KOVA DELGADO
+ROBLE BURA *G - ROBLE BURALO KOVA GRUESO
+ROBLE CAFE *D - ROBLE CAFE DELGADO
+ROBLE CAFE *G - ROBLE CAFE GRUESO
+ROBLE CAVA *D - ROBLE CAVA VESTO KOVA DELGADO
+ROBLE CAVA *G - ROBLE CAVA GRUESO
+ROBLE GRIS *G - ROBLE GRIS GRUESO
+ROBLE GRIS*D - ROBLE GRIS DELGADO
+ROBLE MACA *D - ROBLE MACADAMIA DELGADO
+ROBLE MACA *G - ROBLE MACADAMIA GRUESO
+ROBLE MILA *D - ROBLE MILANO DELGADO
+ROBLE MILA *G - ROBLE MILANO GRUESO
+ROBLE MORO *D - ROBLE MORO DELGADO
+ROBLE PRO *D - ROBLE PROVENZAL VESTO DELGADO
+ROBLE PRO *G - ROBLE PROVENZAL VESTO GRUESO
+ROBLE SANTA *D - ROBLE SANTANA DELGADO
+ROBLE SANTA *G - ROBLE SANTANA GRUESO
+ROJ VIN GLO 1M - ROJO VINO GLOS
+ROJO CLAV *D - ROJO CLAVEL DELGADO
+ROJO CLAV *G - ROJO CLAVEL GRUESO
+ROJO POL*G - ROJO VINO POLYLAC GRUESO
+ROJO SUPER *D - ROJO SUPERPAN DELGADO
+ROJO SUPER *G - ROJO SUPERPAN GRUESO
+ROSADO *D - ROSADO DELGADO
+ROSADO *G - ROSADO GRUESO
+ROSADO BB *G - ROSADO BEBE HISPANOS GRUESO
+ROSADO BEB *D - ROSADO BEBE DELGADO
+ROVERE KEND *D - ROVERE KENDAL KOVA DELGADO
+ROVERE KEND *G - ROVERE KENDAL KOVA GRUESO
+ROVERE MAT *D - REVERE DELGADO
+ROVERE MAT *G - ROVERE GRUESO
+SAHARA *D - SAHARA DELGADO
+SAHARA *G - SAHARA GRUESO
+SANGRIA *D - SANGRIA NOVOPAN KOVA DELGADO
+SANGRIA *G - SANGRIA NOVOPAN KOVA GRUESO
+SAPELI *D - SAPELI DELGADO
+SAPELI *G - SAPELI GRUESO
+SEDA GIOR *D - SEDA GIORNO VESTO DELGADO
+SEDA GIOR *G - SEDA GIORNO VESTO GRUESO
+SEDA NOT *D - SEDA NOTE DELGADO
+SEDA NOT *G - SEDA NOTE GRUESO
+SELVA *D - SELVA DELGADO
+SELVA *G - SELVA GRUESO
+SIBERIA *D - SIBERIA TABLEROS HISPANOS DELGADO
+SIBERIA *G - SIBERIA TABLEROS HISPANOS GRUESO
+SIENA *D - SIENA NATURAL DELGADO
+SIENA *G - SIENA KOVA GRUESO
+SIERRA *D - SIERRA MASISA DELGADO
+SIERRA *G - SIERRA MASISA GRUESO
+SOMBRA *D - SOMBRA DELGADO
+SOMBRA *G - SOMBRA GRUESO
+SONOMA *D - SONOMA DELGADO
+SONOMA *G - SONOMA GRUESO
+TAMARINDO *D - TAMARINDO DELGADO
+TAUPE *D - TAUPE DELGADO
+TAUPE *G - TAUPE GRUESO
+TAUPE HIS *D - TAUPE HISPANOS DELGADO
+TECA ITALIA *D - TECA ITALIA DELGADO
+TECA ITALIA *G - TECA ITALIA GRUESO
+TEKA ARTICO *D - TEKA ARTICO DELGADO
+TEKA ARTIKO *G - TEKA ARTIKO KOVA VESTO GRUESO
+TEKA LIMO *D - TEKA LIMO KOVA DELGADO
+TEKA LIMO *G - TEKA LIMO KOVA GRUESO
+TELLURIAN *D - TELLURIAN KOVA DELGADO
+TELLURIAN *G - TELLURIAN KOVA GRUESO
+TERRAC HIS *D - TERRACOTA HISPANOS DELGADO
+TERRAC HIS *G - TERRACOTA HISPANOS GRUESO
+TEXAS *D - TEXAS HIS DELGADO
+TEXAS *G - TEXAS HIS GRUESO
+TEXTIL CELT *D - TEXTIL CELTA KOVA DELGADO
+TEXTIL CELT *G - TEXTIL CELTA KOVA GRUESO
+TEXTIL LUSO *D - TEXTIL LUSO DELGADO
+TEXTIL LUSO *G - TEXTIL LUSO GRUESO
+TEXTIL NORD *D - TEXTIL NORDICO KOVA DELGADO
+TEXTIL NORD *G - TEXTIL NORDICO KOVA GRUESO
+TOFFE VES *D - TOFFEE VESTO DELGADO
+TOFFE VES *G - TOFFEE VESTO GRUESO
+TOSCANA *D - TOSCANA DELGADO
+TOSCANA *G - TOSCANA GRUESO
+TWEED *D - TWEED MASISA DELGADO
+TWEED *G - TWEED MASISA GRUESO
+VALLE *D - VALLE NM MASISA DELGADO
+VALLE *G - VALLE GRUESO
+VER LIMO TH *D - VERDE LIMON HISPANO DELGADO
+VER LIMO TH *G - VERDE LIMON HISPANO GRUESO
+VERD JADE *D - VERDE JADE VESTO DELGADO
+VERD JADE *G - VERDE JADE VESTO GRUESO
+VERDE CORAL *G - VERDE CORAL GRUESO
+VERDE GLAC *D - VERDE GLACIAR KOVA DELGADO
+VERDE LIMA *D - VERDE LIMA HISPANOS DELGADO
+VERDE LIMA G - VERDE LIMA HISPANOS GRUESO
+VERDE LIMON *D - VERDE LIMON DELGADO
+VERDE LIMON *G - VERDE LIMON GRUESO
+VERDE POL*G - VERDE AGUA POLYLAC GRUESO
+VERDE SENDA *D - VERDE SENDA HISPANOS DELGADO
+VICENZA H *D - VICENZA OAK HISPANOS DELGADO
+VICENZA H *G - VICENZA OAK HISPANOS GRUESO
+VIGUERA *D - VIGUERA DELGADO
+VIGUERA *G - VIGUERA GRUESO
+VIOLETA *D - VIOLETA T.H DELGADO
+VIOLETA *G - VIOLETA TH GRUESO
+VULCANO *D - VULCANO DELGADO
+VULCANO *G - VULCANO GRUESO
+WENGUE *D - WENGUE DELGADO
+WENGUE *G - WENGUE GRUESO
+WENGUE VES *D - WENGUE VESTO DELGADO
+WHISKY OAK *D - WHISKY OAK DELGADO
+WHISKY OAK *G - WHISKY OAK GRUESO
+WHITE CHIC *D - WHITE CHIC NOVOPAN KOVA DELGADO
+WHITE CHIC *G - WHITE CHIC NOVOPAN KOVA GRUESO
+X GALAXY *D - GALAXY DELGADO
+X GALAXY *G - GALAXY GRUESO
+X GARDEN H *D - GARDEN OAK HISPANOS DELGADO
+X GARDEN H *G - GARDEN OAK HISPANOS GRUESO
+X GRES *D - GRES DELGADO
+X GRES *G - GRES GRUESO
+XDAMASCO *D - DAMASCO TH DELGADO
+XDAMASCO *G - DAMASCO GRUESO TH
+XDELF AREN *D - DELFIN ARENA HISPANOS DELGADO
+XDELF AREN *G - DELFIN ARENA HISPANOS GRUESO
+XGALES *D - GALES NOVOPAN DELGADO
+XGALES *G - GALES NOVOPAN GRUESO
+XGLACIAL *D - KOVACANTO GLACIAL DELGADO
+XGLACIAL *G - KOVACANTO GLACIAL GRUESO
+XGRAY *D - KOVANTO PRUEBA
+XGRIS *D - XGRIS DELGADO
+XGRIS *G - XGRIS GRUESO
+XGRIS CLAR *D - GRIS CLARO DELGADO
+XGRIS CLAR *G - GRIS CLARO GRUESO
+XGRIS GLOS *G - HIGH GLOSS GRIS GRUESO
+XGRIS GRAF *D - GRIS GRAFITO DELGADO
+XGRIS GRAF *G - GRIS GRAFITO GRUESO
+XGRIS HUM *D - GRIS HUMO VESTO DELGADO
+XGRIS HUM *G - GRIS HUMO VESTO GRUESO
+XGRIS SUAV *D - GRIS SUAVE DELGADO
+XGRIS SUAV *G - GRIS SUAVE GRUESO`;
+
+    function tipoDeCodigoCanto(codigo, desc) {
+      const c = String(codigo).trim().toUpperCase();
+      if (/^DELGADO\b/.test(c)) return 'DELGADO';
+      if (/^GRUESO\b/.test(c)) return 'GRUESO';
+      if (/(\*\s*D|\sD)$/.test(c)) return 'DELGADO';
+      if (/(\*\s*G|\sG)$/.test(c)) return 'GRUESO';
+      if (/\s1\s?MM?$/.test(c)) return 'GRUESO';              // GLOSS de 1 mm
+      const d = String(desc || '').toUpperCase();
+      if (/GRUES|GRUERO/.test(d)) return 'GRUESO';
+      if (/DELGAD|DELAGO/.test(d)) return 'DELGADO';
+      return 'GRUESO';
+    }
+
+    // "ACACIA AREN *D" y "ACACIA AREN *G" comparten el color "ACACIA AREN".
+    function colorDeCodigoCanto(codigo) {
+      const c = String(codigo).trim().toUpperCase();
+      const g = c.match(/^(DELGADO|GRUESO)\b\s*(.*)$/);
+      if (g) return '(' + (g[2].trim() || 'GENÉRICO') + ')';
+      return c.replace(/\s*\*\s*[DG]$/, '').replace(/\s+[DG]$/, '').replace(/\s+1\s?MM?$/, '').trim() || c;
+    }
+
+    const limpiarDescripcionCanto = (d) => String(d || '').replace(/\b(DELGADO|DELAGO|GRUESO|GRUERO)\b/g, '').replace(/\s+/g, ' ').trim();
+
+    function parsearListaCantos(texto) {
+      const vistos = new Set(), lista = [];
+      String(texto).split(/\r?\n/).forEach(linea => {
+        const l = linea.trim();
+        if (!l) return;
+        const i = l.indexOf(' - ');
+        const nombre = (i >= 0 ? l.slice(0, i) : l).trim();
+        const descripcion = i >= 0 ? l.slice(i + 3).trim() : '';
+        if (!nombre || vistos.has(nombre)) return;
+        vistos.add(nombre);
+        lista.push({ nombre, descripcion, tipo: tipoDeCodigoCanto(nombre, descripcion), color: colorDeCodigoCanto(nombre) });
+      });
+      return lista;
+    }
+
+    const CANTOS_OPTIPLANNING_DEFECTO = parsearListaCantos(LISTA_CANTOS_TEXTO);
+    const ETIQUETAS_CANTO_DEFECTO = [
+      { id: 'CANTO 1', colorCanto: '', reemplazo: '', tipo: 'DELGADO', color: PALETA_COLORES_CANTO[0] },
+      { id: 'CANTO 2', colorCanto: '', reemplazo: '', tipo: 'DELGADO', color: PALETA_COLORES_CANTO[1] },
+      { id: 'CANTO 3', colorCanto: '', reemplazo: '', tipo: 'DELGADO', color: PALETA_COLORES_CANTO[2] }
+    ];
+
+    function cargarConfigCantos() {
+      const defecto = () => ({
+        version: 2, etiquetado: true,
+        lista: CANTOS_OPTIPLANNING_DEFECTO.map(c => ({ ...c })),
+        etiquetas: ETIQUETAS_CANTO_DEFECTO.map(e => ({ ...e }))
+      });
+      try {
+        const d = JSON.parse(localStorage.getItem(STORAGE_CANTOS_KEY));
+        if (!d || !Array.isArray(d.lista) || !Array.isArray(d.etiquetas) || d.etiquetas.length === 0 || d.etiquetas.length > MAX_ETIQUETAS_CANTO) return defecto();
+        const listaOk = d.lista.length > 0 && d.lista.every(c => c && typeof c.nombre === 'string' && c.nombre.trim() && esTipoCanto(c.tipo));
+        const etqOk = d.etiquetas.every(e => e && /^CANTO \d+$/.test(e.id) && typeof e.reemplazo === 'string' && esTipoCanto(e.tipo));
+        if (!listaOk || !etqOk) return defecto();
+        let lista;
+        if (d.version === 2) {
+          lista = d.lista.map(c => ({ nombre: c.nombre, descripcion: c.descripcion || '', tipo: c.tipo, color: c.color || colorDeCodigoCanto(c.nombre) }));
+        } else {
+          // Versión anterior (lista corta): se pasa a la lista completa y se conservan los cantos personalizados.
+          lista = CANTOS_OPTIPLANNING_DEFECTO.map(c => ({ ...c }));
+          d.lista.forEach(c => { if (!lista.some(x => x.nombre === c.nombre)) lista.push({ nombre: c.nombre, descripcion: '', tipo: c.tipo, color: colorDeCodigoCanto(c.nombre) }); });
+        }
+        const etiquetas = d.etiquetas.map(e => {
+          const ent = e.reemplazo ? lista.find(c => c.nombre === e.reemplazo) : null;
+          return {
+            id: e.id, reemplazo: e.reemplazo, tipo: ent ? ent.tipo : e.tipo,
+            colorCanto: (typeof e.colorCanto === 'string' && e.colorCanto) ? e.colorCanto : (ent ? ent.color : ''),
+            color: /^#[0-9a-fA-F]{6}$/.test(e.color || '') ? e.color : PALETA_COLORES_CANTO[(parseInt(e.id.split(' ')[1], 10) - 1) % PALETA_COLORES_CANTO.length]
+          };
+        });
+        return { version: 2, etiquetado: d.etiquetado !== false, lista, etiquetas };
+      } catch (err) { return defecto(); }
+    }
+    let configCantos = cargarConfigCantos();
+
+    /* ---------- Búsqueda de colores ---------- */
+    const normBusqueda = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
+    let indiceColoresCache = null;
+    let datalistColoresLista = false;
+    const mensajesEtiqueta = {};
+
+    function invalidarIndiceCantos() { indiceColoresCache = null; datalistColoresLista = false; }
+
+    function indiceColores() {
+      if (indiceColoresCache) return indiceColoresCache;
+      const mapa = new Map();
+      configCantos.lista.forEach(c => {
+        const key = c.color || c.nombre;
+        const m = mapa.get(key) || { key, norm: normBusqueda(key), variantes: {}, descs: new Set() };
+        if (!m.variantes[c.tipo]) m.variantes[c.tipo] = c;
+        const d = limpiarDescripcionCanto(c.descripcion);
+        if (d) m.descs.add(d);
+        mapa.set(key, m);
+      });
+      mapa.forEach(m => { m.descLabel = Array.from(m.descs).join(' / '); m.descNorm = normBusqueda(m.descLabel); });
+      indiceColoresCache = mapa;
+      return mapa;
+    }
+
+    function buscarColorCanto(texto) {
+      const t = normBusqueda(texto);
+      if (!t) return { estado: 'vacio' };
+      const porCodigo = configCantos.lista.find(c => normBusqueda(c.nombre) === t);
+      if (porCodigo) return { estado: 'ok', key: porCodigo.color || porCodigo.nombre, tipo: porCodigo.tipo };
+      const todos = Array.from(indiceColores().values());
+      const exacto = todos.find(m => m.norm === t);
+      if (exacto) return { estado: 'ok', key: exacto.key };
+      const empiezan = todos.filter(m => m.norm.startsWith(t));
+      if (empiezan.length === 1) return { estado: 'ok', key: empiezan[0].key };
+      if (empiezan.length > 1) return { estado: 'ambiguo', opciones: empiezan.map(m => m.key) };
+      const contienen = todos.filter(m => m.norm.includes(t) || m.descNorm.includes(t));
+      if (contienen.length === 1) return { estado: 'ok', key: contienen[0].key };
+      if (contienen.length > 1) return { estado: 'ambiguo', opciones: contienen.map(m => m.key) };
+      return { estado: 'nada' };
+    }
+
+    function variantesDisponibles(key) {
+      const m = indiceColores().get(key);
+      return m ? Object.keys(m.variantes) : [];
+    }
+    function codigoParaColor(key, tipo) {
+      const m = indiceColores().get(key);
+      if (!m) return null;
+      return m.variantes[tipo] || m.variantes[tipo === 'DELGADO' ? 'GRUESO' : 'DELGADO'] || null;
+    }
+
+    // Color + espesor → código de OptiPlanning de cada etiqueta.
+    function recalcularReemplazosEtiquetas() {
+      configCantos.etiquetas.forEach(e => {
+        if (!e.colorCanto) return;
+        const v = codigoParaColor(e.colorCanto, e.tipo);
+        if (v) { e.reemplazo = v.nombre; e.tipo = v.tipo; }
+        else e.colorCanto = '';   // el color ya no está en la lista: se conserva el último código para no perder la exportación
+      });
+    }
+
+    function renderizarDatalistColores() {
+      if (datalistColoresLista && document.getElementById('dl-colores-canto')) return;
+      let dl = document.getElementById('dl-colores-canto');
+      if (!dl) { dl = document.createElement('datalist'); dl.id = 'dl-colores-canto'; document.body.appendChild(dl); }
+      dl.innerHTML = Array.from(indiceColores().values()).sort((a, b) => a.key.localeCompare(b.key, 'es'))
+        .map(m => `<option value="${escHTML(m.key)}" label="${escHTML(m.descLabel)}"></option>`).join('');
+      datalistColoresLista = true;
+    }
+
+    /* ---------- Cambios de configuración ---------- */
+    function aplicarCambioConfigCantos() {
+      invalidarIndiceCantos();
+      recalcularReemplazosEtiquetas();
+      sincronizarTiposEtiquetas();
+      guardarConfigCantos();
+      refrescarOpcionesCantos();
+      renderizarPanelCantos();
+      if (typeof programarGuardadoLibro === 'function') programarGuardadoLibro();
+    }
+
+    function asignarColorCantoEtiqueta(id, texto) {
+      const e = buscarEtiqueta(id);
+      if (!e) return;
+      const r = buscarColorCanto(texto);
+      if (r.estado === 'vacio') { e.colorCanto = ''; e.reemplazo = ''; delete mensajesEtiqueta[id]; }
+      else if (r.estado === 'ok') { e.colorCanto = r.key; if (r.tipo) e.tipo = r.tipo; delete mensajesEtiqueta[id]; }
+      else if (r.estado === 'ambiguo') {
+        mensajesEtiqueta[id] = `Hay varios colores con "${String(texto).trim()}": ${r.opciones.slice(0, 6).join(', ')}${r.opciones.length > 6 ? '…' : ''}. Escribe un poco más.`;
+      } else mensajesEtiqueta[id] = `No encontré el color "${String(texto).trim()}" en la lista.`;
+      aplicarCambioConfigCantos();
+    }
+
+    // Se mantiene para datos anteriores: asigna un código exacto de la lista.
+    function asignarReemplazoEtiqueta(id, nombre) {
+      const e = buscarEtiqueta(id);
+      if (!e) return;
+      const ent = nombre ? buscarCantoLista(nombre) : null;
+      e.reemplazo = nombre;
+      e.colorCanto = ent ? ent.color : '';
+      if (ent) e.tipo = ent.tipo;
+      delete mensajesEtiqueta[id];
+      aplicarCambioConfigCantos();
+    }
+
+    function quitarReemplazoEtiqueta(id) {
+      const e = buscarEtiqueta(id);
+      if (!e) return;
+      e.colorCanto = '';
+      e.reemplazo = '';
+      delete mensajesEtiqueta[id];
+      aplicarCambioConfigCantos();
+    }
+
+    function fijarTipoEtiqueta(id, tipo) {
+      const e = buscarEtiqueta(id);
+      if (!e || !esTipoCanto(tipo)) return;
+      if (e.colorCanto) { if (!variantesDisponibles(e.colorCanto).includes(tipo)) return; }
+      else if (e.reemplazo) return;
+      e.tipo = tipo;
+      aplicarCambioConfigCantos();
+    }
+
+    function describirCanto(valor) {
+      if (!valor) return '';
+      const r = resolverCanto(valor);
+      const ent = r.exporta ? buscarCantoLista(r.exporta) : null;
+      const desc = ent && ent.descripcion ? ` · ${ent.descripcion}` : '';
+      if (r.etiqueta) return r.sinReemplazo
+        ? `${valor}: sin color asignado (se exporta como "${valor}" y cuenta como ${r.tipo})`
+        : `${valor} → ${r.exporta} (${r.tipo})${desc}`;
+      return `${valor} (${r.tipo})${desc}`;
+    }
+
+    // Las celdas solo ofrecen DELGADO, GRUESO y las etiquetas (si el etiquetado está activo): los códigos se asignan en el panel.
+    function opcionesCantoHTML() {
+      const base = `
+          <option value="" selected></option>
+          <option value="DELGADO" class="text-emerald-700 font-semibold">DELGADO</option>
+          <option value="GRUESO" class="text-orange-600 font-semibold">GRUESO</option>`;
+      if (!configCantos.etiquetado) return base;
+      const etiquetas = configCantos.etiquetas.map((e, i) =>
+        `<option value="${escHTML(e.id)}" style="background:${e.color};color:${colorContraste(e.color)}" title="${escHTML(describirCanto(e.id))}">${escHTML(textoOpcionEtiqueta(e, i))}</option>`).join('');
+      return `${base}
+          <optgroup label="Etiquetas">${etiquetas}</optgroup>`;
+    }
+
+    /* ---------- Panel de etiquetas ---------- */
+    function renderizarPanelCantos() {
+      const cont = document.getElementById('lista-etiquetas-canto');
+      if (!cont) return;
+      const chk = document.getElementById('chk-etiquetado');
+      if (chk) chk.checked = !!configCantos.etiquetado;
+      const btnMas = document.getElementById('btn-mas-etiqueta');
+      const btnLista = document.getElementById('btn-editar-lista');
+      [btnMas, btnLista].forEach(b => { if (b) b.classList.toggle('opacity-40', !configCantos.etiquetado); });
+      if (btnLista) btnLista.disabled = !configCantos.etiquetado;
+
+      if (!configCantos.etiquetado) {
+        const n = contarCeldasEtiquetadas();
+        cont.innerHTML = `
+          <div class="col-span-full flex flex-wrap items-center gap-2 text-[12px] text-slate-600 bg-white/70 border border-dashed border-emerald-300 rounded-lg px-3 py-2">
+            <i class="fa-solid fa-toggle-off text-emerald-600"></i>
+            <span><b>Etiquetado desactivado.</b> Las celdas de canto solo ofrecen <b class="text-emerald-700">DELGADO</b> y <b class="text-orange-600">GRUESO</b>.</span>
+            ${n > 0 ? `<span class="text-amber-700 font-semibold">${n} celda(s) todavía usan etiquetas o nombres (se siguen exportando bien).</span>
+            <button type="button" class="etq-mini" onclick="pasarTodoAGenerico()">Pasarlas a DELGADO / GRUESO</button>` : ''}
+          </div>`;
+        if (btnMas) btnMas.disabled = true;
+        return;
+      }
+
+      renderizarDatalistColores();
+      cont.innerHTML = configCantos.etiquetas.map((e, i) => {
+        const ent = e.reemplazo ? buscarCantoLista(e.reemplazo) : null;
+        const tipo = ent ? ent.tipo : e.tipo;
+        const disp = e.colorCanto ? variantesDisponibles(e.colorCanto) : ['DELGADO', 'GRUESO'];
+        const bloqueaTipo = !e.colorCanto && !!e.reemplazo;
+        const botonTipo = (t, clase) => {
+          const off = bloqueaTipo || !disp.includes(t);
+          return `<button type="button" ${off ? 'disabled' : ''} class="${e.tipo === t ? 'on ' + clase : ''}${off && e.tipo !== t ? ' no' : ''}" title="${off && e.tipo !== t ? 'Este color no existe en ' + t : ''}" onclick="fijarTipoEtiqueta('${e.id}', '${t}')">${t}</button>`;
+        };
+        let resultado;
+        if (mensajesEtiqueta[e.id]) resultado = `<span class="etq-msg"><i class="fa-solid fa-circle-exclamation mr-1"></i>${escHTML(mensajesEtiqueta[e.id])}</span>`;
+        else if (e.reemplazo) resultado = `<span class="etq-codigo"><i class="fa-solid fa-arrow-right"></i> <b>${escHTML(e.reemplazo)}</b></span><span class="etq-desc">${escHTML(ent && ent.descripcion ? ent.descripcion : (e.colorCanto ? '' : 'código manual'))}</span>`;
+        else resultado = `<span class="etq-ayuda">Escribe el color (ej. BLANCO, CAPRI, XGRIS SUAV) y el sistema pondrá el código de OptiPlanning.</span>`;
+        const esUltima = i === configCantos.etiquetas.length - 1 && configCantos.etiquetas.length > 1;
+        return `
+          <div class="etq-card" data-etq="${e.id}">
+            <div class="etq-fila">
+              <span class="etq-id" style="background:${e.color};color:${colorContraste(e.color)}">${conSombrero(e.id)}</span>
+              <input type="text" class="etq-color-canto" list="dl-colores-canto" value="${escHTML(e.colorCanto)}" placeholder="Color del canto…" spellcheck="false"
+                     onchange="asignarColorCantoEtiqueta('${e.id}', this.value)" onkeydown="if(event.key==='Enter'){this.blur();}" title="Escribe el color del canto; el sistema pone el código de OptiPlanning">
+              <input type="color" class="etq-color" value="${e.color}" oninput="cambiarColorEtiqueta('${e.id}', this.value)" title="Color con el que se pinta ${e.id} en las celdas de la tabla">
+              <button type="button" class="etq-btn" title="Quitar el color de ${e.id}" onclick="quitarReemplazoEtiqueta('${e.id}')"><i class="fa-solid fa-eraser"></i></button>
+            </div>
+            <div class="etq-fila etq-resultado">${resultado}</div>
+            <div class="etq-fila etq-fila-2">
+              <span class="etq-tipo-grupo" title="Espesor del canto">${botonTipo('DELGADO', 'D')}${botonTipo('GRUESO', 'G')}</span>
+              <span class="etq-uso" data-uso-etq="${e.id}"></span>
+              <span class="etq-acciones">
+                <button type="button" class="etq-mini" title="Pasar todas las celdas de ${e.id} a DELGADO (todas las hojas)" onclick="convertirEtiquetaAGenerico('${e.id}', 'DELGADO')">→ D</button>
+                <button type="button" class="etq-mini" title="Pasar todas las celdas de ${e.id} a GRUESO (todas las hojas)" onclick="convertirEtiquetaAGenerico('${e.id}', 'GRUESO')">→ G</button>
+                ${esUltima ? `<button type="button" class="etq-mini etq-mini-x" title="Eliminar la etiqueta ${e.id} (solo si no se usa)" onclick="eliminarEtiquetaCanto('${e.id}')"><i class="fa-solid fa-trash-can"></i></button>` : ''}
+              </span>
+            </div>
+          </div>`;
+      }).join('');
+      if (btnMas) btnMas.disabled = configCantos.etiquetas.length >= MAX_ETIQUETAS_CANTO;
+      actualizarUsosEtiquetas();
+    }
+
+    /* ---------- Editor de la lista de OptiPlanning ---------- */
+    function filaEditorCantoHTML(nombre = '', tipo = 'DELGADO', descripcion = '') {
+      return `
+        <div class="flex items-center gap-2 ed-fila">
+          <input type="text" class="ed-nombre w-44 shrink-0 border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm font-semibold uppercase outline-none focus:ring-2 focus:ring-emerald-400" value="${escHTML(nombre)}" placeholder="CÓDIGO OPTIPLANNING" maxlength="40">
+          <input type="text" class="ed-desc flex-1 min-w-0 border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm outline-none focus:ring-2 focus:ring-emerald-400" value="${escHTML(descripcion)}" placeholder="Descripción" maxlength="80">
+          <select class="ed-tipo border border-slate-300 rounded-lg px-2 py-1.5 text-sm font-semibold">
+            <option value="DELGADO" ${tipo === 'DELGADO' ? 'selected' : ''}>DELGADO</option>
+            <option value="GRUESO" ${tipo === 'GRUESO' ? 'selected' : ''}>GRUESO</option>
+          </select>
+          <button type="button" class="w-8 h-8 shrink-0 rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600" title="Quitar de la lista" onclick="this.closest('.ed-fila').remove(); actualizarContadorEditorCantos()"><i class="fa-solid fa-xmark"></i></button>
+        </div>`;
+    }
+    function llenarEditorCantos(lista) {
+      document.getElementById('editor-cantos-filas').innerHTML = lista.map(c => filaEditorCantoHTML(c.nombre, c.tipo, c.descripcion || '')).join('');
+      document.getElementById('editor-cantos-error').classList.add('hidden');
+      const b = document.getElementById('editor-cantos-buscar');
+      if (b) b.value = '';
+      actualizarContadorEditorCantos();
+    }
+    function filtrarEditorCantos(texto) {
+      const t = normBusqueda(texto);
+      document.querySelectorAll('#editor-cantos-filas .ed-fila').forEach(f => {
+        const hay = !t || normBusqueda(f.querySelector('.ed-nombre').value + ' ' + f.querySelector('.ed-desc').value).includes(t);
+        f.classList.toggle('hidden', !hay);
+      });
+      actualizarContadorEditorCantos();
+    }
+    function actualizarContadorEditorCantos() {
+      const el = document.getElementById('editor-cantos-contador');
+      if (!el) return;
+      const total = document.querySelectorAll('#editor-cantos-filas .ed-fila').length;
+      const vis = document.querySelectorAll('#editor-cantos-filas .ed-fila:not(.hidden)').length;
+      el.textContent = vis === total ? `${total} cantos` : `${vis} de ${total} cantos`;
+    }
+    function guardarEditorCantos() {
+      const vistos = new Set(), nueva = [];
+      document.querySelectorAll('#editor-cantos-filas .ed-fila').forEach(f => {
+        const nombre = f.querySelector('.ed-nombre').value.trim().toUpperCase();
+        const descripcion = f.querySelector('.ed-desc').value.trim();
+        const tipo = f.querySelector('.ed-tipo').value;
+        if (nombre && !vistos.has(nombre)) { vistos.add(nombre); nueva.push({ nombre, descripcion, tipo, color: colorDeCodigoCanto(nombre) }); }
+      });
+      if (nueva.length === 0) {
+        const err = document.getElementById('editor-cantos-error');
+        err.textContent = 'La lista no puede quedar vacía.';
+        err.classList.remove('hidden');
+        return;
+      }
+      configCantos.lista = nueva;
+      cerrarModalCantos();
+      aplicarCambioConfigCantos();
+    }
+
+    function descripcionCantoHTML(codigo) {
+      const ent = buscarCantoLista(codigo);
+      return ent && ent.descripcion ? `<small class="cs-desc">${escHTML(ent.descripcion)}</small>` : '';
+    }
+
+    /* =====================================================================
+       MODO REVISIÓN DE MEDIDAS (solo lectura, independiente en cada hoja)
+       ---------------------------------------------------------------------
+       >>> Muestra solo: cantidad, largo, ancho, veta, cantos y descripción.
+       >>> Un clic en una fila la marca completa (otro clic la desmarca). No se puede editar nada.
+       >>> El tamaño se puede agrandar de 100% a 400% (REV_ESCALA_MAX).
+       ===================================================================== */
+    const REV_ESCALA_MIN = 1, REV_ESCALA_MAX = 4, REV_ESCALA_DEFECTO = 1.6;
+    let revision = { activo: false, escala: REV_ESCALA_DEFECTO };
+
+    function filaVaciaParaRevision(tr) {
+      const v = (n) => (tr.querySelector(`td:nth-child(${n}) input`)?.value || '').trim();
+      return v(2) === '' && v(3) === '' && v(4) === '';
+    }
+
+    function aplicarModoRevision() {
+      const cont = document.getElementById('contenedor-principal');
+      const tabla = document.getElementById('contenedor-tabla');
+      if (!cont || !tabla) return;
+      cont.classList.toggle('revisando', revision.activo);
+      tabla.style.setProperty('--rev-escala', revision.escala);
+
+      document.querySelectorAll('#tabla-body input, #tabla-body select').forEach(el => {
+        if (revision.activo) {
+          if (el.tagName === 'INPUT' && !el.readOnly) { el.readOnly = true; el.dataset.revLock = '1'; }
+          el.setAttribute('tabindex', '-1');
+        } else {
+          if (el.dataset.revLock) { el.readOnly = false; delete el.dataset.revLock; }
+          el.removeAttribute('tabindex');
+        }
+      });
+      document.querySelectorAll('#tabla-body tr').forEach(tr => tr.classList.toggle('rev-vacia', revision.activo && filaVaciaParaRevision(tr)));
+
+      if (revision.activo && document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+
+      // Controles que modifican datos: ocultos mientras se revisa.
+      const ocultables = ['[onclick^="agregarFila("]', '[onclick^="eliminarUltimaFila"]', '[onclick^="limpiarTabla"]', '[onclick^="abrirModalAtajos"]',
+        '[onclick^="copiarPortapapelesOptiplanning"]', '#leyenda-atajos'];
+      document.querySelectorAll(ocultables.join(',')).forEach(el => el.classList.toggle('rev-oculto', revision.activo));
+      const bloqueEscala = document.getElementById('badge-escala-fuente')?.parentElement;
+      if (bloqueEscala) bloqueEscala.classList.toggle('rev-oculto', revision.activo);
+
+      const btn = document.getElementById('btn-revisar');
+      if (btn) {
+        btn.innerHTML = revision.activo ? '<i class="fa-solid fa-eye-slash"></i> Salir de revisión' : '<i class="fa-solid fa-eye"></i> Revisar medidas';
+        btn.classList.toggle('revisar-on', revision.activo);
+      }
+      const barra = document.getElementById('barra-revision');
+      if (barra) barra.classList.toggle('hidden', !revision.activo);
+      const rango = document.getElementById('rev-rango');
+      if (rango) rango.value = revision.escala;
+      const etiqueta = document.getElementById('rev-escala-texto');
+      if (etiqueta) etiqueta.textContent = Math.round(revision.escala * 100) + '%';
+      actualizarContadorRevision();
+    }
+
+    function actualizarContadorRevision() {
+      const el = document.getElementById('rev-contador');
+      if (!el) return;
+      const filas = Array.from(document.querySelectorAll('#tabla-body tr')).filter(tr => !filaVaciaParaRevision(tr));
+      const marcadas = filas.filter(tr => tr.classList.contains('fila-revisada')).length;
+      el.textContent = `Revisadas ${marcadas} de ${filas.length}`;
+      el.classList.toggle('completo', filas.length > 0 && marcadas === filas.length);
+    }
+
+    function alternarModoRevision(forzar) {
+      revision.activo = typeof forzar === 'boolean' ? forzar : !revision.activo;
+      aplicarModoRevision();
+      if (typeof renderizarPestanas === 'function') renderizarPestanas();
+      if (typeof programarGuardadoLibro === 'function') programarGuardadoLibro();
+    }
+
+    function fijarEscalaRevision(valor) {
+      const v = Math.round(parseFloat(valor) * 10) / 10;
+      revision.escala = Math.min(REV_ESCALA_MAX, Math.max(REV_ESCALA_MIN, isNaN(v) ? REV_ESCALA_DEFECTO : v));
+      aplicarModoRevision();
+      if (typeof programarGuardadoLibro === 'function') programarGuardadoLibro();
+    }
+    function ajustarEscalaRevision(delta) { fijarEscalaRevision(revision.escala + delta); }
+
+    function marcarTodasRevisadas(marcar) {
+      document.querySelectorAll('#tabla-body tr').forEach(tr => { if (!filaVaciaParaRevision(tr)) tr.classList.toggle('fila-revisada', !!marcar); });
+      actualizarContadorRevision();
+      if (typeof programarGuardadoLibro === 'function') programarGuardadoLibro();
+    }
+
+    function iniciarRevision() {
+      const tbody = document.getElementById('tabla-body');
+      // Revisión: un clic marca o desmarca toda la fila.
+      tbody.addEventListener('click', (e) => {
+        if (!revision.activo) return;
+        const tr = e.target.closest('tr');
+        if (!tr || tr.classList.contains('rev-vacia')) return;
+        tr.classList.toggle('fila-revisada');
+        actualizarContadorRevision();
+        if (typeof programarGuardadoLibro === 'function') programarGuardadoLibro();
+      });
+      // Si una pieza se edita fuera de la revisión, su marca deja de valer.
+      ['input', 'change'].forEach(ev => tbody.addEventListener(ev, (e) => {
+        if (revision.activo) return;
+        const tr = e.target.closest('tr');
+        if (tr) tr.classList.remove('fila-revisada');
+      }));
+      // Seguridad extra: en revisión no se aceptan teclas de edición dentro de la tabla.
+      document.addEventListener('keydown', (e) => {
+        if (!revision.activo) return;
+        const t = e.target;
+        if (t && t.closest && t.closest('#tabla-body')) { e.preventDefault(); e.stopPropagation(); }
+      }, true);
+    }
+
+    /* =====================================================================
+       RANURA: las medidas DIST., PROF. y ES. admiten como máximo UN decimal
+       (en la tabla, en el visor 3D y en lo que se copia a OptiPlanning).
+       ===================================================================== */
+    function fmtUnDecimal(texto) {
+      const t = String(texto === undefined || texto === null ? '' : texto).trim();
+      const n = parseFloat(t);
+      if (t === '' || isNaN(n)) return t;
+      return String(Math.round(n * 10) / 10);
+    }
+
+    function esCasillaMedidaRanura(el) {
+      if (!el || el.tagName !== 'INPUT') return false;
+      if (el.id === 'm3d-ran-dist' || el.id === 'm3d-ran-prof' || el.id === 'm3d-ran-es') return true;
+      const td = el.closest ? el.closest('#tabla-body td') : null;
+      return !!td && td.cellIndex >= 12 && td.cellIndex <= 14;
+    }
+
+    // Mientras se escribe o se pega: el segundo decimal no entra (2.55 → 2.5).
+    document.addEventListener('input', (e) => {
+      const el = e.target;
+      if (!esCasillaMedidaRanura(el)) return;
+      const m = String(el.value).match(/^(-?\d*)\.(\d)\d+$/);
+      if (m) el.value = `${m[1]}.${m[2]}`;
+    }, true);
+    // Al confirmar la casilla: queda con formato limpio.
+    document.addEventListener('change', (e) => {
+      const el = e.target;
+      if (esCasillaMedidaRanura(el) && el.value !== '') el.value = fmtUnDecimal(el.value);
+    }, true);
+
     function mostrarBannerEstado(tipo, texto) {
       const banner = document.getElementById('alerta-exportacion');
       const icono = document.getElementById('icono-alerta-exportacion');
@@ -3597,7 +4452,7 @@
         const veta = (cant !== '' && parseInt(cant, 10) > 0) ? val(4) : '';
         [val(5), val(6), val(7), val(8)].forEach(v => { if (v && resolverCanto(v).sinReemplazo) etiquetasSinReemplazo.add(v); });
         const l1 = exportarCanto(val(5)), l2 = exportarCanto(val(6)), a1 = exportarCanto(val(7)), a2 = exportarCanto(val(8));
-        const perfCant = val(9), perfLado = val(10), ranLado = val(11), ranDist = val(12), ranProf = val(13), ranEs = val(14);
+        const perfCant = val(9), perfLado = val(10), ranLado = val(11), ranDist = fmtUnDecimal(val(12)), ranProf = fmtUnDecimal(val(13)), ranEs = fmtUnDecimal(val(14));
         const desc1 = val(15), desc2 = val(16);
         const corte45 = chk(17), especial = chk(18);
 
