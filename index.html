@@ -454,6 +454,37 @@
       .revisando tbody tr.fila-revisada td { background-color: #bbf7d0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       #barra-revision { display: none !important; }
     }
+    /* ---------- Buscador de cantos ---------- */
+    #buscador-cantos { position: fixed; z-index: 80; display: flex; flex-direction: column; background: #fff; border: 1.5px solid rgb(var(--n-400));
+      border-radius: 12px; box-shadow: 0 18px 40px -12px rgb(var(--sombra) / .55), 0 4px 12px rgba(15, 23, 42, .12); overflow: hidden; }
+    #buscador-cantos.hidden { display: none; }
+    .bc-cab { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; background: linear-gradient(90deg, rgb(var(--v-50)), rgb(var(--n-50))); border-bottom: 1px solid rgb(var(--v-200)); }
+    .bc-titulo { font-size: 11px; font-weight: 800; letter-spacing: .04em; color: rgb(var(--v-900)); }
+    .bc-seg { display: inline-flex; border: 1px solid rgb(var(--v-300)); border-radius: 8px; overflow: hidden; }
+    .bc-seg button { padding: 2px 9px; font-size: 10px; font-weight: 800; color: #64748b; background: #fff; cursor: pointer; }
+    .bc-seg button.on { color: #fff; background: #059669; }
+    .bc-seg button.on[data-t="GRUESO"] { background: #ea580c; }
+    .bc-seg button.hint { box-shadow: inset 0 0 0 2px #fde047; }
+    .bc-lista { overflow-y: auto; overscroll-behavior: contain; }
+    .bc-sec { position: sticky; top: 0; padding: 3px 10px; font-size: 9.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: rgb(var(--v-800)); background: rgb(var(--v-100)); }
+    .bc-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 10px; cursor: pointer; border-bottom: 1px solid #f1f5f9; }
+    .bc-item.activo { background: rgb(var(--n-50)); box-shadow: inset 3px 0 0 rgb(var(--n-500)); }
+    .bc-item.actual .bc-nombre { color: rgb(var(--v-700)); }
+    .bc-txt { min-width: 0; }
+    .bc-nombre { font-size: 13px; font-weight: 800; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bc-nombre mark, .bc-desc mark { background: #fde68a; color: inherit; border-radius: 2px; padding: 0 1px; }
+    .bc-check { color: #16a34a; font-size: 10px; }
+    .bc-desc { font-size: 10.5px; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bc-desc b { color: rgb(var(--v-800)); font-weight: 800; }
+    .bc-tipos { display: inline-flex; gap: 4px; flex: none; }
+    .bc-chip { width: 24px; height: 22px; border-radius: 6px; font-size: 11px; font-weight: 800; color: #64748b; background: #f1f5f9; border: 1px solid #e2e8f0; cursor: pointer; }
+    .bc-chip.D:hover:not(:disabled), .bc-chip.D.pref { color: #fff; background: #059669; border-color: #047857; }
+    .bc-chip.G:hover:not(:disabled), .bc-chip.G.pref { color: #fff; background: #ea580c; border-color: #c2410c; }
+    .bc-chip:disabled { opacity: .3; cursor: not-allowed; text-decoration: line-through; }
+    .bc-vacio { padding: 14px 12px; font-size: 12px; color: #64748b; }
+    .bc-pie { padding: 5px 10px; font-size: 10px; color: #64748b; background: #f8fafc; border-top: 1px solid #e2e8f0; }
+    .bc-pie b { color: #0f172a; }
+    @media print { #buscador-cantos { display: none !important; } }
   </style>
 </head>
 <body class="fondo-destello min-h-screen text-slate-700 p-2 sm:p-5">
@@ -4031,14 +4062,6 @@ XGRIS SUAV *G - GRIS SUAVE GRUESO`;
       });
     }
 
-    function renderizarDatalistColores() {
-      if (datalistColoresLista && document.getElementById('dl-colores-canto')) return;
-      let dl = document.getElementById('dl-colores-canto');
-      if (!dl) { dl = document.createElement('datalist'); dl.id = 'dl-colores-canto'; document.body.appendChild(dl); }
-      dl.innerHTML = Array.from(indiceColores().values()).sort((a, b) => a.key.localeCompare(b.key, 'es'))
-        .map(m => `<option value="${escHTML(m.key)}" label="${escHTML(m.descLabel)}"></option>`).join('');
-      datalistColoresLista = true;
-    }
 
     /* ---------- Cambios de configuración ---------- */
     function aplicarCambioConfigCantos() {
@@ -4141,7 +4164,6 @@ XGRIS SUAV *G - GRIS SUAVE GRUESO`;
         return;
       }
 
-      renderizarDatalistColores();
       cont.innerHTML = configCantos.etiquetas.map((e, i) => {
         const ent = e.reemplazo ? buscarCantoLista(e.reemplazo) : null;
         const tipo = ent ? ent.tipo : e.tipo;
@@ -4154,14 +4176,16 @@ XGRIS SUAV *G - GRIS SUAVE GRUESO`;
         let resultado;
         if (mensajesEtiqueta[e.id]) resultado = `<span class="etq-msg"><i class="fa-solid fa-circle-exclamation mr-1"></i>${escHTML(mensajesEtiqueta[e.id])}</span>`;
         else if (e.reemplazo) resultado = `<span class="etq-codigo"><i class="fa-solid fa-arrow-right"></i> <b>${escHTML(e.reemplazo)}</b></span><span class="etq-desc">${escHTML(ent && ent.descripcion ? ent.descripcion : (e.colorCanto ? '' : 'código manual'))}</span>`;
-        else resultado = `<span class="etq-ayuda">Escribe el color (ej. BLANCO, CAPRI, XGRIS SUAV) y el sistema pondrá el código de OptiPlanning.</span>`;
+        else resultado = `<span class="etq-ayuda">Haz clic y escribe el color (ej. <b>blanco g</b>): el sistema pone el código de OptiPlanning.</span>`;
         const esUltima = i === configCantos.etiquetas.length - 1 && configCantos.etiquetas.length > 1;
         return `
           <div class="etq-card" data-etq="${e.id}">
             <div class="etq-fila">
               <span class="etq-id" style="background:${e.color};color:${colorContraste(e.color)}">${conSombrero(e.id)}</span>
-              <input type="text" class="etq-color-canto" list="dl-colores-canto" value="${escHTML(e.colorCanto)}" placeholder="Color del canto…" spellcheck="false"
-                     onchange="asignarColorCantoEtiqueta('${e.id}', this.value)" onkeydown="if(event.key==='Enter'){this.blur();}" title="Escribe el color del canto; el sistema pone el código de OptiPlanning">
+              <input type="text" class="etq-color-canto" value="${escHTML(e.colorCanto)}" placeholder="Buscar color…" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list"
+                     onfocus="abrirBuscadorCantos('${e.id}', this)" onclick="if(!buscadorCantos.abierto||buscadorCantos.input!==this){abrirBuscadorCantos('${e.id}', this);}"
+                     oninput="entradaBuscadorCantos('${e.id}', this)" onkeydown="teclaBuscadorCantos(event, this)" onblur="alSalirBuscadorCantos(this)"
+                     title="Haz clic y escribe el color (ej. blanco g). Enter elige y pasa a la siguiente etiqueta.">
               <input type="color" class="etq-color" value="${e.color}" oninput="cambiarColorEtiqueta('${e.id}', this.value)" title="Color con el que se pinta ${e.id} en las celdas de la tabla">
               <button type="button" class="etq-btn" title="Quitar el color de ${e.id}" onclick="quitarReemplazoEtiqueta('${e.id}')"><i class="fa-solid fa-eraser"></i></button>
             </div>
@@ -4414,6 +4438,288 @@ XGRIS SUAV *G - GRIS SUAVE GRUESO`;
       const el = e.target;
       if (esCasillaMedidaRanura(el) && el.value !== '') el.value = fmtUnDecimal(el.value);
     }, true);
+
+    /* =====================================================================
+       BUSCADOR DE CANTOS (reemplaza la lista desplegable nativa)
+       ---------------------------------------------------------------------
+       >>> Se abre al hacer clic en el cuadro "Color del canto" de cada etiqueta.
+       >>> Resultados ordenados por relevancia, con la coincidencia resaltada, el código que se va a usar
+           y botones D / G para elegir color + espesor con un solo clic.
+       >>> Sin escribir nada muestra primero los usados recientemente (RECIENTES_CANTOS_MAX).
+       >>> Teclado: ↑ ↓ mover · Enter elegir y pasar a la siguiente etiqueta · Esc cerrar ·
+           terminar con "d" o "g" elige el espesor (ej. "blanco g" → BLANCO *G).
+       ===================================================================== */
+    const STORAGE_RECIENTES_CANTOS_KEY = 'optiplanning_cantos_recientes_v1';
+    const RECIENTES_CANTOS_MAX = 8;
+    let recientesCantos = [];
+    try {
+      const r = JSON.parse(localStorage.getItem(STORAGE_RECIENTES_CANTOS_KEY));
+      if (Array.isArray(r)) recientesCantos = r.filter(x => typeof x === 'string').slice(0, RECIENTES_CANTOS_MAX);
+    } catch (e) { /* sin datos */ }
+
+    const buscadorCantos = { abierto: false, id: null, input: null, items: [], activo: 0, pref: 'DELGADO', hint: null, consulta: '' };
+
+    function registrarRecienteCanto(key) {
+      recientesCantos = [key, ...recientesCantos.filter(k => k !== key)].slice(0, RECIENTES_CANTOS_MAX);
+      try { localStorage.setItem(STORAGE_RECIENTES_CANTOS_KEY, JSON.stringify(recientesCantos)); } catch (e) { /* sin almacenamiento */ }
+    }
+
+    // Índice con los códigos de cada color, para que "delgado" o "blanco *g" también encuentren.
+    function indiceBusquedaCantos() {
+      const idx = indiceColores();
+      if (!idx.__busqueda) {
+        idx.forEach(m => { m.codesNorm = normBusqueda(Object.values(m.variantes).map(v => v.nombre).join(' | ')); });
+        idx.__busqueda = true;
+      }
+      return idx;
+    }
+
+    // "blanco g", "blanco *d", "BLANCO GRUESO" → color "BLANCO" + espesor.
+    function parsearConsultaCanto(texto) {
+      const t = normBusqueda(texto).replace(/[\s*]+$/, '');
+      const m = t.match(/^(.*?)[\s*]+(DELGADO|GRUESO|D|G)$/);
+      if (m && m[1].trim()) return { q: m[1].trim(), tipo: m[2][0] === 'D' ? 'DELGADO' : 'GRUESO', completo: t };
+      return { q: t, tipo: null, completo: t };
+    }
+
+    function puntuarColor(m, q) {
+      if (!q) return 1;
+      const palabras = m.norm.split(' ');
+      const qs = q.split(' ');
+      if (m.norm === q) return 1000;
+      if (m.norm.startsWith(q)) return 800 - Math.min(200, m.norm.length - q.length);
+      if (palabras.some(p => p.startsWith(q))) return 600;
+      if (qs.length > 1 && qs.every(w => palabras.some(p => p.startsWith(w)))) return 550;
+      if (m.norm.includes(q)) return 400;
+      const dw = m.descNorm.split(/[\s/|]+/);
+      if (qs.every(w => dw.some(p => p.startsWith(w)))) return 300;
+      if (m.descNorm.includes(q)) return 200;
+      if (m.codesNorm.includes(q)) return 150;
+      return 0;
+    }
+
+    function resultadosBuscadorCantos(texto) {
+      const idx = indiceBusquedaCantos();
+      const todos = Array.from(idx.values());
+      const p = parsearConsultaCanto(texto);
+      const ordenar = (q) => todos.map(m => ({ m, s: puntuarColor(m, q) })).filter(x => x.s > 0)
+        .sort((a, b) => b.s - a.s || a.m.key.localeCompare(b.m.key, 'es')).map(x => ({ m: x.m }));
+      if (!p.q) {
+        const rec = recientesCantos.map(k => idx.get(k)).filter(Boolean).map(m => ({ m, seccion: 'Recientes' }));
+        const resto = todos.filter(m => !rec.some(r => r.m.key === m.key)).sort((a, b) => a.key.localeCompare(b.key, 'es')).map(m => ({ m, seccion: rec.length ? 'Todos los colores' : '' }));
+        return { items: [...rec, ...resto], hint: null, q: '' };
+      }
+      let items = ordenar(p.q), hint = p.tipo;
+      if (!items.length && p.tipo) { items = ordenar(p.completo); hint = null; }
+      return { items, hint, q: hint ? p.q : p.completo };
+    }
+
+    function resaltarCoincidencia(texto, q) {
+      const n = normBusqueda(texto);
+      if (!q || n.length !== texto.length) return escHTML(texto);
+      const marcas = new Array(texto.length).fill(false);
+      q.split(' ').filter(Boolean).forEach(w => { let i = n.indexOf(w); while (i !== -1) { for (let k = i; k < i + w.length; k++) marcas[k] = true; i = n.indexOf(w, i + w.length); } });
+      let html = '', abierto = false;
+      for (let k = 0; k < texto.length; k++) {
+        if (marcas[k] && !abierto) { html += '<mark>'; abierto = true; }
+        if (!marcas[k] && abierto) { html += '</mark>'; abierto = false; }
+        html += escHTML(texto[k]);
+      }
+      return html + (abierto ? '</mark>' : '');
+    }
+
+    const tipoEfectivoBuscador = () => buscadorCantos.hint || buscadorCantos.pref;
+
+    function asegurarDOMBuscador() {
+      if (document.getElementById('buscador-cantos')) return;
+      const el = document.createElement('div');
+      el.id = 'buscador-cantos';
+      el.className = 'hidden no-print';
+      el.innerHTML = `
+        <div class="bc-cab"><span class="bc-titulo" id="bc-titulo"></span>
+          <span class="bc-seg" id="bc-seg"><button type="button" data-t="DELGADO">DELGADO</button><button type="button" data-t="GRUESO">GRUESO</button></span></div>
+        <div class="bc-lista" id="bc-lista" role="listbox"></div>
+        <div class="bc-pie">↑ ↓ moverse · <b>Enter</b> elige y pasa a la siguiente · <b>Esc</b> cierra · termina con <b>d</b> o <b>g</b> para el espesor</div>`;
+      document.body.appendChild(el);
+      el.addEventListener('mousedown', (e) => e.preventDefault());   // el cuadro de texto conserva el foco
+      el.addEventListener('click', (e) => {
+        const seg = e.target.closest('#bc-seg button');
+        if (seg) { buscadorCantos.pref = seg.dataset.t; buscadorCantos.hint = null; renderizarBuscadorCantos(); return; }
+        const item = e.target.closest('.bc-item');
+        if (!item) return;
+        const chip = e.target.closest('.bc-chip');
+        if (chip && chip.disabled) return;
+        elegirDesdeBuscador(parseInt(item.dataset.i, 10), chip ? chip.dataset.tipo : null, false);
+      });
+      el.addEventListener('mousemove', (e) => {
+        const item = e.target.closest('.bc-item');
+        if (!item) return;
+        const i = parseInt(item.dataset.i, 10);
+        if (i !== buscadorCantos.activo) marcarActivoBuscador(i, false);
+      });
+      window.addEventListener('resize', posicionarBuscadorCantos);
+      window.addEventListener('scroll', posicionarBuscadorCantos, true);
+    }
+
+    function posicionarBuscadorCantos() {
+      if (!buscadorCantos.abierto || !buscadorCantos.input) return;
+      const el = document.getElementById('buscador-cantos');
+      const lista = document.getElementById('bc-lista');
+      const r = buscadorCantos.input.getBoundingClientRect();
+      const ancho = Math.max(r.width, 380);
+      el.style.width = ancho + 'px';
+      el.style.left = Math.max(8, Math.min(r.left, window.innerWidth - ancho - 8)) + 'px';
+      const abajo = window.innerHeight - r.bottom, arriba = r.top;
+      if (abajo < 280 && arriba > abajo) {
+        el.style.top = 'auto'; el.style.bottom = (window.innerHeight - r.top + 4) + 'px';
+        lista.style.maxHeight = Math.max(140, Math.min(340, arriba - 110)) + 'px';
+      } else {
+        el.style.bottom = 'auto'; el.style.top = (r.bottom + 4) + 'px';
+        lista.style.maxHeight = Math.max(140, Math.min(340, abajo - 110)) + 'px';
+      }
+    }
+
+    function renderizarBuscadorCantos() {
+      const lista = document.getElementById('bc-lista');
+      const tipo = tipoEfectivoBuscador();
+      document.getElementById('bc-titulo').textContent = buscadorCantos.id || '';
+      document.querySelectorAll('#bc-seg button').forEach(b => {
+        b.classList.toggle('on', b.dataset.t === tipo);
+        b.classList.toggle('hint', !!buscadorCantos.hint && b.dataset.t === tipo);
+      });
+      const e = buscarEtiqueta(buscadorCantos.id);
+      const q = buscadorCantos.q || '';
+      if (!buscadorCantos.items.length) {
+        lista.innerHTML = `<div class="bc-vacio"><i class="fa-regular fa-face-frown"></i> No encontré "${escHTML(buscadorCantos.consulta)}". Prueba con menos letras o con parte de la descripción.</div>`;
+        return;
+      }
+      let html = '', seccion = null;
+      buscadorCantos.items.forEach((it, i) => {
+        if (it.seccion !== undefined && it.seccion !== seccion) { seccion = it.seccion; if (seccion) html += `<div class="bc-sec">${seccion}</div>`; }
+        const m = it.m;
+        const usado = m.variantes[tipo] || m.variantes[tipo === 'DELGADO' ? 'GRUESO' : 'DELGADO'];
+        const chip = (t, clase) => {
+          const v = m.variantes[t];
+          return `<button type="button" class="bc-chip ${clase}${t === usado.tipo ? ' pref' : ''}" data-tipo="${t}" ${v ? '' : 'disabled'} title="${v ? escHTML(v.nombre) : 'No existe en ' + t}">${clase}</button>`;
+        };
+        const esActual = e && e.colorCanto === m.key;
+        html += `<div class="bc-item${i === buscadorCantos.activo ? ' activo' : ''}${esActual ? ' actual' : ''}" data-i="${i}" data-key="${escHTML(m.key)}" role="option">
+          <div class="bc-txt">
+            <div class="bc-nombre">${resaltarCoincidencia(m.key, q)}${esActual ? ' <i class="fa-solid fa-check bc-check"></i>' : ''}</div>
+            <div class="bc-desc"><b>${escHTML(usado.nombre)}</b>${m.descLabel ? ' · ' + resaltarCoincidencia(m.descLabel, q) : ''}</div>
+          </div>
+          <div class="bc-tipos">${chip('DELGADO', 'D')}${chip('GRUESO', 'G')}</div>
+        </div>`;
+      });
+      lista.innerHTML = html;
+      const act = lista.querySelector('.bc-item.activo');
+      if (act) act.scrollIntoView({ block: 'nearest' });
+    }
+
+    function marcarActivoBuscador(i, desplazar = true) {
+      const n = buscadorCantos.items.length;
+      if (!n) return;
+      buscadorCantos.activo = Math.max(0, Math.min(n - 1, i));
+      document.querySelectorAll('#bc-lista .bc-item').forEach(el => el.classList.toggle('activo', parseInt(el.dataset.i, 10) === buscadorCantos.activo));
+      if (desplazar) document.querySelector('#bc-lista .bc-item.activo')?.scrollIntoView({ block: 'nearest' });
+    }
+
+    function abrirBuscadorCantos(id, input, seleccionar = true) {
+      const e = buscarEtiqueta(id);
+      if (!e) return;
+      asegurarDOMBuscador();
+      Object.assign(buscadorCantos, { abierto: true, id, input, pref: e.tipo || 'DELGADO', hint: null, consulta: '' });
+      document.getElementById('buscador-cantos').classList.remove('hidden');
+      if (seleccionar) input.select();
+      actualizarBuscadorCantos(seleccionar ? '' : input.value, seleccionar);
+      posicionarBuscadorCantos();
+    }
+
+    // Al escribir: si el buscador estaba cerrado (por ejemplo tras Esc), se vuelve a abrir.
+    function entradaBuscadorCantos(id, input) {
+      if (!buscadorCantos.abierto || buscadorCantos.input !== input) { abrirBuscadorCantos(id, input, false); return; }
+      actualizarBuscadorCantos(input.value);
+    }
+
+    function actualizarBuscadorCantos(texto, alAbrir = false) {
+      if (!buscadorCantos.abierto) return;
+      const r = resultadosBuscadorCantos(texto);
+      buscadorCantos.consulta = texto;
+      buscadorCantos.items = r.items;
+      buscadorCantos.hint = r.hint;
+      buscadorCantos.q = r.q;
+      const e = buscarEtiqueta(buscadorCantos.id);
+      const actual = alAbrir && e && e.colorCanto ? r.items.findIndex(it => it.m.key === e.colorCanto) : -1;
+      buscadorCantos.activo = actual >= 0 ? actual : 0;
+      renderizarBuscadorCantos();
+      posicionarBuscadorCantos();
+    }
+
+    function cerrarBuscadorCantos(restaurar = true) {
+      const el = document.getElementById('buscador-cantos');
+      if (el) el.classList.add('hidden');
+      if (restaurar && buscadorCantos.input && buscadorCantos.input.isConnected) {
+        const e = buscarEtiqueta(buscadorCantos.id);
+        buscadorCantos.input.value = e ? (e.colorCanto || '') : '';
+      }
+      buscadorCantos.abierto = false;
+    }
+
+    function elegirDesdeBuscador(i, tipoForzado, porTeclado) {
+      const it = buscadorCantos.items[i];
+      const id = buscadorCantos.id;
+      const e = buscarEtiqueta(id);
+      if (!it || !e) return;
+      const tipo = tipoForzado || tipoEfectivoBuscador();
+      cerrarBuscadorCantos(false);
+      registrarRecienteCanto(it.m.key);
+      e.colorCanto = it.m.key;
+      e.tipo = tipo;
+      delete mensajesEtiqueta[id];
+      aplicarCambioConfigCantos();
+      if (porTeclado) {
+        const pos = configCantos.etiquetas.findIndex(x => x.id === id);
+        const sig = configCantos.etiquetas[pos + 1];
+        requestAnimationFrame(() => {
+          const campo = document.querySelector(sig ? `[data-etq="${sig.id}"] .etq-color-canto` : `[data-etq="${id}"] .etq-color-canto`);
+          if (campo && sig) campo.focus();
+          else if (campo) campo.blur();
+        });
+      }
+    }
+
+    function teclaBuscadorCantos(ev, input) {
+      const id = buscadorCantos.id;
+      if (!buscadorCantos.abierto || buscadorCantos.input !== input) {
+        if (['ArrowDown', 'ArrowUp'].includes(ev.key)) {
+          const etq = input.closest('[data-etq]');
+          if (etq) { ev.preventDefault(); abrirBuscadorCantos(etq.dataset.etq, input); }
+        }
+        return;
+      }
+      if (ev.key === 'ArrowDown') { ev.preventDefault(); marcarActivoBuscador(buscadorCantos.activo + 1); }
+      else if (ev.key === 'ArrowUp') { ev.preventDefault(); marcarActivoBuscador(buscadorCantos.activo - 1); }
+      else if (ev.key === 'PageDown') { ev.preventDefault(); marcarActivoBuscador(buscadorCantos.activo + 8); }
+      else if (ev.key === 'PageUp') { ev.preventDefault(); marcarActivoBuscador(buscadorCantos.activo - 8); }
+      else if (ev.key === 'Enter' || (ev.key === 'Tab' && !ev.shiftKey && input.value.trim() !== '' && input.value.trim() !== (buscarEtiqueta(id)?.colorCanto || ''))) {
+        if (buscadorCantos.items.length) { ev.preventDefault(); elegirDesdeBuscador(buscadorCantos.activo, null, true); }
+        else if (ev.key === 'Enter') ev.preventDefault();
+      }
+      else if (ev.key === 'Escape') { ev.preventDefault(); cerrarBuscadorCantos(true); }
+    }
+
+    // Al salir del cuadro sin elegir: si lo escrito identifica un color, se usa; si no, se deja como estaba.
+    function alSalirBuscadorCantos(input) {
+      setTimeout(() => {
+        if (!buscadorCantos.abierto || buscadorCantos.input !== input || document.activeElement === input) return;
+        const id = buscadorCantos.id, texto = input.value.trim();
+        const e = buscarEtiqueta(id);
+        if (e && texto && texto !== (e.colorCanto || '') && buscarColorCanto(texto).estado === 'ok') {
+          cerrarBuscadorCantos(false);
+          asignarColorCantoEtiqueta(id, texto);
+        } else cerrarBuscadorCantos(true);
+      }, 150);
+    }
 
     function mostrarBannerEstado(tipo, texto) {
       const banner = document.getElementById('alerta-exportacion');
