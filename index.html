@@ -1652,6 +1652,7 @@ html[data-modo="oscuro"] #tabla-body select.veta-falla,html[data-modo="oscuro"] 
     // Aviso de respaldo si recargan o cierran desde la barra del navegador con datos
     window.addEventListener('beforeunload', function(e) {
       if (typeof guardarLibro === 'function') guardarLibro();
+      if (window.OPTI_SIN_AVISO || sessionStorage.getItem('opti_sesion')) return; // con cuenta ya queda guardado
       const hayDatosTabla = Array.from(document.querySelectorAll('#tabla-body tr')).some(fila =>
         Array.from(fila.querySelectorAll('input:not([type="checkbox"]), select')).some(el => el.value.trim() !== '')
       );
@@ -6140,9 +6141,11 @@ XGRIS SUAV *G - GRIS SUAVE GRUESO`;
   $('franja-relleno').before(saludo);
   function saludar() {
     const h = new Date().getHours(), s = h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches';
-    saludo.style.display = cfg.nombre || cfg.frase || cfg.avatar ? 'flex' : 'none';
-    saludo.querySelector('b').textContent = cfg.nombre ? s + ', ' + cfg.nombre : s;
-    saludo.querySelector('small').textContent = cfg.frase || '';
+    let ses = null; try { ses = JSON.parse(sessionStorage.getItem('opti_sesion')); } catch (e) {}
+    const nombre = cfg.nombre || (ses && ses.nombre), frase = cfg.frase || (ses && ses.frase) || '';
+    saludo.style.display = nombre || frase || cfg.avatar ? 'flex' : 'none';
+    saludo.querySelector('b').textContent = nombre ? s + ', ' + nombre : s;
+    saludo.querySelector('small').textContent = frase;
     const im = saludo.querySelector('img');
     im.hidden = !cfg.avatar; if (cfg.avatar) im.src = cfg.avatar;
   }
@@ -6185,6 +6188,215 @@ XGRIS SUAV *G - GRIS SUAVE GRUESO`;
   b.onclick = () => $('pers-panel').showModal();
   $('franja-relleno').prepend(b);
   aplicar();
+})();
+</script>
+<!-- ===== Acceso con usuario y contraseña ===== -->
+<style>
+  #acc, #mst { margin: auto; width: min(360px, 94vw); max-height: 90vh; border: 0; border-radius: 18px; padding: 22px; background: #fff; color: #334155; box-shadow: 0 20px 60px rgba(0,0,0,.4); font-size: 14px; }
+  #acc::backdrop { background: #064e3b; }
+  #mst::backdrop { background: rgba(15,23,42,.5); }
+  #acc h3, #mst h3 { font-weight: 800; font-size: 18px; margin-bottom: 10px; }
+  #acc input[hidden], #acc button[hidden] { display: none; }
+  #acc #acc-recordar { display: inline; width: auto; margin: 0 6px 0 0; }
+  #acc input { box-sizing: border-box; display: block; width: 100%; margin: 7px 0; padding: 10px; border: 1px solid #cbd5e1; border-radius: 10px; }
+  #acc button, #mst button { padding: 8px 12px; margin-top: 6px; border-radius: 10px; border: 1px solid #cbd5e1; font-weight: 700; cursor: pointer; }
+  #acc button { width: 100%; }
+  #acc[open] { color-scheme: light; width: min(390px, 94vw); padding: 44px 28px 24px; border-top: 7px solid #f97316; animation: accEntra .5s ease-out; text-align: center; }
+  #acc::backdrop { background: linear-gradient(125deg, #064e3b, #047857, #f97316, #065f46); background-size: 300% 300%; animation: accFondo 16s ease infinite; }
+  #acc-logo { display: block; max-width: 210px; height: auto; margin: 0 auto 12px; }
+  #acc h3 { font-size: 22px; color: #065f46; margin-bottom: 2px; }
+  #acc-lema { font-style: italic; color: #64748b; margin-bottom: 14px; }
+  #acc input { background: #f8fafc; color: #1f2937; font-size: 15px; }
+  #acc input:focus { outline: none; border-color: #f97316; box-shadow: 0 0 0 3px #fed7aa; }
+  #acc #acc-ok { background: linear-gradient(90deg, #ea580c, #f97316); border: 0; color: #fff; font-size: 16px; padding: 11px; }
+  #acc #acc-ok:hover { filter: brightness(1.08); }
+  #acc #acc-cambiar { background: #fff; border-color: #047857; color: #047857; }
+  #acc #acc-admin { position: absolute; top: 8px; right: 10px; width: auto; margin: 0; padding: 4px 9px; font-size: 11px; font-weight: 600; border-radius: 999px; background: #f1f5f9; color: #64748b; }
+  @keyframes accFondo { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+  @keyframes accEntra { from { opacity: 0; transform: translateY(24px); } }
+  @media (prefers-reduced-motion: reduce) { #acc[open], #acc::backdrop { animation: none; } }
+  #acc-msg { min-height: 20px; margin-top: 8px; font-weight: 700; color: #b91c1c; }
+  .acc-barra { padding: 9px 12px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,.45); background: rgba(255,255,255,.14); color: #fff; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .acc-barra, #mst button { transition: transform .12s, background-color .2s, box-shadow .2s; }
+  .acc-barra:hover { background: rgba(255,255,255,.3); transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,.25); }
+  #mst button:hover { background: #ffedd5; transform: translateY(-1px); }
+  .acc-barra:active, #mst button:active { transform: scale(.92); box-shadow: none; }
+  .acc-barra:disabled { cursor: wait; animation: accPulso .8s ease-in-out infinite alternate; }
+  @keyframes accPulso { to { opacity: .5; } }
+  @media print { #acc, #mst, .acc-barra { display: none !important; } }
+</style>
+<dialog id="acc">
+  <img id="acc-logo" alt="Representaciones Martin SAC">
+  <h3>La Mesa del Maestro</h3>
+  <p id="acc-lema"></p>
+  <form id="acc-form">
+    <input id="acc-nombre" placeholder="Tu nombre" maxlength="40" hidden>
+    <input id="acc-usuario" placeholder="Usuario" autocomplete="username" required>
+    <input id="acc-clave" type="password" placeholder="Contraseña" autocomplete="current-password" required>
+    <label id="acc-rec"><input type="checkbox" id="acc-recordar"> Recordarme por un día</label>
+    <button id="acc-ok">Entrar</button>
+    <button type="button" id="acc-cambiar">Crear una cuenta</button>
+    <button type="button" id="acc-admin">🔒 Admin</button>
+  </form>
+  <div id="acc-msg" role="status"></div>
+</dialog>
+<dialog id="mst"><h3>Panel master</h3><div id="mst-lista"></div><button type="button" id="mst-cerrar">Cerrar</button></dialog>
+<script>
+(function () {
+  // PEGA AQUÍ, entre las comillas, la dirección que termina en /exec
+  const URL_SCRIPT = 'https://script.google.com/macros/s/AKfycbzH4CG1BcunvnD3F0FDK0SWHkOfkIj5n1DS-CACVolEam2i56vF_mXFe3cbrYfUqtJ_/exec';
+  if (!URL_SCRIPT) return;
+  const logo = document.querySelector('#franja-logo img');
+  if (logo) document.getElementById('acc-logo').src = logo.src;
+
+  const $ = id => document.getElementById(id);
+  const FRASES = ['Cada medida bien tomada es un trabajo bien hecho.', 'Tu esfuerzo de hoy se nota en cada mueble.', 'Paso a paso se construyen grandes cosas.', 'La paciencia y el detalle hacen al maestro.', 'Sigue adelante: vas por buen camino.', 'Hoy es un buen día para hacerlo mejor que ayer.'];
+  const leer = (a, k) => { try { return JSON.parse(a.getItem(k)); } catch (e) { return null; } };
+  let ses = leer(sessionStorage, 'opti_sesion'), registrando = false;
+
+  const claves = () => Object.keys(localStorage).filter(k => k.startsWith('optiplanning_')).sort();
+  function foto() { if (typeof guardarLibro === 'function') guardarLibro(); return Object.fromEntries(claves().map(k => [k, localStorage.getItem(k)])); }
+  const huella = o => { const s = JSON.stringify(Object.keys(o).sort().map(k => [k, o[k]])); let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return h + ':' + s.length; };
+  async function pedir(datos) {
+    const r = await fetch(URL_SCRIPT, { method: 'POST', body: JSON.stringify(Object.assign({ usuario: ses && ses.usuario, token: ses && ses.token }, datos)) });
+    return r.json();
+  }
+  // Recarga sin que la planilla vuelva a escribir sus datos viejos encima
+  function recargar() {
+    window.OPTI_SIN_AVISO = true;
+    Storage.prototype.setItem = function () {};
+    window.addEventListener('beforeunload', e => e.stopImmediatePropagation(), true);
+    location.reload();
+  }
+  function descargar(o) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(o)], { type: 'application/json' }));
+    a.download = 'Respaldo planilla.json'; document.body.appendChild(a); a.click(); a.remove();
+  }
+  function aplicarDatos(d, usuario, version) {
+    const local = foto(), sync = leer(localStorage, 'opti_sync') || {}, pendiente = leer(localStorage, 'opti_pend_' + usuario);
+    const cambiado = !sync.dueno || huella(local) !== sync.huella;
+    if (sync.dueno === usuario && sync.version === version) return false; // lo de aquí es lo más nuevo
+    const hayTrabajo = !!local.optiplanning_libro_v1;
+    if (hayTrabajo && sync.dueno && sync.dueno !== usuario && cambiado) localStorage.setItem('opti_pend_' + sync.dueno, JSON.stringify({ datos: local, version: sync.version }));
+    let nuevos = d;
+    if (pendiente && pendiente.version === version) nuevos = pendiente.datos;
+    else if (hayTrabajo && cambiado && (!sync.dueno || sync.dueno === usuario)) {
+      if (!d && !sync.dueno) nuevos = local; else descargar(local);
+    }
+    claves().forEach(k => localStorage.removeItem(k));
+    Object.entries(nuevos || {}).forEach(([k, v]) => { if (k.startsWith('optiplanning_')) localStorage.setItem(k, v); });
+    localStorage.removeItem('opti_pend_' + usuario);
+    localStorage.setItem('opti_sync', JSON.stringify({ dueno: usuario, version: version, huella: nuevos === d ? huella(nuevos || {}) : '' }));
+    return true;
+  }
+
+  let ocupado = false;
+  async function sincronizar() {
+    if (!ses || ocupado) return false;
+    const d = foto(), h = huella(d), sync = leer(localStorage, 'opti_sync') || {};
+    if (sync.huella === h) return true;
+    ocupado = true;
+    try {
+      const r = await pedir({ accion: 'guardar', datos: d, version: sync.version });
+      if (r.ok) { localStorage.setItem('opti_sync', JSON.stringify({ dueno: ses.usuario, version: r.version, huella: h })); return true; }
+      if (r.codigo === 'sesion') pedirAcceso(r.error); else alert(r.error);
+    } catch (e) { /* sin internet: queda aquí y se reintenta */ }
+    finally { ocupado = false; }
+    return false;
+  }
+
+  function pedirAcceso(msg) {
+    $('acc-lema').textContent = FRASES[Math.floor(Math.random() * FRASES.length)];
+    ses = null; sessionStorage.removeItem('opti_sesion'); localStorage.removeItem('opti_recordar');
+    $('acc-msg').textContent = msg || '';
+    if (!$('acc').open) $('acc').showModal();
+  }
+  $('acc').addEventListener('cancel', e => e.preventDefault());
+  $('acc').addEventListener('close', () => { if (!ses) $('acc').showModal(); });
+  window.addEventListener('keydown', e => { if ($('acc').open && e.key !== 'Tab' && e.key !== 'Enter') e.stopImmediatePropagation(); }, true);
+  let comoAdmin = false;
+  $('acc-admin').onclick = () => {
+    if (registrando) $('acc-cambiar').click();
+    comoAdmin = !comoAdmin;
+    $('acc-usuario').hidden = $('acc-cambiar').hidden = $('acc-rec').hidden = comoAdmin;
+    $('acc-recordar').checked = false;
+    $('acc-usuario').value = comoAdmin ? 'admin' : '';
+    $('acc-clave').value = ''; $('acc-msg').textContent = '';
+    $('acc-clave').placeholder = comoAdmin ? 'Contraseña master' : 'Contraseña';
+    $('acc-admin').textContent = comoAdmin ? '← Volver' : '🔒 Admin';
+    $('acc-clave').focus();
+  };
+  $('acc-cambiar').onclick = () => {
+    registrando = !registrando;
+    $('acc-nombre').hidden = !registrando;
+    $('acc-ok').textContent = registrando ? 'Registrarme' : 'Entrar';
+    $('acc-cambiar').textContent = registrando ? 'Ya tengo cuenta' : 'Crear una cuenta';
+    $('acc-msg').textContent = '';
+  };
+  $('acc-form').onsubmit = async e => {
+    e.preventDefault();
+    const usuario = $('acc-usuario').value.trim().toLowerCase();
+    $('acc-ok').disabled = true; $('acc-msg').textContent = 'Un momento…';
+    try {
+      const r = await pedir({ accion: registrando ? 'registrar' : 'entrar', usuario: usuario, nombre: $('acc-nombre').value, clave: $('acc-clave').value, recordar: $('acc-recordar').checked });
+      if (!r.ok) $('acc-msg').textContent = r.error;
+      else if (registrando) { $('acc-cambiar').click(); $('acc-msg').textContent = 'Registro enviado. Espera la aprobación.'; }
+      else {
+        aplicarDatos(r.datos, usuario, r.version);
+        const nueva = { usuario: usuario, token: r.token, nombre: r.nombre, rol: r.rol, frase: FRASES[Math.floor(Math.random() * FRASES.length)] };
+        sessionStorage.setItem('opti_sesion', JSON.stringify(nueva));
+        if ($('acc-recordar').checked) localStorage.setItem('opti_recordar', JSON.stringify(Object.assign({ vence: Date.now() + 24 * 3600 * 1000 }, nueva)));
+        else localStorage.removeItem('opti_recordar');
+        recargar();
+      }
+    } catch (err) { $('acc-msg').textContent = 'No se pudo conectar. Revisa tu internet.'; }
+    $('acc-ok').disabled = false;
+  };
+
+  function boton(texto, donde, fn) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = texto;
+    b.onclick = async () => {
+      b.disabled = true; b.textContent = 'Un momento…';
+      try { await fn(); } catch (e) { alert('No se pudo conectar. Revisa tu internet.'); }
+      b.disabled = false; b.textContent = texto;
+    }; donde.append(b); return b;
+  }
+  async function panel() {
+    const r = await pedir({ accion: 'lista' });
+    if (!r.ok) return alert(r.error);
+    const lista = $('mst-lista'); lista.textContent = '';
+    r.usuarios.forEach(u => {
+      const d = document.createElement('div');
+      d.style.cssText = 'border-bottom:1px solid #e2e8f0;padding:8px 0';
+      d.textContent = u.nombre + ' (' + u.usuario + ') · ' + u.estado + ' ';
+      const hacer = async datos => { const x = await pedir(Object.assign({ otro: u.usuario }, datos)); if (!x.ok) alert(x.error); panel(); };
+      if (u.estado !== 'activo') boton('Aprobar', d, () => hacer({ accion: 'estado', estado: 'activo' }));
+      else if (u.usuario !== ses.usuario) boton('Bloquear', d, () => hacer({ accion: 'estado', estado: 'bloqueado' }));
+      boton('Nueva contraseña', d, () => { const c = prompt('Contraseña nueva (8 o más):'); if (c) hacer({ accion: 'clave', clave: c }); });
+      lista.append(d);
+    });
+    if (!$('mst').open) $('mst').showModal();
+  }
+  $('mst-cerrar').onclick = () => $('mst').close();
+
+  if (!ses) {
+    const guardada = leer(localStorage, 'opti_recordar');
+    if (guardada && Date.now() < guardada.vence) { sessionStorage.setItem('opti_sesion', JSON.stringify(guardada)); recargar(); return; }
+    pedirAcceso(); return;
+  }
+  const barra = $('franja-relleno');
+  if (ses.rol === 'master') boton('Master', barra, panel).className = 'acc-barra';
+  boton('Salir', barra, async () => {
+    if (!(await sincronizar())) return alert('No se pudo guardar. Revisa tu internet antes de salir.');
+    try { await pedir({ accion: 'salir' }); } catch (e) { /* la sesión vence sola */ }
+    claves().forEach(k => localStorage.removeItem(k));
+    localStorage.removeItem('opti_sync'); localStorage.removeItem('opti_recordar'); sessionStorage.removeItem('opti_sesion');
+    recargar();
+  }).className = 'acc-barra';
+  setInterval(sincronizar, 30000);
+  setTimeout(sincronizar, 3000);
 })();
 </script>
 </body>
