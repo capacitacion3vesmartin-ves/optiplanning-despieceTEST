@@ -6012,5 +6012,103 @@ XGRIS SUAV *G - GRIS SUAVE GRUESO`;
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     }
   </script>
+<!-- ===== Personalizar (colores y foto de fondo; se guarda en este navegador) ===== -->
+<style>
+  #franja-relleno { width: auto !important; min-width: 150px; gap: 8px; }
+  #btn-personalizar { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,.45); background: rgba(255,255,255,.14); color: #fff; font-size: 13px; font-weight: 700; cursor: pointer; }
+  #btn-personalizar:hover { background: rgba(255,255,255,.28); }
+  @media (max-width: 760px) { #btn-personalizar span { display: none; } }
+  #pers-foto { position: fixed; inset: 0; z-index: -1; background: center / cover no-repeat; display: none; pointer-events: none; }
+  #pers-panel { margin: auto; width: min(340px, 94vw); border: 0; border-radius: 16px; padding: 18px; background: #fff; color: #334155; box-shadow: 0 20px 60px rgba(0,0,0,.35); font-size: 14px; }
+  #pers-panel::backdrop { background: rgba(15,23,42,.35); }
+  #pers-panel h3 { font-weight: 800; font-size: 17px; margin-bottom: 8px; }
+  #pers-panel label { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 0; font-weight: 600; }
+  #pers-panel input[type=color] { width: 48px; height: 30px; cursor: pointer; }
+  #pers-panel button { width: 100%; margin-top: 8px; padding: 9px; border-radius: 10px; border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; font-weight: 700; cursor: pointer; }
+  #pers-aviso { color: #b91c1c; font-size: 12px; font-weight: 700; margin-top: 6px; }
+  /* Solo en pantalla: la impresión queda como siempre */
+  @media screen {
+    html[data-p-barra] #franja-superior { background: var(--p-barra) !important; }
+    html[data-p-barra] #franja-titulo, html[data-p-barra] #franja-titulo small, html[data-p-barra] #btn-modo, html[data-p-barra] #btn-personalizar { color: var(--p-barra-texto) !important; text-shadow: none; }
+    html[data-p-botones] button:is(.bg-emerald-600, .bg-emerald-700, .bg-orange-500, .bg-orange-600) { background: var(--p-botones) !important; color: var(--p-botones-texto) !important; }
+    html[data-p-tabla] #contenedor-tabla #tabla-despiece thead tr th { background: var(--p-tabla) !important; color: var(--p-tabla-texto) !important; }
+    html[data-p-tabla] #contenedor-tabla #tabla-despiece thead th * { color: var(--p-tabla-texto) !important; }
+    html[data-p-fondo] body.fondo-destello { background: var(--p-fondo) !important; }
+    html[data-p-fondo] body.fondo-destello::before, html[data-p-foto] body.fondo-destello::before { display: none; }
+    html[data-p-foto] #pers-foto { display: block; }
+    html[data-p-foto] #contenedor-principal { background-color: rgb(255 255 255 / var(--p-tapa)) !important; }
+    html[data-p-foto][data-modo="oscuro"] #contenedor-principal { background-color: rgb(17 24 39 / var(--p-tapa)) !important; }
+  }
+  @media print { #pers-foto, #pers-panel { display: none !important; } }
+</style>
+<div id="pers-foto" aria-hidden="true"></div>
+<dialog id="pers-panel" class="no-print" aria-labelledby="pers-titulo">
+  <h3 id="pers-titulo">Personalizar</h3>
+  <label>Barra superior <input type="color" data-p="barra" value="#065f46"></label>
+  <label>Botones <input type="color" data-p="botones" value="#047857"></label>
+  <label>Encabezados de la tabla <input type="color" data-p="tabla" value="#065f46"></label>
+  <label>Color de fondo <input type="color" data-p="fondo" value="#d1fae5"></label>
+  <label>Foto de fondo <input type="file" id="pers-archivo" accept="image/*" style="max-width:170px;font-size:12px"></label>
+  <label>Cuánto se ve la foto <input type="range" id="pers-ver" min="0" max="60" value="25"></label>
+  <div id="pers-aviso" role="status"></div>
+  <button type="button" id="pers-quitar">Quitar foto</button>
+  <button type="button" id="pers-reset">Restablecer diseño original</button>
+  <button type="button" id="pers-cerrar">Listo</button>
+</dialog>
+<script>
+(function () {
+  const K = 'optiplanning_personal_v1', KF = 'optiplanning_personal_foto_v1';
+  const $ = id => document.getElementById(id), raiz = document.documentElement;
+  const colores = document.querySelectorAll('#pers-panel [data-p]');
+  let cfg = { ver: 25 }, foto = '';
+  try { cfg = Object.assign(cfg, JSON.parse(localStorage.getItem(K) || '{}')); foto = localStorage.getItem(KF) || ''; } catch (e) {}
+  const texto = h => { const n = parseInt(h.slice(1), 16); return (n >> 16) * .299 + ((n >> 8) & 255) * .587 + (n & 255) * .114 > 150 ? '#111827' : '#ffffff'; };
+  function aplicar() {
+    colores.forEach(i => {
+      const k = i.dataset.p, v = cfg[k];
+      raiz.toggleAttribute('data-p-' + k, !!v);
+      if (v) { raiz.style.setProperty('--p-' + k, v); raiz.style.setProperty('--p-' + k + '-texto', texto(v)); }
+      i.value = v || i.defaultValue;
+    });
+    raiz.toggleAttribute('data-p-foto', !!foto);
+    $('pers-foto').style.backgroundImage = foto ? 'url("' + foto + '")' : 'none';
+    raiz.style.setProperty('--p-tapa', 1 - cfg.ver / 100);
+    $('pers-ver').value = cfg.ver;
+  }
+  function guardar() {
+    $('pers-aviso').textContent = '';
+    try { localStorage.setItem(K, JSON.stringify(cfg)); if (foto) localStorage.setItem(KF, foto); else localStorage.removeItem(KF); }
+    catch (e) { $('pers-aviso').textContent = 'No hay espacio para guardar: se perderá al cerrar la página.'; }
+  }
+  colores.forEach(i => i.addEventListener('input', () => { cfg[i.dataset.p] = i.value; aplicar(); guardar(); }));
+  $('pers-ver').addEventListener('input', e => { cfg.ver = Number(e.target.value); aplicar(); guardar(); });
+  $('pers-archivo').addEventListener('change', e => {
+    const f = e.target.files[0]; if (!f) return;
+    const url = URL.createObjectURL(f), img = new Image();
+    img.onload = () => {
+      // Se reduce la foto para no llenar el espacio donde se guardan las hojas
+      const r = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * r); c.height = Math.round(img.height * r);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      foto = c.toDataURL('image/jpeg', .72);
+      URL.revokeObjectURL(url); aplicar(); guardar();
+    };
+    img.onerror = () => { $('pers-aviso').textContent = 'No se pudo abrir esa foto. Prueba con una JPG o PNG.'; };
+    img.src = url; e.target.value = '';
+  });
+  $('pers-quitar').onclick = () => { foto = ''; aplicar(); guardar(); };
+  $('pers-reset').onclick = () => { cfg = { ver: 25 }; foto = ''; aplicar(); guardar(); };
+  $('pers-cerrar').onclick = () => $('pers-panel').close();
+  // Los atajos de la planilla no deben actuar mientras el panel está abierto
+  window.addEventListener('keydown', e => { if ($('pers-panel').open && e.key !== 'Escape' && e.key !== 'Tab') e.stopImmediatePropagation(); }, true);
+  const b = document.createElement('button');
+  b.type = 'button'; b.id = 'btn-personalizar'; b.title = 'Personalizar colores y foto';
+  b.setAttribute('aria-label', b.title);
+  b.innerHTML = '<i class="fa-solid fa-palette" aria-hidden="true"></i><span>Personalizar</span>';
+  b.onclick = () => $('pers-panel').showModal();
+  $('franja-relleno').prepend(b);
+  aplicar();
+})();
+</script>
 </body>
 </html>
