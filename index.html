@@ -6026,8 +6026,18 @@ XGRIS SUAV *G - GRIS SUAVE GRUESO`;
   #pers-panel input[type=color] { width: 48px; height: 30px; cursor: pointer; }
   #pers-panel button { width: 100%; margin-top: 8px; padding: 9px; border-radius: 10px; border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; font-weight: 700; cursor: pointer; }
   #pers-aviso { color: #b91c1c; font-size: 12px; font-weight: 700; margin-top: 6px; }
+  #pers-saludo { display: none; flex: none; align-items: center; gap: 10px; color: #fff; max-width: 260px; font-size: 13px; line-height: 1.25; }
+  #pers-saludo img { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; border: 2px solid #fff; }
+  #pers-saludo small { display: block; font-style: italic; opacity: .9; }
+  #pers-panel h4 { margin: 12px 0 2px; font-weight: 800; border-top: 1px solid #e2e8f0; padding-top: 10px; }
+  #pers-panel input[type=text], #pers-panel select { width: 170px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 5px 8px; }
+  #pers-panel .disenos { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; }
+  @media print { #pers-saludo { display: none !important; } }
   /* Solo en pantalla: la impresión queda como siempre */
   @media screen {
+    html[data-p-barra] #pers-saludo { color: var(--p-barra-texto); }
+    html[data-p-letra] body, html[data-p-letra] body :is(input, select, button, textarea, th, td) { font-family: var(--p-letra) !important; }
+    html[data-p-fila] #tabla-body tr:focus-within:not(.fila-amarilla-suave) > td:not(.alerta-medida, .alerta-perf-azul) { background-color: var(--p-fila) !important; }
     html[data-p-barra] #franja-superior { background: var(--p-barra) !important; }
     html[data-p-barra] #franja-titulo, html[data-p-barra] #franja-titulo small, html[data-p-barra] #btn-modo, html[data-p-barra] #btn-personalizar { color: var(--p-barra-texto) !important; text-shadow: none; }
     html[data-p-botones] button:is(.bg-emerald-600, .bg-emerald-700, .bg-orange-500, .bg-orange-600) { background: var(--p-botones) !important; color: var(--p-botones-texto) !important; }
@@ -6044,14 +6054,32 @@ XGRIS SUAV *G - GRIS SUAVE GRUESO`;
 <div id="pers-foto" aria-hidden="true"></div>
 <dialog id="pers-panel" class="no-print" aria-labelledby="pers-titulo">
   <h3 id="pers-titulo">Personalizar</h3>
+  <label>Tu nombre <input type="text" data-t="nombre" maxlength="30"></label>
+  <label>Tu frase <input type="text" data-t="frase" maxlength="60" placeholder="Medir dos veces, cortar una"></label>
+  <label>Tu foto o logo <input type="file" id="pers-avatar" accept="image/*" style="max-width:170px;font-size:12px"></label>
+  <button type="button" id="pers-sin-avatar">Quitar foto o logo</button>
+  <h4>Diseños listos</h4>
+  <div class="disenos">
+    <button type="button" data-d="#5d3a1a,#8b5a2b,#6f4520,#f3e6d3">Madera</button>
+    <button type="button" data-d="#1e3a8a,#1d4ed8,#1e40af,#dbeafe">Azul</button>
+    <button type="button" data-d="#9d174d,#db2777,#be185d,#fce7f3">Rosado</button>
+    <button type="button" data-d="#1f2937,#4b5563,#374151,#e5e7eb">Gris</button>
+  </div>
+  <h4>A tu gusto</h4>
   <label>Barra superior <input type="color" data-p="barra" value="#065f46"></label>
   <label>Botones <input type="color" data-p="botones" value="#047857"></label>
   <label>Encabezados de la tabla <input type="color" data-p="tabla" value="#065f46"></label>
   <label>Color de fondo <input type="color" data-p="fondo" value="#d1fae5"></label>
+  <label>Fila donde escribes <input type="color" data-p="fila" value="#fed7aa"></label>
+  <label>Tipo de letra <select id="pers-letra"><option value="">Original</option><option value="Verdana, sans-serif">Verdana</option><option value="Arial, sans-serif">Arial</option><option value="Georgia, serif">Georgia</option></select></label>
   <label>Foto de fondo <input type="file" id="pers-archivo" accept="image/*" style="max-width:170px;font-size:12px"></label>
   <label>Cuánto se ve la foto <input type="range" id="pers-ver" min="0" max="60" value="25"></label>
   <div id="pers-aviso" role="status"></div>
   <button type="button" id="pers-quitar">Quitar foto</button>
+  <h4>Llevar a otra computadora</h4>
+  <button type="button" id="pers-exportar">Guardar mi diseño en un archivo</button>
+  <button type="button" id="pers-importar">Cargar un diseño guardado</button>
+  <input type="file" id="pers-json" accept=".json" hidden>
   <button type="button" id="pers-reset">Restablecer diseño original</button>
   <button type="button" id="pers-cerrar">Listo</button>
 </dialog>
@@ -6070,6 +6098,11 @@ XGRIS SUAV *G - GRIS SUAVE GRUESO`;
       if (v) { raiz.style.setProperty('--p-' + k, v); raiz.style.setProperty('--p-' + k + '-texto', texto(v)); }
       i.value = v || i.defaultValue;
     });
+    document.querySelectorAll('#pers-panel [data-t]').forEach(i => { if (i !== document.activeElement) i.value = cfg[i.dataset.t] || ''; });
+    $('pers-letra').value = cfg.letra || '';
+    raiz.toggleAttribute('data-p-letra', !!cfg.letra);
+    if (cfg.letra) raiz.style.setProperty('--p-letra', cfg.letra);
+    saludar();
     raiz.toggleAttribute('data-p-foto', !!foto);
     $('pers-foto').style.backgroundImage = foto ? 'url("' + foto + '")' : 'none';
     raiz.style.setProperty('--p-tapa', 1 - cfg.ver / 100);
@@ -6082,20 +6115,64 @@ XGRIS SUAV *G - GRIS SUAVE GRUESO`;
   }
   colores.forEach(i => i.addEventListener('input', () => { cfg[i.dataset.p] = i.value; aplicar(); guardar(); }));
   $('pers-ver').addEventListener('input', e => { cfg.ver = Number(e.target.value); aplicar(); guardar(); });
-  $('pers-archivo').addEventListener('change', e => {
-    const f = e.target.files[0]; if (!f) return;
-    const url = URL.createObjectURL(f), img = new Image();
-    img.onload = () => {
-      // Se reduce la foto para no llenar el espacio donde se guardan las hojas
-      const r = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas');
-      c.width = Math.round(img.width * r); c.height = Math.round(img.height * r);
-      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-      foto = c.toDataURL('image/jpeg', .72);
-      URL.revokeObjectURL(url); aplicar(); guardar();
-    };
-    img.onerror = () => { $('pers-aviso').textContent = 'No se pudo abrir esa foto. Prueba con una JPG o PNG.'; };
-    img.src = url; e.target.value = '';
+  function leerImagen(input, max, listo) {
+    input.addEventListener('change', () => {
+      const f = input.files[0]; if (!f) return;
+      const url = URL.createObjectURL(f), img = new Image();
+      img.onload = () => {
+        // Se reduce la imagen para no llenar el espacio donde se guardan las hojas
+        const r = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas');
+        c.width = Math.round(img.width * r); c.height = Math.round(img.height * r);
+        const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+        x.drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url); listo(c.toDataURL('image/jpeg', .75)); aplicar(); guardar();
+      };
+      img.onerror = () => { $('pers-aviso').textContent = 'No se pudo abrir esa foto. Prueba con una JPG o PNG.'; };
+      img.src = url; input.value = '';
+    });
+  }
+  leerImagen($('pers-archivo'), 1600, d => foto = d);
+  leerImagen($('pers-avatar'), 160, d => cfg.avatar = d);
+  $('pers-sin-avatar').onclick = () => { delete cfg.avatar; aplicar(); guardar(); };
+  const saludo = document.createElement('div');
+  saludo.id = 'pers-saludo';
+  saludo.innerHTML = '<img alt=""><div><b></b><small></small></div>';
+  $('franja-relleno').before(saludo);
+  function saludar() {
+    const h = new Date().getHours(), s = h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches';
+    saludo.style.display = cfg.nombre || cfg.frase || cfg.avatar ? 'flex' : 'none';
+    saludo.querySelector('b').textContent = cfg.nombre ? s + ', ' + cfg.nombre : s;
+    saludo.querySelector('small').textContent = cfg.frase || '';
+    const im = saludo.querySelector('img');
+    im.hidden = !cfg.avatar; if (cfg.avatar) im.src = cfg.avatar;
+  }
+  setInterval(saludar, 600000);
+  document.querySelectorAll('#pers-panel [data-t]').forEach(i => i.addEventListener('input', () => { cfg[i.dataset.t] = i.value; saludar(); guardar(); }));
+  $('pers-letra').onchange = e => { cfg.letra = e.target.value; aplicar(); guardar(); };
+  document.querySelectorAll('#pers-panel [data-d]').forEach(btn => btn.onclick = () => {
+    [cfg.barra, cfg.botones, cfg.tabla, cfg.fondo] = btn.dataset.d.split(','); aplicar(); guardar();
   });
+  $('pers-exportar').onclick = () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify({ cfg, foto })], { type: 'application/json' }));
+    a.download = 'Mi diseño Optiplanning.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+  $('pers-importar').onclick = () => $('pers-json').click();
+  $('pers-json').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    e.target.value = '';
+    try {
+      const d = JSON.parse(await f.text()), c = d.cfg, nuevo = { ver: Math.min(60, Math.max(0, Number(c.ver) || 0)) };
+      const esImagen = v => typeof v === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(v);
+      ['barra', 'botones', 'tabla', 'fondo', 'fila'].forEach(k => { if (/^#[0-9a-f]{6}$/i.test(c[k])) nuevo[k] = c[k]; });
+      ['nombre', 'frase'].forEach(k => { if (typeof c[k] === 'string') nuevo[k] = c[k].slice(0, 60); });
+      if (['Verdana, sans-serif', 'Arial, sans-serif', 'Georgia, serif'].includes(c.letra)) nuevo.letra = c.letra;
+      if (esImagen(c.avatar)) nuevo.avatar = c.avatar;
+      cfg = nuevo; foto = esImagen(d.foto) ? d.foto : ''; aplicar(); guardar();
+    } catch (err) { $('pers-aviso').textContent = 'Ese archivo no es un diseño guardado.'; }
+  };
   $('pers-quitar').onclick = () => { foto = ''; aplicar(); guardar(); };
   $('pers-reset').onclick = () => { cfg = { ver: 25 }; foto = ''; aplicar(); guardar(); };
   $('pers-cerrar').onclick = () => $('pers-panel').close();
