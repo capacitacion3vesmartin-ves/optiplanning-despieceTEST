@@ -1891,6 +1891,22 @@ html[data-modo="oscuro"] #tabla-body select.veta-falla,html[data-modo="oscuro"] 
       if (fila) marcarCantidadFaltante(fila);
     }));
 
+    // Perforación o ranura a medio especificar: se resalta en rojo suave lo que falta
+    function marcarServicioIncompleto(fila) {
+      const el = (n, t) => fila.querySelector(`td:nth-child(${n}) ${t}`);
+      const perfCant = el(10, 'input'), perfLado = el(11, 'select'), ranLado = el(12, 'select');
+      if (!perfCant || !perfLado || !ranLado) return;
+      const marcar = (campo, aviso) => { campo.classList.add('alerta-medida'); campo.title = aviso; };
+      [perfCant, perfLado, ranLado].forEach(c => c.removeAttribute('title'));
+      const hayCant = perfCant.value.trim() !== '', lado = perfLado.value;
+      if (hayCant && lado.length < 2) marcar(perfLado, 'Falta especificar el lado: L1, L2, A1 o A2');
+      else if (lado && lado.length < 2) marcar(perfLado, 'Falta especificar si es 1 o 2');
+      if (lado && !hayCant) marcar(perfCant, 'Falta la cantidad de perforaciones');
+      const hayRanura = [13, 14, 15].some(n => (el(n, 'input')?.value || '').trim() !== '' && !el(n, 'input').disabled);
+      if (ranLado.value.length === 1) marcar(ranLado, 'Falta especificar si es 1 o 2');
+      else if (!ranLado.value && hayRanura && !ranLado.disabled) marcar(ranLado, 'Falta especificar el lado de la ranura');
+    }
+
     function validarFila(fila) {
       const { maxLargo, maxAncho, espesor } = obtenerLimitesTablero();
       const inputLargo = fila.querySelector('td:nth-child(3) input');
@@ -1962,7 +1978,7 @@ html[data-modo="oscuro"] #tabla-body select.veta-falla,html[data-modo="oscuro"] 
       if (inputPerfCant && inputPerfCant.value.trim() !== '') {
         const cantPerfActual = parseFloat(inputPerfCant.value);
         const ladoPerf = selectPerfLado ? selectPerfLado.value : '';
-        const longitudPieza = (ladoPerf === 'A1' || ladoPerf === 'A2') ? (ancho || largo) : (largo || ancho);
+        const longitudPieza = ladoPerf.startsWith('A') ? (ancho || largo) : (largo || ancho);
         const perfEsperadas = obtenerPerforacionesEsperadasPorLongitud(longitudPieza);
         if ((perfEsperadas !== null && (isNaN(cantPerfActual) || cantPerfActual !== perfEsperadas)) || (!isNaN(cantPerfActual) && cantPerfActual < 2)) {
           inputPerfCant.classList.add('alerta-perf-azul');
@@ -1970,13 +1986,13 @@ html[data-modo="oscuro"] #tabla-body select.veta-falla,html[data-modo="oscuro"] 
       }
 
       if (selectPerfLado && selectPerfLado.value !== '' && largo > 0 && ancho > 0) {
-        if (['L1', 'L2'].includes(selectPerfLado.value) && ancho > largo) { selectPerfLado.classList.add('alerta-medida'); inputLargo.classList.add('alerta-medida'); }
-        else if (['A1', 'A2'].includes(selectPerfLado.value) && largo > ancho) { selectPerfLado.classList.add('alerta-medida'); inputAncho.classList.add('alerta-medida'); }
+        if (selectPerfLado.value.startsWith('L') && ancho > largo) { selectPerfLado.classList.add('alerta-medida'); inputLargo.classList.add('alerta-medida'); }
+        else if (selectPerfLado.value.startsWith('A') && largo > ancho) { selectPerfLado.classList.add('alerta-medida'); inputAncho.classList.add('alerta-medida'); }
       }
 
       if (selectRanLado && selectRanLado.value !== '' && largo > 0 && ancho > 0) {
-        if (['L1', 'L2'].includes(selectRanLado.value) && ancho > largo) { selectRanLado.classList.add('alerta-medida'); inputLargo.classList.add('alerta-medida'); }
-        else if (['A1', 'A2'].includes(selectRanLado.value) && largo > ancho) { selectRanLado.classList.add('alerta-medida'); inputAncho.classList.add('alerta-medida'); }
+        if (selectRanLado.value.startsWith('L') && ancho > largo) { selectRanLado.classList.add('alerta-medida'); inputLargo.classList.add('alerta-medida'); }
+        else if (selectRanLado.value.startsWith('A') && largo > ancho) { selectRanLado.classList.add('alerta-medida'); inputAncho.classList.add('alerta-medida'); }
         const cantoMismo = { L1: cL1, L2: cL2, A1: cA1, A2: cA2 }[selectRanLado.value];
         if (cantoMismo && tipoCanto(cantoMismo.value) === 'GRUESO') { cantoMismo.classList.add('alerta-medida'); selectRanLado.classList.add('alerta-medida'); }
       }
@@ -1997,6 +2013,7 @@ html[data-modo="oscuro"] #tabla-body select.veta-falla,html[data-modo="oscuro"] 
         }
       }
 
+      marcarServicioIncompleto(fila);
       sincronizarDescripcion1(fila, aplicaPartirOCortar, medida70a139);
     }
 
@@ -2048,7 +2065,7 @@ html[data-modo="oscuro"] #tabla-body select.veta-falla,html[data-modo="oscuro"] 
       const extra = tipo === 'ran' ? 'validarPrioridadRanuraGlobal();' : '';
       return `
         <select onkeydown="manejarTeclaLado(event, this)" onchange="validarFila(this.closest('tr')); ${extra} actualizarTotales()" class="nav-cell select-print w-full bg-transparent border-0 focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 text-center py-1 rounded font-semibold text-slate-800 outline-none appearance-none cursor-pointer transition-colors">
-          <option value="" selected></option><option value="L1">L1</option><option value="L2">L2</option><option value="A1">A1</option><option value="A2">A2</option>
+          <option value="" selected></option><option value="L1">L1</option><option value="L2">L2</option><option value="A1">A1</option><option value="A2">A2</option><option value="L" hidden>L</option><option value="A" hidden>A</option>
         </select>
       `;
     }
@@ -2098,7 +2115,7 @@ html[data-modo="oscuro"] #tabla-body select.veta-falla,html[data-modo="oscuro"] 
           });
           if (cantPerf > 0 || ladoPerf) piezasPerf += cant;
           if (cantPerf > 0) totalPerf += cant * cantPerf;
-          if (ladoRan) { piezasRan += cant; mmRanura += cant * ((ladoRan === 'L1' || ladoRan === 'L2') ? largo : ancho); }
+          if (ladoRan) { piezasRan += cant; mmRanura += cant * (ladoRan.startsWith('L') ? largo : ancho); }
         }
       });
       document.getElementById('total-filas').textContent = filas.length;
@@ -2453,7 +2470,7 @@ html[data-modo="oscuro"] #tabla-body select.veta-falla,html[data-modo="oscuro"] 
         },
         perf: {
           cant: Math.max(0, parseInt(f.querySelector('td:nth-child(10) input')?.value) || 0),
-          lado: f.querySelector('td:nth-child(11) select')?.value || ''
+          lado: (f.querySelector('td:nth-child(11) select')?.value || '').replace(/^[LA]$/, '')
         },
         ranura: {
           lado: document.getElementById('m3d-ran-lado').value,
@@ -2916,7 +2933,7 @@ html[data-modo="oscuro"] #tabla-body select.veta-falla,html[data-modo="oscuro"] 
       if (k === 'l' || k === 'a') {
         const L = k.toUpperCase();
         nuevo = actual === L + '1' ? L + '2' : L + '1';
-      } else if ((k === '1' || k === '2') && /^[LA][12]$/.test(actual)) {
+      } else if ((k === '1' || k === '2') && /^[LA][12]?$/.test(actual)) {
         nuevo = actual[0] + k;
       } else if (k.length === 1 && /[a-z0-9]/.test(k)) {
         event.preventDefault();   // cualquier otra letra o número no debe activar la búsqueda nativa
@@ -5917,7 +5934,7 @@ XGRIS SUAV *G - GRIS SUAVE GRUESO`;
           c[k] = u === 'D' ? 'DELGADO' : u === 'G' ? 'GRUESO' : u;
           if (c[k] && !resolverCanto(c[k]).tipo) avisos.cantos.add(c[k]);
         }
-        [9, 10].forEach(k => { const u = c[k].toUpperCase(); c[k] = ['L1', 'L2', 'A1', 'A2'].includes(u) ? u : ''; });
+        [9, 10].forEach(k => { const u = c[k].toUpperCase(); c[k] = ['L', 'A', 'L1', 'L2', 'A1', 'A2'].includes(u) ? u : ''; });
         [8, 11, 12, 13].forEach(k => { const n = numeroCelda(c[k]); c[k] = isNaN(n) ? '' : String(n); });
         const l45 = c[16].toUpperCase().match(/[LA][12]/g);   // lado(s) del corte 45°
         if (l45) c[16] = '1';
@@ -5975,6 +5992,8 @@ XGRIS SUAV *G - GRIS SUAVE GRUESO`;
         if (extra) notas.push(`${extra} filas quedaron fuera (máximo ${MAX_FILAS_IMPORTADAS}).`);
         if (r.avisos.cantos.size) notas.push(`Cantos no reconocidos: ${[...r.avisos.cantos].join(', ')}.`);
         if (r.piezas.every(f => !f.c.length || Math.max(+f.c[1], +f.c[2]) < 300)) notas.push('Las medidas son muy pequeñas: confirma que estén en milímetros.');
+        const porCompletar = r.piezas.filter(f => f.c.length && ((f.c[8] && String(f.c[9]).length < 2) || String(f.c[9]).length === 1 || String(f.c[10]).length === 1)).length;
+        if (porCompletar) notas.push(`${porCompletar} con perforación o ranura sin especificar el lado (en rojo).`);
         const hayAviso = notas.length > 1;
         mostrarBannerEstado(hayAviso ? 'error' : 'ok', notas.join(' '));
         if (hayAviso) mostrarAvisoCopiado('error', 'Importado con avisos', notas.join(' '));
