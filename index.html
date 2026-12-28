@@ -911,6 +911,9 @@ html[data-modo="oscuro"] #tabla-body select.veta-falla,html[data-modo="oscuro"] 
               #esp3d, #esp3d * { color:#1e1b4b !important }
               #esp3d input[type=number], #esp3d select { background:#fff !important; border:1px solid #a5b4fc; border-radius:6px; padding:4px 6px; width:72px }
               #esp3d select { width:100% }
+              #esp3d, #esp3d select { color-scheme:light }
+              #esp3d option { background:#fff !important; color:#1e1b4b !important }
+              #esp3d option:checked { background:#ddd6fe !important }
               #esp3d button { background:#fff; border:1px solid #a5b4fc; border-radius:6px; padding:5px 8px; font-weight:700; cursor:pointer }
               #esp3d button[aria-pressed=true] { background:#6d28d9; border-color:#6d28d9; color:#fff !important }
               #esp3d .fila-r { display:flex; align-items:center; gap:8px; padding:3px 0 }
@@ -923,7 +926,8 @@ html[data-modo="oscuro"] #tabla-body select.veta-falla,html[data-modo="oscuro"] 
             <div id="esp3d">
               <label style="display:flex;gap:6px;font-weight:700"><input type="checkbox" id="m3d-especial" onchange="guardarEspecial3D()"> Corte especial</label>
               <div id="esp-cuerpo">
-                <div class="dos"><button type="button" id="esp-boleado" onclick="elegirCorte3D('boleado')">▢ Boleado</button><button type="button" id="esp-ele" onclick="elegirCorte3D('ele')">⌞ Corte en L</button></div>
+                <label style="display:block;margin:6px 0">Tipo de corte<select id="m3d-esp-tipo" onchange="elegirCorte3D(this.value)">
+                  <option value="">-- Elegir corte --</option><option value="boleado">Boleado</option><option value="ele">Corte en L</option></select></label>
                 <div id="esp-medidas">
                   <label>Esquina que se recorta<select id="m3d-ele-esq" onchange="cambiarEsquinaEle3D()">
                     <option value="BR">Atrás derecha</option><option value="BL">Atrás izquierda</option><option value="FR">Frente derecha</option><option value="FL">Frente izquierda</option></select></label>
@@ -960,7 +964,7 @@ html[data-modo="oscuro"] #tabla-body select.veta-falla,html[data-modo="oscuro"] 
                   </select>
                 </div>
               </div>
-              <canvas id="m3d-detalle-corte" width="360" height="190" class="w-full rounded-md border border-slate-700 bg-slate-900"></canvas>
+              <canvas id="m3d-detalle-corte" width="360" height="190" class="hidden w-full rounded-md border border-slate-700 bg-slate-900"></canvas>
             </div>
             <div>
               <label class="block text-slate-600 font-semibold mb-1">Tono de Madera (Vista)</label>
@@ -971,7 +975,7 @@ html[data-modo="oscuro"] #tabla-body select.veta-falla,html[data-modo="oscuro"] 
                 <option value="ceniza">Ceniza / Gris</option>
               </select>
             </div>
-            <div>
+            <div class="hidden">
               <label class="block text-slate-600 font-semibold mb-1">Lado de Ranura</label>
               <select id="m3d-ran-lado" onkeydown="manejarTeclaLado(event, this)" onchange="dibujarPieza3D()" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold">
                 <option value="">Sin ranura</option>
@@ -981,7 +985,7 @@ html[data-modo="oscuro"] #tabla-body select.veta-falla,html[data-modo="oscuro"] 
                 <option value="A2">A2 (Ancho 2)</option>
               </select>
             </div>
-            <div class="grid grid-cols-3 gap-2">
+            <div class="hidden grid grid-cols-3 gap-2">
               <div>
                 <label class="block text-slate-600 font-semibold mb-1">Dist. (mm)</label>
                 <input type="number" id="m3d-ran-dist" step="0.1" oninput="dibujarPieza3D()" class="w-full bg-white border border-slate-300 rounded-lg px-2 py-1 text-center font-semibold">
@@ -995,7 +999,7 @@ html[data-modo="oscuro"] #tabla-body select.veta-falla,html[data-modo="oscuro"] 
                 <input type="number" id="m3d-ran-es" step="0.1" oninput="dibujarPieza3D()" class="w-full bg-white border border-slate-300 rounded-lg px-2 py-1 text-center font-semibold">
               </div>
             </div>
-            <div id="m3d-resumen" class="bg-white border border-emerald-200 rounded-lg p-2.5 space-y-1 text-[11px] text-slate-700"></div>
+            <div id="m3d-resumen" class="hidden bg-white border border-emerald-200 rounded-lg p-2.5 space-y-1 text-[11px] text-slate-700"></div>
           </div>
 
           <div class="flex gap-2 pt-2 border-t border-slate-200">
@@ -1663,6 +1667,7 @@ html[data-modo="oscuro"] #tabla-body select.veta-falla,html[data-modo="oscuro"] 
       } else if (elemento.tagName === 'INPUT' && elemento.type !== 'checkbox') {
         elemento.value = '';
         if (elemento.dataset.autoDesc1 !== undefined) elemento.dataset.autoDesc1 = 'false';
+        if (elemento.dataset.autoDesc2 !== undefined) elemento.dataset.autoDesc2 = 'false';
         if (fila && elemento.closest('td')?.cellIndex === 1) {
           const selectVeta = fila.querySelector('td:nth-child(5) select');
           if (selectVeta) selectVeta.value = '';
@@ -1893,23 +1898,28 @@ html[data-modo="oscuro"] #tabla-body select.veta-falla,html[data-modo="oscuro"] 
       const tienePerf = perfCant !== '' || perfLado !== '';
       const tieneRan = ranLado !== '' || ranDist !== '' || ranProf !== '' || ranEs !== '';
 
-      const partes = [];
-      if (aplicaPartirOCortar && cantPiezas > 0 && medida70a139 !== null) partes.push(`${cantPiezas >= 2 ? 'PARTIR' : 'CORTAR'} A ${medida70a139}`);
-      if (tieneRan) partes.push('RANURA');
-      if (tienePerf) partes.push('PERFORACIÓN');
-      if (chkCorte45) partes.push('CORTE 45');
-      if (chkEspecial) partes.push('ESPECIAL');
+      const hay = new Map();
+      if (aplicaPartirOCortar && cantPiezas > 0 && medida70a139 !== null) hay.set('MEDIDA', `${cantPiezas >= 2 ? 'PARTIR' : 'CORTAR'} A ${medida70a139}`);
+      if (tieneRan) hay.set('RANURA', 'RANURA');
+      if (tienePerf) hay.set('PERF', 'PERFORACIÓN');
+      if (chkCorte45) hay.set('C45', 'CORTE 45');
+      if (chkEspecial) hay.set('ESP', 'ESPECIAL');
 
-      const textoAuto = partes.join(' + ');
-      if (textoAuto !== '') {
-        if (inputDesc1.value.trim() === '' || inputDesc1.dataset.autoDesc1 === 'true') {
-          inputDesc1.value = textoAuto;
-          inputDesc1.dataset.autoDesc1 = 'true';
-        }
-      } else if (inputDesc1.dataset.autoDesc1 === 'true') {
-        inputDesc1.value = '';
-        inputDesc1.dataset.autoDesc1 = 'false';
-      }
+      // Se respeta el orden en que se fue llenando
+      const orden = (fila.dataset.ordenDesc || '').split(',').filter(k => hay.has(k));
+      hay.forEach((_, k) => { if (!orden.includes(k)) orden.push(k); });
+      fila.dataset.ordenDesc = orden.join(',');
+      const partes = orden.map(k => hay.get(k));
+
+      // Solo se escribe en las celdas vacías o llenadas automáticamente; lo escrito a mano no se toca
+      const inputDesc2 = fila.querySelector('td:nth-child(17) input');
+      const libres = [[inputDesc1, 'autoDesc1'], [inputDesc2, 'autoDesc2']]
+        .filter(([c, m]) => c && (c.value.trim() === '' || c.dataset[m] === 'true'));
+      libres.forEach(([campo, marca], i) => {
+        const texto = i === libres.length - 1 ? partes.slice(i).join(' + ') : (partes[i] || '');
+        campo.value = texto;
+        campo.dataset[marca] = texto ? 'true' : 'false';
+      });
     }
 
     // Pieza con medidas pero sin cantidad: la casilla de cantidad se pinta de amarillo
@@ -2114,7 +2124,7 @@ html[data-modo="oscuro"] #tabla-body select.veta-falla,html[data-modo="oscuro"] 
           <td class="p-0.5"><input type="number" step="0.1" ${disAttr} oninput="validarFila(this.closest('tr')); validarPrioridadRanuraGlobal(); actualizarTotales()" class="nav-cell ${disClass} w-full text-center bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 text-slate-700 outline-none"></td>
           <td class="p-0.5"><input type="number" step="0.1" ${disAttr} oninput="validarFila(this.closest('tr')); validarPrioridadRanuraGlobal(); actualizarTotales()" class="nav-cell ${disClass} w-full text-center bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 text-slate-700 outline-none"></td>
           <td class="p-0.5"><input type="text" data-auto-desc1="false" oninput="this.dataset.autoDesc1 = 'false'" class="nav-cell w-full text-left px-2 bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 text-slate-800 font-medium outline-none"></td>
-          <td class="p-0.5"><input type="text" class="nav-cell w-full text-left px-2 bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 text-slate-800 font-medium outline-none"></td>
+          <td class="p-0.5"><input type="text" data-auto-desc2="false" oninput="this.dataset.autoDesc2 = 'false'" class="nav-cell w-full text-left px-2 bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 text-slate-800 font-medium outline-none"></td>
           <td class="p-0.5 text-center bg-orange-50/40"><input type="checkbox" onchange="validarFila(this.closest('tr'))" class="nav-cell w-4 h-4 accent-orange-600 cursor-pointer"></td>
           <td class="p-0.5 text-center bg-orange-50/40"><input type="checkbox" onchange="validarFila(this.closest('tr'))" class="nav-cell w-4 h-4 accent-orange-600 cursor-pointer"></td>
           <td class="p-0.5 text-center no-print">
@@ -2697,7 +2707,7 @@ html[data-modo="oscuro"] #tabla-body select.veta-falla,html[data-modo="oscuro"] 
     function pintarPanelEspecial3D() {
       const activo = document.getElementById('m3d-especial').checked;
       document.getElementById('esp-cuerpo').classList.toggle('hidden', !activo);
-      ['boleado', 'ele'].forEach(t => document.getElementById('esp-' + t).setAttribute('aria-pressed', esp3D.tipo === t));
+      document.getElementById('m3d-esp-tipo').value = esp3D.tipo;
       document.getElementById('esp-medidas').classList.toggle('hidden', esp3D.tipo !== 'ele');
       document.getElementById('esp-radios-caja').classList.toggle('hidden', !esp3D.tipo);
       const caja = document.getElementById('esp-radios');
@@ -3490,6 +3500,8 @@ html[data-modo="oscuro"] #tabla-body select.veta-falla,html[data-modo="oscuro"] 
       const filas = Array.from(document.querySelectorAll('#tabla-body tr')).map(tr => ({
         c: Array.from(tr.querySelectorAll('input, select')).map(el => el.type === 'checkbox' ? el.checked : el.value),
         auto: tr.querySelector('td:nth-child(16) input')?.dataset.autoDesc1 === 'true',
+        auto2: tr.querySelector('td:nth-child(17) input')?.dataset.autoDesc2 === 'true',
+        od: tr.dataset.ordenDesc || '',
         l45: tr.dataset.corte45Lados || '',
         c45: tr.dataset.corte45Cara || '',
         rv: tr.classList.contains('fila-revisada'),
@@ -3537,6 +3549,9 @@ html[data-modo="oscuro"] #tabla-body select.veta-falla,html[data-modo="oscuro"] 
         tr.querySelectorAll('select[data-tipo="canto"]').forEach(aplicarEstiloCanto);
         const d1 = tr.querySelector('td:nth-child(16) input');
         if (d1) d1.dataset.autoDesc1 = f.auto ? 'true' : 'false';
+        const d2 = tr.querySelector('td:nth-child(17) input');
+        if (d2) d2.dataset.autoDesc2 = f.auto2 ? 'true' : 'false';
+        if (f.od) tr.dataset.ordenDesc = f.od; else delete tr.dataset.ordenDesc;
         if (f.l45) tr.dataset.corte45Lados = f.l45;
         if (f.c45) tr.dataset.corte45Cara = f.c45;
         if (f.esp) tr.dataset.especial = f.esp; else delete tr.dataset.especial;
