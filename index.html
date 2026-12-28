@@ -927,9 +927,8 @@ html[data-modo="oscuro"] #tabla-body select.veta-falla,html[data-modo="oscuro"] 
                 <div id="esp-medidas">
                   <label>Esquina que se recorta<select id="m3d-ele-esq" onchange="cambiarEsquinaEle3D()">
                     <option value="BR">Atrás derecha</option><option value="BL">Atrás izquierda</option><option value="FR">Frente derecha</option><option value="FL">Frente izquierda</option></select></label>
-                  <div class="dos"><label>Recorte largo<br><input type="number" id="m3d-ele-l" min="10" oninput="guardarEspecial3D()"> mm</label>
-                  <label>Recorte ancho<br><input type="number" id="m3d-ele-a" min="10" oninput="guardarEspecial3D()"> mm</label></div>
-                  <p style="font-weight:700">O escribe la medida que queda</p>
+                  <input type="hidden" id="m3d-ele-l"><input type="hidden" id="m3d-ele-a">
+                  <p style="font-weight:700;margin-top:6px">Medidas de la L</p>
                   <div class="dos"><label>Queda de largo (<span id="queda-lado-l">L2</span>)<br><input type="number" id="m3d-queda-l" min="10" oninput="cambiarQueda3D('l')" onchange="this.blur(); dibujarPieza3D()"> mm</label>
                   <label>Queda de ancho (<span id="queda-lado-a">A2</span>)<br><input type="number" id="m3d-queda-a" min="10" oninput="cambiarQueda3D('a')" onchange="this.blur(); dibujarPieza3D()"> mm</label></div>
                   <p id="m3d-ele-info" style="font-weight:600"></p>
@@ -2469,7 +2468,7 @@ html[data-modo="oscuro"] #tabla-body select.veta-falla,html[data-modo="oscuro"] 
           verts.splice(i, 1, p1, dentro, p2);
           [p1, p2].forEach(q => {
             const enLargo = Math.abs(q.z - dentro.z) < 0.01;
-            marcas.push({ campo: enLargo ? 'm3d-ele-l' : 'm3d-ele-a', texto: `${enLargo ? bol.ele.l : bol.ele.a} mm`,
+            marcas.push({ campo: enLargo ? 'm3d-queda-l' : 'm3d-queda-a', texto: `${enLargo ? bol.ele.l : bol.ele.a} mm`,
               pos: V((q.x + dentro.x) / 2, T, (q.z + dentro.z) / 2) });
           });
         }
